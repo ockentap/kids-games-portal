@@ -19,7 +19,7 @@
   .word{font-size:clamp(38px,8vmin,64px);font-weight:bold;color:var(--accent);line-height:1.08;margin:4px 0 8px;letter-spacing:.5px;overflow-wrap:anywhere;word-break:break-word;}
   .speak{font-family:inherit;font-weight:bold;font-size:clamp(15px,2.4vmin,18px);border:none;border-radius:12px;padding:9px 16px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25);touch-action:manipulation;}
   .options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px;}
-  button.opt{font-family:inherit;border:none;border-radius:18px;padding:10px 8px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28);font-size:clamp(48px,11vmin,76px);line-height:1.1;min-height:clamp(96px,22vmin,150px);display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:transform .08s;}
+  button.opt{font-family:inherit;border:none;border-radius:18px;padding:10px 8px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.28);font-size:clamp(56px,13vmin,96px);line-height:1.1;min-height:clamp(112px,26vmin,180px);display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:transform .08s;}
   button.opt:nth-child(1){background:#3b4688;}
   button.opt:nth-child(2){background:#46387e;}
   button.opt:nth-child(3){background:#2f5478;}
@@ -71,8 +71,6 @@ button,a,select,input{touch-action:manipulation;}
 <main>
   <div class="card">
     <div class="q" id="q"></div>
-    <div class="word" id="word"></div>
-    <button class="speak" id="speakBtn"></button>
     <div class="options" id="options"></div>
     <div id="msg"></div>
   </div>
@@ -480,9 +478,9 @@ const WORDS=[
   {bs:'kvadrat',sv:'kvadrat',en:'square',e:'🟦'}
 ];
 const UI={
-  bs:{q:'Nađi sliku:',speak:'🔊 Poslušaj riječ',next:'Dalje ▶',yes:'🎉 Bravo! ',try:'Ups, pokušaj ponovo!',aria:'Slušaj riječ'},
-  sv:{q:'Hitta bilden:',speak:'🔊 Lyssna på ordet',next:'Nästa ▶',yes:'🎉 Ja! ',try:'Oj, försök igen!',aria:'Lyssna på ordet'},
-  en:{q:'Find the picture:',speak:'🔊 Hear the word',next:'Next ▶',yes:'🎉 Yes! ',try:'Oops, try again!',aria:'Hear the word'}
+  bs:{q:'Dodirni karticu da čuješ riječ!',aria:'Kartica'},
+  sv:{q:'Tryck på ett kort för att höra ordet!',aria:'Kort'},
+  en:{q:'Tap a card to hear the word!',aria:'Card'}
 };
 const SPEECH_LANG={bs:'bs-BA',sv:'sv-SE',en:'en-US'};
 const VOICE_PREFS={bs:['bs-ba','bs','hr-hr','hr','sr-rs','sr'],sv:['sv-se','sv'],en:['en-us','en-gb','en']};
@@ -524,65 +522,46 @@ function speak(text,lang){
 /* ---------------- GAME ---------------- */
 let lang='bs';
 try{const saved=localStorage.getItem('wordmatch.lang');if(saved&&UI[saved])lang=saved;}catch(e){}
-let stars=0,target=null,options=[],locked=false,deck=[],deckPos=0;
+let stars=0,options=[],locked=false;
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
 function confetti(){const bits=['⭐','✨','🎉','👏','🌟','💛'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[rnd(bits.length)];s.style.left=(6+Math.random()*88)+'vw';s.style.animationDelay=(Math.random()*.35)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2100);}}
+let nextTimer=null;
 function applyLangUI(){
   document.documentElement.lang=lang==='bs'?'bs':lang==='sv'?'sv':'en';
   document.querySelectorAll('#langbar button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
   document.getElementById('q').textContent=UI[lang].q;
-  const sb=document.getElementById('speakBtn');
-  sb.textContent=UI[lang].speak;
-  sb.setAttribute('aria-label',UI[lang].aria);
   try{localStorage.setItem('wordmatch.lang',lang);}catch(e){}
 }
-function nextFromDeck(){
-  if(deckPos>=deck.length){deck=shuffle(WORDS.map((_,i)=>i));deckPos=0;}
-  const t=WORDS[deck[deckPos++]];
-  return t;
-}
 function newRound(){
+  clearTimeout(nextTimer); nextTimer=null;
   locked=false;
-  const msg=document.getElementById('msg');msg.textContent='';msg.className='';
-  const old=document.querySelector('.next');if(old)old.remove();
-  const opts=document.getElementById('options');opts.innerHTML='';
-  target=nextFromDeck();
-  const others=shuffle(WORDS.filter(w=>w!==target)).slice(0,3);
-  options=shuffle([target,...others]);
-  document.getElementById('word').textContent=target[lang];
+  const msg=document.getElementById('msg'); msg.textContent=''; msg.className='';
+  const opts=document.getElementById('options'); opts.innerHTML='';
+  options=shuffle(WORDS.slice()).slice(0,4);
   options.forEach((w,i)=>{
     const b=document.createElement('button');
-    b.className='opt';b.dataset.word=w.en;b.dataset.idx=i;
+    b.className='opt'; b.dataset.word=w.en; b.dataset.idx=i;
     b.textContent=w.e;
-    b.setAttribute('aria-label',w.e);
+    b.setAttribute('aria-label',UI[lang].aria);
     b.onclick=()=>choose(w,b);
     opts.appendChild(b);
   });
-  speak(target[lang],lang);
 }
 function choose(w,btn){
   if(locked)return;
+  locked=true;
   initAudio();
-  speak(w[lang],lang);  // every pressed picture says its word out loud
-  if(w===target){
-    locked=true;
-    btn.classList.add('correct');
-    stars++;document.getElementById('stars').textContent=stars;
-    sfx.ok();confetti();
-    const msg=document.getElementById('msg');
-    msg.className='ok';msg.textContent=UI[lang].yes+cap(w[lang])+' '+w.e;
-    document.querySelectorAll('#options button').forEach(b=>{if(b!==btn)b.classList.add('dim');b.disabled=true;});
-    const n=document.createElement('button');n.className='next';n.textContent=UI[lang].next;n.onclick=()=>{initAudio();sfx.click();newRound();};
-    document.querySelector('.card').appendChild(n);
-  }else{
-    sfx.bad();
-    btn.classList.add('wrong');
-    setTimeout(()=>btn.classList.remove('wrong'),450);
-    const msg=document.getElementById('msg');
-    msg.className='no';msg.textContent=UI[lang].try;
-  }
+  speak(w[lang],lang);     // pressed picture says its word out loud
+  sfx.ok();
+  btn.classList.add('correct');
+  stars++; document.getElementById('stars').textContent=stars;
+  document.querySelectorAll('#options button').forEach(b=>{b.disabled=true; if(b!==btn)b.classList.add('dim');});
+  const msg=document.getElementById('msg');
+  msg.className='ok'; msg.textContent=w.e+' '+cap(w[lang]);
+  clearTimeout(nextTimer);
+  nextTimer=setTimeout(()=>{newRound();},2000);
 }
 document.getElementById('langbar').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||!UI[b.dataset.lang])return;
@@ -592,11 +571,9 @@ document.getElementById('langbar').addEventListener('click',e=>{
   applyLangUI();
   newRound();
 });
-document.getElementById('speakBtn').onclick=()=>{if(!target)return;initAudio();sfx.click();speak(target[lang],lang);};
 window.__wordmatch={
   get words(){return WORDS;},
   get lang(){return lang;},
-  get target(){return target;},
   get options(){return options;},
   get stars(){return stars;},
   get locked(){return locked;},
