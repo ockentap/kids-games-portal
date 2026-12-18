@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🐣 Baby Animals</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#151a33;flex-wrap:wrap;}header h1{font-size:clamp(18px,3vmin,28px);margin:0;flex:1;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:18px;}.pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:bold;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;}
+  .card{background:var(--panel);border-radius:16px;padding:18px;max-width:560px;width:100%;text-align:center;}
+  .emoji{font-size:64px;}.q{font-size:clamp(18px,3.4vmin,26px);font-weight:bold;margin:.4em 0;}
+  .answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  button.ans{font-family:inherit;font-weight:bold;font-size:18px;border:none;border-radius:12px;padding:14px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3);}
+  button.ans.correct{background:#2f5d3a;}button.ans.wrong{background:#5d2f3a;}
+  #msg{min-height:24px;font-weight:bold;font-size:17px;}.next{font-family:inherit;font-weight:bold;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#233;margin-top:8px;}
+</style>
+<style>/* scale up on very large / high-res screens */@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style><style id="mobile-touch">
+a.back{position:relative;}
+a.back::after{content:"";position:absolute;inset:-10px -8px;}
+input[type=range]{min-height:36px;margin:4px 0;}
+button,a,select,input{touch-action:manipulation;}
+@media (max-width:560px){
+  header{gap:8px;padding:8px 10px;}
+  header h1{font-size:clamp(17px,4.8vw,24px);}
+  main{padding:10px;}
+  a.back{font-size:17px;}
+}
+@media (pointer:coarse){
+  a.back{font-size:17px;}
+  select{min-height:40px;}
+  .controls button,.topbar button,.sideBtns button,button.act{min-height:44px;}
+}
+</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">⬅ Portal</a><h1>🐣 Baby Animals</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
+<main><div class="card"><div class="emoji" id="emoji"></div><div class="q" id="q"></div><div class="answers" id="answers"></div></div><div id="msg"></div></main>
+<script>
+'use strict';
+let AC=null;function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+window.addEventListener('pointerdown',initAudio);
+function tone(f,d=.1,t='sine',g=.15,s=null){if(!AC)return;const n=AC.currentTime;const o=AC.createOscillator();const gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+const sfx={ok(){if(!AC)return;const t=AC.currentTime;[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.17));},bad(){tone(200,.15,'sawtooth',.1,140);}};
+// adult, baby, emoji
+const PAIRS=[
+ ['dog','puppy','🐶'],['cat','kitten','🐱'],['cow','calf','🐮'],['sheep','lamb','🐑'],['chicken','chick','🐔'],
+ ['bear','cub','🐻'],['horse','foal','🐴'],['pig','piglet','🐷'],['goat','kid','🐐'],['kangaroo','joey','🦘'],
+ ['duck','duckling','🦆'],['frog','tadpole','🐸'],['lion','cub','🦁'],['elephant','calf','🐘'],['rabbit','kit','🐰'],['mouse','pup','🐭'],
+];
+let stars=0,locked=false,idx=0;function rnd(n){return Math.floor(Math.random()*n);}function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeQ(){
+  locked=false;document.getElementById('msg').textContent='';const old=document.querySelector('.next');if(old)old.remove();
+  const p=PAIRS[rnd(PAIRS.length)];const askBaby=rnd(2)===0;
+  const correct=askBaby?p[1]:p[0];const shownName=askBaby?p[0]:p[1];
+  document.getElementById('emoji').textContent=p[2];
+  document.getElementById('q').textContent=askBaby?('A baby '+p[0]+' is called a…') : ('An adult '+p[1]+' is called a…');
+  // distractors from other pairs
+  const pool=shuffle(PAIRS.filter(x=>x!==p).map(x=>askBaby?x[1]:x[0]));const opts=shuffle([correct,...pool.slice(0,3)]);
+  const ans=document.getElementById('answers');ans.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.className='ans';b.textContent=o;b.onclick=()=>answer(o===correct,b);ans.appendChild(b);});
+}
+function answer(ok,btn){if(locked)return;locked=true;initAudio();btn.classList.add(ok?'correct':'wrong');
+  if(ok){stars++;document.getElementById('stars').textContent=stars;sfx.ok();document.getElementById('msg').textContent='🎉 Correct!';}
+  else{sfx.bad();document.getElementById('msg').textContent='Not quite!';}
+  const n=document.createElement('button');n.className='next';n.textContent='Next ➡';n.onclick=makeQ;document.querySelector('.card').appendChild(n);}
+document.getElementById('stars').textContent=stars;makeQ();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>

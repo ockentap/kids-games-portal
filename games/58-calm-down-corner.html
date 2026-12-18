@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🌿 Calm-Down Corner</title>
+<style>
+  :root{--bg:#171f3a;--panel:#243157;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;--calm:#9be7d8;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:radial-gradient(circle at 50% 0%,#27406a 0%,var(--bg) 65%);color:var(--text);font-family:"Comic Sans MS","Comic Sans",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#111830;flex-wrap:wrap;}
+  header h1{font-size:clamp(18px,3vmin,28px);margin:0;flex:1;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:18px;}
+  .pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:bold;}
+  main{flex:1;display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;padding:14px;align-content:center;}
+  .breathBox{flex:0 0 auto;background:var(--panel);border-radius:24px;padding:16px;text-align:center;width:min(90vw,270px);box-shadow:0 12px 28px rgba(0,0,0,.3);}
+  .orbWrap{height:180px;display:flex;align-items:center;justify-content:center;}
+  .orb{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9fff7,#58c9b9 55%,#2c8b8f);box-shadow:0 0 28px rgba(155,231,216,.5);display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform 4s ease-in-out,box-shadow 4s ease-in-out;}
+  .orb.in{transform:scale(1.95);box-shadow:0 0 60px rgba(155,231,216,.85);}
+  .orb.out{transform:scale(.82);box-shadow:0 0 18px rgba(155,231,216,.35);}
+  .breathText{font-weight:bold;font-size:18px;min-height:26px;color:var(--calm);}
+  .breathHint{font-size:13px;color:#b9c3ee;margin-top:4px;line-height:1.35;}
+  .side{flex:1 1 330px;max-width:470px;display:flex;flex-direction:column;gap:12px;}
+  .card{background:var(--panel);border-radius:20px;padding:16px 18px;box-shadow:0 10px 26px rgba(0,0,0,.28);}
+  .story{font-size:clamp(17px,4.4vw,21px);font-weight:bold;line-height:1.45;}
+  .story .emoji{font-size:1.5em;margin-right:6px;vertical-align:middle;}
+  #msg{min-height:44px;font-weight:bold;font-size:clamp(14px,2.2vmin,17px);text-align:center;line-height:1.35;}
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .opt{font-family:inherit;font-weight:bold;font-size:clamp(15px,3.6vw,18px);border:none;border-radius:14px;padding:13px 14px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);text-align:left;line-height:1.3;transition:transform .08s,background .15s;}
+  .opt:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3);}
+  .opt.wrong{background:#5d2f3a;animation:shake .35s;}
+  .opt.right{background:#2f5d3a;}
+  .opt:disabled{opacity:.55;cursor:default;}
+  .opt.right:disabled{opacity:1;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  button.act{font-family:inherit;font-weight:bold;font-size:15px;border:none;border-radius:12px;padding:11px 16px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  .next{background:var(--accent);color:#233;box-shadow:0 4px 0 #c79a00;}
+  .confetti{position:fixed;top:-30px;font-size:24px;z-index:9999;pointer-events:none;animation:fall 1.7s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
+  @media (prefers-reduced-motion:reduce){ .orb{transition-duration:.6s;} }
+</style>
+<style>@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style>
+<style id="mobile-touch">a.back{position:relative}a.back::after{content:"";position:absolute;inset:-10px -8px}input[type=range]{min-height:36px;margin:4px 0}button,a,select,input{touch-action:manipulation}@media(max-width:560px){header{gap:8px;padding:10px 12px}header h1{font-size:clamp(17px,4.8vw,24px)}main{padding:10px}a.back{font-size:17px}}@media(pointer:coarse){a.back{font-size:17px}select{min-height:40px}.controls button,.topbar button,.sideBtns button,button.act,.opt{min-height:44px}}</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">⬅ Portal</a><h1>🌿 Calm-Down Corner</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
+<main>
+  <div class="breathBox">
+    <div class="orbWrap"><div class="orb" id="orb">🌬️</div></div>
+    <div class="breathText" id="breathText">Breathe with the orb</div>
+    <div class="controls" style="margin:10px 0 6px"><button class="act" id="breatheBtn">▶ Start breathing</button></div>
+    <div class="breathHint">Breathe in as it grows… breathe out as it shrinks. Do it 3 times together.</div>
+  </div>
+  <div class="side">
+    <div class="card"><div class="story" id="story"></div></div>
+    <div id="msg">What would help in this situation? Pick the kindest, most helpful choice.</div>
+    <div class="options" id="options"></div>
+    <div class="controls"><button class="act next" id="nextBtn" style="display:none">Next situation ➡</button></div>
+  </div>
+</main>
+<script>
+'use strict';
+let AC=null;function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+window.addEventListener('pointerdown',initAudio);
+function tone(f,d=.1,t='sine',g=.15,s=null){if(!AC)return;const n=AC.currentTime,o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+const sfx={pick(){tone(520,.06,'triangle',.1);},bad(){tone(260,.16,'sine',.08,200);},ok(){tone(660,.1,'sine',.11);},win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2,'sine',.14),i*110));},breathIn(){tone(330,.9,'sine',.07,440);},breathOut(){tone(330,.9,'sine',.06,247);}};
+const SCENARIOS=[
+ {e:'😠',s:'You feel very angry because your tower of blocks fell down.',choices:[['Take slow deep breaths and build again, or ask for help.','best','Taking a breath gives your body time to calm down. 🌬️'],['Yell at everyone nearby.','no','Yelling can make everyone feel worse. Try a calming choice.'],['Throw the blocks across the room.','no','Throwing things can hurt people. Try a calming choice.']]},
+ {e:'😢',s:'Your friend is crying because they scraped their knee.',choices:[['Ask “Are you okay?” and fetch a grown-up to help.','best','Kind words and getting help show you care. 💛'],['Laugh at them.','no','Laughing can make a friend feel sadder.'],['Walk away and ignore them.','no','Your friend needs kindness right now.']]},
+ {e:'😤',s:'Your little brother broke your favourite toy by accident.',choices:[['Take a deep breath and say “I feel upset” with words.','best','Using words helps your brother understand your feelings.'],['Scream at him and push him.','no','Screaming and pushing can hurt him. Try using words.'],['Break one of his toys to get even.','no','Getting even makes everyone unhappy.']]},
+ {e:'😰',s:'You feel nervous before your first day at a new class.',choices:[['Tell a grown-up how you feel and take slow breaths.','best','Sharing worries makes them feel smaller. You are brave! 🌟'],['Hide and refuse to go to class.','no','Hiding does not make the worry go away. Talking helps.'],['Say mean things to the other children.','no','Mean words make it harder to make friends.']]},
+ {e:'😳',s:'You accidentally knocked over someone’s cup of water.',choices:[['Say “Sorry!” and help clean it up.','best','Saying sorry and helping fixes mistakes. Great job!'],['Pretend nothing happened and walk away.','no','It is better to own up and help.'],['Blame someone else.','no','Blaming someone else is not honest.']]},
+ {e:'⏳',s:'You have to wait a long time and you feel bored and fidgety.',choices:[['Count slowly to ten or take five calm breaths.','best','Counting and breathing help waiting feel easier.'],['Push in front of others.','no','Pushing is unfair to others.'],['Complain very loudly.','no','Loud complaining makes the wait feel worse.']]},
+ {e:'😔',s:'You lost a game and feel disappointed.',choices:[['Say “Good game!” and ask to play again.','best','Being a good sport makes games fun for everyone. 🏆'],['Knock the game pieces off the table.','no','Knocking pieces away spoils the game for everyone.'],['Say the winner cheated.','no','Saying they cheated is not fair when they played well.']]},
+ {e:'😨',s:'You hear a loud thunderstorm and feel scared.',choices:[['Tell a grown-up and imagine a cozy, safe place.','best','Sharing your fear with a grown-up helps you feel safe.'],['Hide alone and keep worrying.','no','Telling someone helps the scared feeling go away faster.'],['Shout at the thunder.','no','Shouting does not stop the storm. Breathe slowly instead.']]},
+ {e:'🤝',s:'A new child is standing alone at the playground.',choices:[['Smile and ask “Would you like to play with us?”','best','Inviting them in makes them feel welcome! 💛'],['Whisper about them with your friends.','no','Whispering can make them feel left out.'],['Tell them they can’t play.','no','Everyone deserves a chance to play.']]},
+ {e:'😩',s:'You made a mistake on your drawing and feel like giving up.',choices:[['Take a breath and say “Mistakes help me learn!”','best','Mistakes are part of learning. Keep going! 🎨'],['Tear the paper up in anger.','no','Tearing it up stops you from finishing. Try a calm breath.'],['Say “I’m bad at drawing” and quit.','no','You can always try again — every artist makes mistakes!']]},
+ {e:'🧸',s:'Your friend wants to play a different game than you do.',choices:[['Take turns: their game first, then yours.','best','Taking turns is fair and keeps both of you happy. 🤝'],['Grab their toy so they have to play your game.','no','Grabbing is not fair. Taking turns works better.'],['Say you won’t be their friend anymore.','no','That would hurt your friend’s feelings. Try taking turns.']]},
+ {e:'😴',s:'You feel tired and grumpy in the afternoon.',choices:[['Rest, drink some water, or do a quiet activity.','best','Your body is telling you it needs rest and water. 🌿'],['Pick a fight with your sibling.','no','Grumpiness can make fights worse. Rest helps more.'],['Eat lots of sweets.','no','Sweets give a quick burst, but rest and water help more.']]}
+];
+let stars=0,deck=[],cur=null,solved=false;
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const el=id=>document.getElementById(id);
+function newRound(){
+  solved=false;
+  if(!deck.length)deck=shuffle(SCENARIOS.slice());
+  cur=deck.pop();
+  cur.order=shuffle(cur.choices.map((c,i)=>i));
+  el('story').innerHTML='<span class="emoji">'+cur.e+'</span>'+cur.s;
+  el('msg').textContent='What would help in this situation? Pick the kindest, most helpful choice.';
+  const box=el('options');box.innerHTML='';
+  cur.order.forEach(i=>{
+    const [text,kind,explain]=cur.choices[i];
+    const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.i=i;b.textContent=text;
+    b.addEventListener('click',()=>answer(i,b));
+    box.appendChild(b);
+  });
+  el('nextBtn').style.display='none';
+}
+function answer(i,btn){
+  if(solved)return;
+  initAudio();sfx.pick();
+  const [text,kind,explain]=cur.choices[i];
+  if(kind==='best'){
+    solved=true;stars++;el('stars').textContent=stars;
+    btn.classList.add('right');
+    document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
+    el('msg').textContent='💛 '+explain;
+    sfx.ok();sfx.win();confetti();
+    el('nextBtn').style.display='inline-block';
+  } else {
+    btn.classList.add('wrong');btn.disabled=true;
+    sfx.bad();
+    el('msg').textContent=explain;
+  }
+}
+function confetti(){const bits=['⭐','✨','💛','🌿','🌟'];for(let i=0;i<16;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[rnd(bits.length)];s.style.left=(5+Math.random()*90)+'vw';s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
+// ---- breathing exercise ----
+let breathing=false,bPhase='idle',breathTimers=[];
+function clearBreath(){breathTimers.forEach(clearTimeout);breathTimers=[];}
+function runBreath(){
+  const orb=el('orb');breathTimers=[];
+  const seq=[['in','Breathe in… 🌬️',3600],['out','Breathe out… 😌',3600]];
+  for(let cycle=0;cycle<3;cycle++){
+    for(const [phase,text,dur] of seq){
+      const at=(cycle*2+(phase==='in'?0:1))*3800;
+      breathTimers.push(setTimeout(()=>{
+        if(!breathing)return;
+        bPhase=phase;
+        orb.classList.remove('in','out');orb.classList.add(phase);
+        el('breathText').textContent=text;
+        if(phase==='in')sfx.breathIn();else sfx.breathOut();
+      },at));
+    }
+  }
+  breathTimers.push(setTimeout(()=>{
+    breathing=false;bPhase='idle';
+    orb.classList.remove('in','out');
+    el('breathText').textContent='Great breathing! 🌟';
+    el('breatheBtn').textContent='▶ Start breathing';
+    initAudio();tone(660,.18,'sine',.12);setTimeout(()=>tone(880,.25,'sine',.12),180);
+  },3*2*3800));
+}
+el('breatheBtn').onclick=()=>{
+  initAudio();
+  if(breathing){breathing=false;clearBreath();bPhase='idle';el('orb').classList.remove('in','out');el('breathText').textContent='Breathe with the orb';el('breatheBtn').textContent='▶ Start breathing';return;}
+  breathing=true;sfx.pick();
+  el('breatheBtn').textContent='⏸ Stop';
+  runBreath();
+};
+el('nextBtn').onclick=()=>{initAudio();sfx.pick();newRound();};
+window.__calm={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},get breathing(){return breathing;},get bPhase(){return bPhase;},answer(i){document.querySelector('#options .opt[data-i="'+i+'"]').click();},next:newRound,startBreath(){breathing=true;runBreath();}};
+newRound();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>

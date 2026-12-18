@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🧩 Tangram</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Comic Sans MS","Comic Sans",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#151a33;flex-wrap:wrap;}
+  .diffs{display:flex;gap:6px;flex-wrap:wrap;}
+  .diffs button{font-family:inherit;font-weight:bold;font-size:14px;border:2px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;background:#232a5c;color:#fff;cursor:pointer;touch-action:manipulation;}
+  .diffs button.on{background:var(--accent);color:#233;border-color:transparent;}
+  header h1{font-size:clamp(18px,3vmin,28px);margin:0;flex:1;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:18px;}
+  .pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:bold;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;}
+  #msg{min-height:26px;font-weight:bold;font-size:17px;text-align:center;}
+  #board{width:min(70vmin,430px);height:auto;display:block;touch-action:none;filter:drop-shadow(0 12px 30px rgba(0,0,0,.4));}
+  .tray{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:min(92vw,720px);}
+  .trayPiece{width:72px;height:72px;background:#1b2150;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .1s;user-select:none;}
+  .trayPiece:hover{transform:translateY(-2px);}
+  .trayPiece.dragging{opacity:.25;}
+  .trayPiece svg{width:66px;height:66px;display:block;pointer-events:none;}
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;padding:4px 10px 6px;background:#151a33;}
+  .topbar:has(.winBar:empty){display:flex;}
+  .controls{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;}
+  .controls button{font-family:inherit;font-weight:bold;font-size:15px;border:none;border-radius:10px;padding:9px 14px;cursor:pointer;background:#363f7a;color:#fff;}
+  .controls #hintBtn.on{background:var(--accent);color:#233;}
+  .winBar{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;}
+  .next{font-family:inherit;font-weight:bold;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--accent);color:#233;}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.7s linear forwards;}
+  /* wrong drop: the whole board flashes red (a clear visual "no", not a single slot) */
+  #wrongFlash{fill:#ff3b3b;opacity:0;pointer-events:none;}
+  #board.wrong #wrongFlash{animation:boardDeny .7s ease-out both;}
+  @keyframes boardDeny{0%{opacity:.55}30%{opacity:.12}50%{opacity:.5}75%{opacity:.1}100%{opacity:0}}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
+</style>
+<style>@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style><style id="mobile-touch">
+a.back{position:relative;}
+a.back::after{content:"";position:absolute;inset:-10px -8px;}
+input[type=range]{min-height:36px;margin:4px 0;}
+button,a,select,input{touch-action:manipulation;}
+@media (max-width:560px){
+  header{gap:8px;padding:8px 10px;}
+  header h1{font-size:clamp(17px,4.8vw,24px);}
+  main{padding:10px;}
+  a.back{font-size:17px;}
+}
+@media (pointer:coarse){
+  a.back{font-size:17px;}
+  select{min-height:40px;}
+  .controls button,.topbar button,.sideBtns button,button.act{min-height:44px;}
+}
+</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">⬅ Portal</a><h1>🧩 Tangram</h1><span class="pill" id="puzzleName">House</span><div class="diffs" id="diffs"><button data-diff="easy" class="on">🟢 Easy</button><button data-diff="medium">🟡 Medium</button><button data-diff="hard">🔴 Hard</button></div><span class="pill">⭐ <span id="stars">0</span></span></header>
+<div class="topbar">
+  <div class="controls">
+    <button id="hintBtn">💡 Hint</button>
+    <button id="againBtn">🔄 Start over</button>
+  </div>
+  <div class="winBar" id="winBar"></div>
+</div>
+<main>
+  <div id="msg">Drag all 7 pieces into the square!</div>
+  <svg id="board" viewBox="0 0 600 600" aria-label="Tangram board">
+    <rect x="60" y="60" width="480" height="480" rx="8" fill="#0c1030" stroke="#4b5590" stroke-width="4"/>
+    <g id="ghosts"></g>
+    <g id="placed"></g>
+    <rect id="wrongFlash" x="0" y="0" width="600" height="600"></rect>
+  </svg>
+  <div class="tray" id="tray"></div>
+</main>
+<script>
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+let AC=null;function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+window.addEventListener('pointerdown',initAudio);
+function tone(f,d=.1,t='sine',g=.15,s=null){if(!AC)return;const n=AC.currentTime;const o=AC.createOscillator();const gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+const sfx={
+  pick(){tone(480,.05,'triangle',.06);},
+  snap(){tone(700,.08,'triangle',.13);setTimeout(()=>tone(1000,.1,'triangle',.12),70);},
+  miss(){tone(200,.1,'sine',.07,160);},
+  win(){[523,659,784,1046,1318,1568].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.17),i*85));}
+};
+/* ---------------- PUZZLES: every piece is also its own slot ---------------- */
+const PALETTE=['#ff6b9d','#54a0ff','#ffd93d','#4ecdc4','#ff6b6b','#8ef0a3','#ffa94d','#b388ff','#5ad1e6'];
+const PUZZLES=[
+ {name:'House', diff:'easy', pieces:[
+   [[150,210],[450,210],[300,60]],
+   [[150,210],[300,210],[300,450],[150,450]],
+   [[300,210],[450,210],[450,450],[300,450]] ]},
+ {name:'Cat', diff:'easy', pieces:[
+   [[150,240],[450,240],[450,540],[150,540]],
+   [[150,240],[150,120],[270,240]],
+   [[450,240],[450,120],[330,240]] ]},
+ {name:'Big Triangle', diff:'easy', pieces:[
+   [[300,60],[420,300],[180,300]],
+   [[180,300],[60,540],[300,540]],
+   [[420,300],[300,540],[540,540]],
+   [[180,300],[300,540],[420,300]] ]},
+ {name:'Sailboat', diff:'easy', pieces:[
+   [[300,90],[300,360],[150,360]],
+   [[300,90],[300,360],[450,360]],
+   [[150,360],[300,360],[300,450],[150,450]],
+   [[300,360],[450,360],[450,450],[300,450]] ]},
+ {name:'Rocket', diff:'medium', pieces:[
+   [[300,60],[360,180],[240,180]],
+   [[240,180],[360,180],[360,420],[240,420]],
+   [[240,420],[240,480],[180,480]],
+   [[360,420],[360,480],[420,480]],
+   [[270,420],[330,420],[300,480]] ]},
+ {name:'Fish', diff:'medium', pieces:[
+   [[180,300],[300,180],[420,300]],
+   [[180,300],[420,300],[300,420]],
+   [[420,300],[540,180],[540,420]],
+   [[180,300],[300,180],[180,180]],
+   [[300,420],[420,300],[420,420]] ]},
+ {name:'Butterfly', diff:'medium', pieces:[
+   [[270,240],[330,240],[330,420],[270,420]],
+   [[270,240],[270,120],[120,180]],
+   [[330,240],[330,120],[480,180]],
+   [[270,420],[270,300],[120,360]],
+   [[330,420],[330,300],[480,360]] ]},
+ {name:'Train', diff:'medium', pieces:[
+   [[90,330],[330,330],[330,450],[90,450]],
+   [[210,240],[330,240],[330,330],[210,330]],
+   [[210,240],[330,240],[270,180]],
+   [[360,350],[510,350],[510,450],[360,450]],
+   [[120,270],[160,270],[160,330],[120,330]],
+   [[330,390],[360,390],[360,430],[330,430]] ]},
+ {name:'Square', diff:'hard', pieces:[
+   [[60,60],[60,540],[300,300]],
+   [[60,540],[540,540],[300,300]],
+   [[300,60],[540,60],[540,300]],
+   [[180,180],[420,180],[300,300]],
+   [[540,300],[540,540],[420,420]],
+   [[300,300],[420,180],[540,300],[420,420]],
+   [[60,60],[300,60],[420,180],[180,180]] ]},
+ {name:'Castle', diff:'hard', pieces:[
+   [[120,300],[210,300],[210,540],[120,540]],
+   [[120,300],[210,300],[165,210]],
+   [[240,240],[360,240],[360,390],[240,390]],
+   [[240,390],[360,390],[360,540],[240,540]],
+   [[240,240],[360,240],[300,120]],
+   [[390,300],[480,300],[480,540],[390,540]],
+   [[390,300],[480,300],[435,210]],
+   [[210,400],[240,400],[240,540],[210,540]],
+   [[360,400],[390,400],[390,540],[360,540]] ]},
+ {name:'Robot', diff:'hard', pieces:[
+   [[210,120],[390,120],[390,270],[210,270]],
+   [[285,120],[315,120],[300,60]],
+   [[180,270],[420,270],[420,360],[180,360]],
+   [[180,360],[420,360],[420,450],[180,450]],
+   [[120,270],[180,270],[180,420],[120,420]],
+   [[420,270],[480,270],[480,420],[420,420]],
+   [[210,450],[285,450],[285,570],[210,570]],
+   [[315,450],[390,450],[390,570],[315,570]] ]},
+ {name:'Triangle 7', diff:'hard', pieces:[
+   [[300,60],[420,300],[180,300]],
+   [[180,300],[60,540],[300,540]],
+   [[420,300],[300,540],[540,540]],
+   [[180,300],[300,300],[240,420]],
+   [[300,300],[420,300],[360,420]],
+   [[240,420],[360,420],[300,540]],
+   [[300,300],[240,420],[360,420]] ]}
+];
+let TARGETS=[], PIECES=[], occupied=[];
+let curIdx=0;
+const DIFFS={easy:[],medium:[],hard:[]};
+PUZZLES.forEach((p,i)=>DIFFS[p.diff].push(i));
+function loadPuzzle(i){
+  curIdx=i; const p=PUZZLES[i];
+  TARGETS=p.pieces.map((pts,k)=>({id:k,pts,color:PALETTE[k%PALETTE.length]}));
+  PIECES=p.pieces.map((pts,k)=>({id:k,color:PALETTE[k%PALETTE.length],rep:k}));
+  occupied=Array(p.pieces.length).fill(null);
+  won=false; drag=null;
+  document.getElementById('winBar').innerHTML='';
+  document.getElementById('msg').textContent='Drag all '+p.pieces.length+' pieces to make the '+p.name+'!';
+  document.getElementById('puzzleName').textContent=p.name;
+  document.querySelectorAll('#diffs button').forEach(b=>b.classList.toggle('on', b.dataset.diff===p.diff));
+  shuffleTray(); renderAll();
+}
+function nextPuzzle(){
+  const d=PUZZLES[curIdx].diff, list=DIFFS[d], k=list.indexOf(curIdx);
+  loadPuzzle(list[(k+1)%list.length]);
+}
+let won=false,hintMode=false,drag=null,trayOrder=[],stars=0;
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function confetti(){const bits=['⭐','✨','🎉','🧩','🌟'];for(let i=0;i<20;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[rnd(bits.length)];s.style.left=(5+Math.random()*90)+'vw';s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
+function centroid(pts){let x=0,y=0;pts.forEach(p=>{x+=p[0];y+=p[1];});return [x/pts.length,y/pts.length];}
+function polyPoints(pts){return pts.map(p=>p.join(',')).join(' ');}
+function renderGhosts(){
+  const g=document.getElementById('ghosts');g.innerHTML='';
+  TARGETS.forEach(t=>{
+    if(occupied[t.id]!=null)return;
+    const p=document.createElementNS(NS,'polygon');
+    p.dataset.target=t.id;
+    p.setAttribute('points',polyPoints(t.pts));
+    p.setAttribute('fill',hintMode?t.color:'rgba(255,255,255,.08)');
+    p.setAttribute('fill-opacity',hintMode?'.3':'1');
+    p.setAttribute('stroke',hintMode?t.color:'rgba(255,255,255,.42)');
+    p.setAttribute('stroke-width',hintMode?'2':'2');
+    p.setAttribute('stroke-dasharray','6 6');
+    p.setAttribute('stroke-linejoin','round');
+    g.appendChild(p);
+  });
+}
+function renderPlaced(){
+  const g=document.getElementById('placed');g.innerHTML='';
+  TARGETS.forEach(t=>{
+    const pieceId=occupied[t.id];
+    if(pieceId==null)return;
+    const piece=PIECES.find(p=>p.id===pieceId);
+    const p=document.createElementNS(NS,'polygon');
+    p.setAttribute('points',polyPoints(t.pts));
+    p.setAttribute('fill',piece.color);
+    p.setAttribute('stroke','rgba(255,255,255,.35)');
+    p.setAttribute('stroke-width','2');
+    p.setAttribute('stroke-linejoin','round');
+    g.appendChild(p);
+  });
+}
+function clamp01(v,a,b){return Math.max(a,Math.min(b,v));}
+function thumbSvg(piece){
+  const t=TARGETS.find(x=>x.id===piece.rep);
+  const pts=t.pts;
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const w=Math.max(1,maxX-minX),h=Math.max(1,maxY-minY);
+  let area=0;
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];area+=a[0]*b[1]-b[0]*a[1];}
+  area=Math.abs(area)/2;
+  const s=Math.min(62/w,62/h)*clamp01(Math.sqrt(area/57600),.62,1);
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  const mapped=pts.map(p=>[(45+(p[0]-cx)*s).toFixed(1),(45+(p[1]-cy)*s).toFixed(1)]);
+  return '<svg viewBox="0 0 90 90" aria-hidden="true"><polygon points="'+polyPoints(mapped)+'" fill="'+piece.color+'" stroke="rgba(0,0,0,.3)" stroke-width="2" stroke-linejoin="round"/></svg>';
+}
+function renderTray(){
+  const tray=document.getElementById('tray');tray.innerHTML='';
+  trayOrder.forEach(id=>{
+    if(occupied.some(v=>v===id))return;
+    const piece=PIECES.find(p=>p.id===id);
+    const d=document.createElement('div');
+    d.className='trayPiece';d.dataset.id=id;d.innerHTML=thumbSvg(piece);
+    d.addEventListener('pointerdown',e=>startDrag(e,piece,d));
+    tray.appendChild(d);
+  });
+}
+function renderAll(){renderGhosts();renderPlaced();renderTray();}
+function shuffleTray(){trayOrder=shuffle(PIECES.map(p=>p.id));}
+function startOver(){ loadPuzzle(curIdx); }
+function win(){
+  won=true;stars++;
+  document.getElementById('stars').textContent=stars;
+  sfx.win();confetti();
+  document.getElementById('msg').textContent='🎉 You made the '+PUZZLES[curIdx].name+'! Amazing!';
+  const bar=document.getElementById('winBar'); bar.innerHTML='';
+  const b=document.createElement('button');b.className='next';b.textContent='▶ Next puzzle';b.onclick=nextPuzzle;bar.appendChild(b);
+  const b2=document.createElement('button');b2.className='next';b2.textContent='🔁 Again';b2.style.background='#363f7a';b2.style.color='#fff';b2.onclick=startOver;bar.appendChild(b2);
+}
+function normPoly(pts){
+  const c=centroid(pts);
+  return pts.map(p=>[+(p[0]-c[0]).toFixed(2),+(p[1]-c[1]).toFixed(2)])
+    .sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(p=>p.join(',')).join(' ');
+}
+function sameOrientation(repId,targetId){
+  return normPoly(TARGETS.find(t=>t.id===repId).pts)===normPoly(TARGETS.find(t=>t.id===targetId).pts);
+}
+function placePiece(pieceId,targetId){
+  const piece=PIECES.find(p=>p.id===pieceId);
+  const target=TARGETS.find(t=>t.id===targetId);
+  if(!piece||!target||occupied[targetId]!=null||occupied.includes(piece.id))return false;
+  if(!sameOrientation(piece.rep,target.id))return false; // shape must match in orientation too, not just size
+  occupied[targetId]=piece.id;
+  sfx.snap();renderAll();
+  if(occupied.every(v=>v!=null))win();
+  return true;
+}
+function pointInPoly(x,y,pts){
+  let inside=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function segDist(x,y,ax,ay,bx,by){
+  const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;
+  let t=l2?((x-ax)*dx+(y-ay)*dy)/l2:0;
+  t=Math.max(0,Math.min(1,t));
+  return Math.hypot(x-(ax+t*dx),y-(ay+t*dy));
+}
+function distToPoly(x,y,pts){
+  if(pointInPoly(x,y,pts))return 0;
+  let d=1e9;
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i],b=pts[(i+1)%pts.length];
+    d=Math.min(d,segDist(x,y,a[0],a[1],b[0],b[1]));
+  }
+  return d;
+}
+function nearestTarget(piece,pt){
+  let best=null,bd=1e9;
+  const key=normPoly(TARGETS[piece.rep].pts);
+  TARGETS.forEach(t=>{
+    if(occupied[t.id]!=null)return;
+    if(normPoly(t.pts)!==key)return;
+    const d=distToPoly(pt[0],pt[1],t.pts);
+    if(d<bd){bd=d;best=t;}
+  });
+  return bd<70?best:null;
+}
+const overlay=document.createElementNS(NS,'svg');
+overlay.setAttribute('aria-hidden','true');
+overlay.style.cssText='position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:99999;';
+document.documentElement.appendChild(overlay);
+function toBoard(cx,cy){
+  const board=document.getElementById('board');
+  const ctm=board.getScreenCTM();
+  if(!ctm)return null;
+  const pt=board.createSVGPoint();pt.x=cx;pt.y=cy;
+  const p=pt.matrixTransform(ctm.inverse());
+  return [p.x,p.y];
+}
+function drawDrag(){
+  if(!drag)return;
+  const board=document.getElementById('board');
+  const rect=board.getBoundingClientRect();
+  const scale=rect.width/600;
+  const c=centroid(drag.pts);
+  const mapped=drag.pts.map(p=>[(drag.cx+(p[0]-c[0])*scale).toFixed(1),(drag.cy+(p[1]-c[1])*scale).toFixed(1)]);
+  overlay.innerHTML='<polygon points="'+polyPoints(mapped)+'" fill="'+drag.piece.color+'" fill-opacity=".9" stroke="rgba(255,255,255,.9)" stroke-width="2" stroke-linejoin="round"/>';
+}
+function moveDrag(e){
+  if(!drag)return;
+  e.preventDefault();
+  drag.cx=e.clientX;drag.cy=e.clientY;
+  drawDrag();
+}
+function findSlotAt(pt,maxD){
+  let best=null,bd=1e9;
+  TARGETS.forEach(t=>{
+    if(occupied[t.id]!=null)return;
+    const d=distToPoly(pt[0],pt[1],t.pts);
+    if(d<bd){bd=d;best=t;}
+  });
+  return bd<(maxD||55)?best:null;
+}
+let denyT=null;
+function flashDeny(){
+  const b=document.getElementById('board');
+  b.classList.remove('wrong'); void b.getBoundingClientRect(); b.classList.add('wrong');
+  clearTimeout(denyT); denyT=setTimeout(()=>b.classList.remove('wrong'),720);
+  sfx.miss();
+}
+function endDrag(e){
+  if(!drag)return;
+  const piece=drag.piece;
+  const el=drag.el;
+  drag=null;
+  overlay.innerHTML='';
+  if(el)el.classList.remove('dragging');
+  window.removeEventListener('pointermove',moveDrag);
+  window.removeEventListener('pointerup',endDrag);
+  window.removeEventListener('pointercancel',endDrag);
+  const pt=toBoard(e.clientX,e.clientY);
+  if(!pt){sfx.miss();return;}
+  const t=nearestTarget(piece,pt);
+  if(t){ placePiece(piece.id,t.id); return; }
+  // dropped on some other slot (wrong piece for that field) -> flash that slot red
+  const slot=findSlotAt(pt,55);
+  if(slot) flashDeny(slot.id);
+  else sfx.miss();
+}
+function startDrag(e,piece,el){
+  if(won||drag)return;
+  initAudio();
+  e.preventDefault();
+  const rep=TARGETS.find(x=>x.id===piece.rep);
+  drag={piece,el,cx:e.clientX,cy:e.clientY,pts:rep.pts};
+  el.classList.add('dragging');
+  sfx.pick();
+  drawDrag();
+  window.addEventListener('pointermove',moveDrag,{passive:false});
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+}
+document.getElementById('hintBtn').onclick=()=>{
+  hintMode=!hintMode;
+  const b=document.getElementById('hintBtn');
+  b.classList.toggle('on',hintMode);
+  b.textContent=hintMode?'💡 Hint: on':'💡 Hint';
+  renderGhosts();
+};
+document.getElementById('againBtn').onclick=()=>{initAudio();startOver();};
+document.getElementById('diffs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const list=DIFFS[b.dataset.diff]; if(!list||!list.length) return;
+  initAudio(); loadPuzzle(list[0]);
+});
+window.__tangram={
+  get placed(){return occupied.map(v=>v!=null);},
+  get occupants(){return occupied.slice();},
+  get won(){return won;},
+  get stars(){return stars;},
+  get targets(){return TARGETS.map(t=>({id:t.id,pts:t.pts,color:t.color}));},
+  get pieces(){return PIECES.map(p=>({id:p.id,rep:p.rep,color:p.color}));},
+  get puzzle(){return {name:PUZZLES[curIdx].name,diff:PUZZLES[curIdx].diff,pieces:PUZZLES[curIdx].pieces.length};},
+  get puzzles(){return PUZZLES.map(p=>({name:p.name,diff:p.diff,pieces:p.pieces.length}));},
+  sameOrientation,flashDeny,findSlotAt,loadPuzzle,nextPuzzle,
+  place:placePiece,startOver,
+  setDiff(d){ if(DIFFS[d]) loadPuzzle(DIFFS[d][0]); },
+};
+document.getElementById('stars').textContent=stars;
+loadPuzzle(DIFFS.easy[0]);
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>

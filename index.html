@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Kids Games">
+<meta name="theme-color" content="#0f1230">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>🎮 Kids Games Portal – educational games for ages 4–10</title>
+<style>
+  :root{ --bg:#0f1230; --card:#232a5c; --card2:#2d3570; --text:#f3f5ff; --muted:#aab3e8; --accent:#ffd93d; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:radial-gradient(circle at 50% -10%, #2b3a8f 0%, #141a45 45%, #0b1026 100%);
+    color:var(--text);font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Segoe UI",sans-serif;min-height:100vh;}
+  header{text-align:center;padding:30px 16px 10px;}
+  header h1{margin:0;font-size:clamp(28px,6vmin,56px);}
+  header p{color:var(--muted);margin:.4em 0 0;font-size:clamp(14px,2.2vmin,20px);}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:16px;}
+  .filters button{border:none;border-radius:999px;padding:9px 16px;min-height:44px;font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;
+    background:var(--card);color:var(--text);touch-action:manipulation;}
+  .filters button.active{background:var(--accent);color:#233;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:16px 20px 50px;max-width:1300px;margin:0 auto;}
+  .card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);border:2px solid transparent;transition:transform .12s, border-color .12s;}
+  .card:hover{transform:translateY(-4px);border-color:var(--accent);}
+  .card .top{display:flex;align-items:center;gap:12px;}
+  .card .num{background:rgba(255,255,255,.12);border-radius:10px;min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-weight:bold;}
+  .card .emoji{font-size:34px;}
+  .card h3{margin:0;font-size:20px;flex:1;}
+  .card .cat{font-size:12px;font-weight:bold;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.12);align-self:flex-start;}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.45;flex:1;}
+  .card .learn{font-size:13px;color:#cfd6ff;}
+  .card a, .card .soon{margin-top:4px;text-align:center;border-radius:12px;padding:11px;font-weight:bold;text-decoration:none;}
+  .card a{background:var(--accent);color:#233;box-shadow:0 4px 0 #c79a00;}
+  .card a:active{transform:translateY(3px);box-shadow:0 1px 0 #c79a00;}
+  .card .soon{background:rgba(255,255,255,.08);color:var(--muted);}
+  .badge{font-size:11px;font-weight:bold;border-radius:999px;padding:2px 8px;}
+  .badge.age{background:#54a0ff;color:#fff;}
+  .badge.code{background:#8ef0a3;color:#233;}
+  .mandatory{border-color:rgba(142,240,163,.4);}
+  footer{text-align:center;color:var(--muted);padding:20px;font-size:13px;}
+  @media (max-width:600px){
+    header{padding:22px 12px 8px;}
+    .filters{padding:12px 10px;gap:8px;}
+    .grid{grid-template-columns:1fr;gap:14px;padding:12px 12px 40px;}
+    .card{padding:16px;}
+    .card a{padding:14px;touch-action:manipulation;}
+  }
+</style>
+<style>/* scale up on very large / high-res screens */@media (min-width:1700px){body{zoom:1.3;}}@media (min-width:2300px){body{zoom:1.45;}}</style></head>
+<body>
+<header>
+  <h1>🎮 Kids Games Portal</h1>
+  <p>Fun <b>educational games</b> for ages <b>4–10</b> · offline · no ads · <b>coding</b> + math + science + more</p>
+</header>
+
+<div class="filters" id="filters">
+  <button data-cat="all" class="active">All</button>
+  <button data-cat="Coding">🧩 Coding</button>
+  <button data-cat="Patterns">🔁 Patterns</button>
+  <button data-cat="Recognition">🔍 Recognition</button>
+  <button data-cat="Animals">🦁 Animals</button>
+  <button data-cat="Math">➕ Math</button>
+  <button data-cat="Science">🔬 Science</button>
+  <button data-cat="Thinking">🧠 Thinking</button>
+  <button data-cat="Arcade">🎈 Arcade</button>
+</div>
+
+<div class="grid" id="grid"></div>
+<footer>Built as single-file HTML games. All <b>96 games</b> are ready to play! Coding games are <b>mandatory</b>. 🌟</footer>
+
+<script>
+const GAMES=[
+ // Coding (mandatory)
+ {n:1, emoji:'🧩', name:'Block Coder', cat:'Coding', age:'5+', file:'games/01-block-coder.html',
+  desc:'Scratch-style blocks (move, turn, repeat, if) to drive a robot 🤖 to a star ⭐. Build a program, press Run!',
+  learn:'Sequencing · loops · conditionals', status:'ready', mandatory:true},
+ {n:2, emoji:'⌨️', name:'Code Runner', cat:'Coding', age:'7+',
+  desc:'Type tiny commands like forward, left, pickup, repeat to steer a character through levels.',
+  learn:'Syntax · order · reading code', status:'ready', file:'games/02-code-runner.html', mandatory:true},
+ {n:3, emoji:'📋', name:'Sequence Puzzle', cat:'Coding', age:'5+',
+  desc:'Order shuffled steps to finish a task: make a sandwich, draw a shape, water a plant.',
+  learn:'Algorithms · ordering', status:'ready', file:'games/03-sequence-puzzle.html', mandatory:true},
+ {n:4, emoji:'🔁', name:'Loop Lab', cat:'Coding', age:'6+',
+  desc:'Build & fix repeat N, forever, while, nested loops to reproduce fun patterns.',
+  learn:'Loops · nesting', status:'ready', file:'games/04-loop-lab.html', mandatory:true},
+ {n:5, emoji:'🔀', name:'If-Then Adventure', cat:'Coding', age:'6+',
+  desc:'Branch on sensors: if wall, if on water, if key. Choose what happens next!',
+  learn:'Conditionals · logic', status:'ready', file:'games/05-if-then-adventure.html', mandatory:true},
+ {n:6, emoji:'🐛', name:'Bug Hunter', cat:'Coding', age:'7+',
+  desc:'Find & fix bugs in short programs: wrong order, off-by-one, infinite loop.',
+  learn:'Debugging', status:'ready', file:'games/06-bug-hunter.html', mandatory:true},
+ {n:7, emoji:'🎨', name:'Pixel Painter', cat:'Coding', age:'6+',
+  desc:'Write tiny code (or fill a grid) to draw pixel art & patterns. Loops + coordinates.',
+  learn:'Code → output · coordinates', status:'ready', file:'games/07-pixel-painter.html', mandatory:true},
+ {n:8, emoji:'🏭', name:'Function Factory', cat:'Coding', age:'8+',
+  desc:'Define & reuse named blocks/functions to avoid repeating yourself.',
+  learn:'Reuse · abstraction', status:'ready', file:'games/08-function-factory.html', mandatory:true},
+ // Math
+ {n:9, emoji:'🥷', name:'Number Ninja', cat:'Math', age:'5+',
+  desc:'Fast + − × ÷ facts, levels & combo. Slice the right answer!',
+  learn:'Arithmetic fluency', status:'ready', file:'games/09-number-ninja.html'},
+ {n:10, emoji:'🍕', name:'Fraction Frenzy', cat:'Math', age:'7+',
+  desc:'Compare & find equivalent fractions, slice pizzas, order amounts.',
+  learn:'Fractions', status:'ready', file:'games/10-fraction-frenzy.html'},
+ {n:11, emoji:'📐', name:'Geometry Quest', cat:'Math', age:'6+',
+  desc:'Shapes, angles, symmetry, perimeter & area basics.',
+  learn:'Geometry', status:'ready', file:'games/11-geometry-quest.html'},
+ {n:12, emoji:'🕐', name:'Time Teller', cat:'Math', age:'5+',
+  desc:'Analog & digital clocks, elapsed time, schedules.',
+  learn:'Telling time', status:'ready', file:'games/12-time-teller.html'},
+ {n:13, emoji:'🛒', name:'Money Shop', cat:'Math', age:'5+',
+  desc:'Count coins, make change, budget at a toy shop.',
+  learn:'Money math', status:'ready', file:'games/13-money-shop.html'},
+ {n:14, emoji:'🏰', name:'Pattern Palace', cat:'Math', age:'5+',
+  desc:'Number patterns, sequences, find the missing term.',
+  learn:'Patterns · pre-algebra', status:'ready', file:'games/14-pattern-palace.html'},
+ // Science
+ {n:15, emoji:'🌱', name:'Plant Lab', cat:'Science', age:'5+',
+  desc:'Grow a plant, learn its parts & photosynthesis, see cause & effect.',
+  learn:'Life science', status:'ready', file:'games/15-plant-lab.html'},
+ {n:16, emoji:'🪐', name:'Solar System Tour', cat:'Science', age:'6+',
+  desc:'3D planets, orbits, day & night, moon phases. Fly around space!',
+  learn:'Astronomy', status:'ready', file:'games/16-solar-system-tour.html'},
+ {n:17, emoji:'🦁', name:'Animal Match', cat:'Science', age:'4+',
+  desc:'Habitats, diet, life cycles & animal kingdoms. Match & learn.',
+  learn:'Zoology', status:'ready', file:'games/17-animal-match.html'},
+ {n:18, emoji:'🧪', name:'Matter Mixer', cat:'Science', age:'6+',
+  desc:'Solid / liquid / gas, mixing, safe virtual reactions.',
+  learn:'Physics · chemistry basics', status:'ready', file:'games/18-matter-mixer.html'},
+ {n:19, emoji:'🌦️', name:'Weather Watch', cat:'Science', age:'5+',
+  desc:'Clouds, seasons, water cycle, forecasting.',
+  learn:'Earth science', status:'ready', file:'games/19-weather-watch.html'},
+ // Thinking
+ {n:20, emoji:'🧠', name:'Logic Puzzles & Riddles', cat:'Thinking', age:'6+',
+  desc:'Pattern logic, odd-one-out, riddles, lateral thinking.',
+  learn:'Critical thinking', status:'ready', file:'games/20-logic-puzzles.html'},
+
+ // ---- Patterns & Recognition (added) ----
+ {n:21, emoji:'🔁', name:'Pattern Repeat', cat:'Patterns', age:'4+', file:'games/21-pattern-repeat.html',
+  desc:'Watch a color pattern, then repeat it back! Simon-style memory.', learn:'Pattern recognition · memory', status:'ready'},
+ {n:22, emoji:'❓', name:'What\'s Missing?', cat:'Patterns', age:'4+', file:'games/22-whats-missing.html',
+  desc:'Find what goes in the box to complete the repeating pattern!', learn:'Pattern recognition', status:'ready'},
+ {n:23, emoji:'🔍', name:'Spot the Difference', cat:'Recognition', age:'5+', file:'games/23-spot-the-difference.html',
+  desc:'Two pictures… find what\'s different! Careful looking.', learn:'Attention to detail', status:'ready'},
+ {n:24, emoji:'🦋', name:'Symmetry Snap', cat:'Patterns', age:'5+', file:'games/24-symmetry-snap.html',
+  desc:'Mirror the left side! Fill in a perfectly symmetric picture.', learn:'Symmetry · visual reasoning', status:'ready'},
+ {n:25, emoji:'🗂️', name:'Sort It Out', cat:'Recognition', age:'4+', file:'games/25-sort-it-out.html',
+  desc:'Sort items into groups: by COLOR and by SHAPE!', learn:'Categorizing · recognition', status:'ready'},
+ // ---- Animals ----
+ {n:26, emoji:'🐣', name:'Baby Animals', cat:'Animals', age:'4+', file:'games/26-baby-animals.html',
+  desc:'Puppy or dog? Kitten or cat? Match baby animals to grown-ups!', learn:'Animal recognition · vocabulary', status:'ready'},
+ {n:27, emoji:'🏠', name:'Animal Homes', cat:'Animals', age:'4+', file:'games/27-animal-homes.html',
+  desc:'Where does the animal live? Ocean, jungle, desert, farm…', learn:'Habitats · recognition', status:'ready'},
+ {n:28, emoji:'🌾', name:'Wild or Farm?', cat:'Animals', age:'4+', file:'games/28-wild-or-farm.html',
+  desc:'Is the animal wild or a farm animal?', learn:'Animal sorting', status:'ready'},
+ {n:29, emoji:'🔍', name:'Guess the Animal', cat:'Animals', age:'5+', file:'games/29-guess-the-animal.html',
+  desc:'Read the clues… who am I? Animal guessing game!', learn:'Reasoning · recognition', status:'ready'},
+ {n:30, emoji:'😊', name:'Feeling Faces', cat:'Recognition', age:'4+', file:'games/30-feeling-faces.html',
+  desc:'How is this person feeling? Happy, sad, angry, scared…', learn:'Emotions · social recognition', status:'ready'},
+ {n:31, emoji:'🌈', name:'Swedish Typing', cat:'Recognition', age:'4+', file:'games/31-toddler-swedish-typing.html',
+  desc:'🌈 Bokstäver! Swedish-alphabet letter typing for toddlers. Letters float in the middle — press the right key on a Swedish keyboard (A–Z + Å Ä Ö) or the on-screen keyboard. Slow & steady, bombastic sounds + 3D effects, combo ×10, no way to fail!',
+  learn:'Letter recognition · keyboard · Swedish alphabet', status:'ready'},
+
+ // ---- Top picks (patterns + recognition) ----
+ {n:32, emoji:'🚩', name:'Flag Match', cat:'Recognition', age:'5+', file:'games/32-flag-match.html',
+  desc:'Spot the country flag! Which country\'s flag is this?', learn:'Flags · geography · recognition', status:'ready'},
+ {n:33, emoji:'🎵', name:'Sound Patterns', cat:'Patterns', age:'4+', file:'games/33-sound-patterns.html',
+  desc:'Listen to a pattern of notes, then repeat it back!', learn:'Auditory patterns · memory', status:'ready'},
+ {n:34, emoji:'•', name:'Connect the Dots', cat:'Patterns', age:'4+', file:'games/34-connect-the-dots.html',
+  desc:'Click dots in order 1,2,3… to reveal a picture!', learn:'Ordering · number recognition', status:'ready'},
+ {n:35, emoji:'🔤', name:'Word Build', cat:'Recognition', age:'5+', file:'games/35-word-build.html',
+  desc:'Scrambled letters! Build the word to match the picture.', learn:'Spelling · letter recognition', status:'ready'},
+ {n:36, emoji:'🎨', name:'Color Mixer', cat:'Recognition', age:'4+', file:'games/36-color-mixer.html',
+  desc:'Mix two colors — what do you get? Red + blue = ?', learn:'Color mixing · recognition', status:'ready'},
+ {n:37, emoji:'👀', name:'Memory Flash', cat:'Patterns', age:'4+', file:'games/37-memory-flash.html',
+  desc:'Items flash… what was there?', learn:'Working memory · recall', status:'ready'},
+ {n:38, emoji:'🎵', name:'Rhyme Time', cat:'Recognition', age:'4+', file:'games/38-rhyme-time.html',
+  desc:'Which word rhymes?', learn:'Phonics · rhyme', status:'ready'},
+ {n:39, emoji:'✏️', name:'Continue the Drawing', cat:'Patterns', age:'4+', file:'games/39-continue-the-drawing.html',
+  desc:'Paint the left side — it mirrors automatically! Symmetric art.', learn:'Symmetry · creativity', status:'ready'},
+
+ // ---- Next wave (spatial, nature, literacy, social) ----
+ {n:40, emoji:'🏁', name:'Maze Runner', cat:'Thinking', age:'4+', file:'games/40-maze-runner.html',
+  desc:'Guide the bunny 🐰 through the maze to the carrot 🥕. Swipe, tap the arrows, or use the keyboard. Mazes grow bigger!', learn:'Spatial reasoning · planning', status:'ready'},
+ {n:41, emoji:'🔳', name:'Sliding Puzzle', cat:'Thinking', age:'5+', file:'games/41-sliding-puzzle.html',
+  desc:'Slide the tiles to rebuild the picture! Easy 2×2 and Classic 3×3 with 10 pictures.', learn:'Spatial logic · puzzle solving', status:'ready'},
+ {n:42, emoji:'🧩', name:'Tangram', cat:'Thinking', age:'6+', file:'games/42-tangram.html',
+  desc:'12 tangram puzzles across Easy, Medium and Hard — House, Cat, Sailboat, Rocket, Fish, Butterfly, Train, Square, Castle, Robot, Triangle 7 and more. Drag each piece into its matching cutout; wrong drops flash red.', learn:'Geometry · spatial reasoning', status:'ready'},
+ {n:43, emoji:'🐞', name:'Counting Critters', cat:'Math', age:'4+', file:'games/43-counting-critters.html',
+  desc:'Count the ladybugs, bees, fish and friends — then tap the right number from 1 to 10.', learn:'Counting · number recognition', status:'ready'},
+ {n:44, emoji:'🐦', name:'Bug & Bird Spotter', cat:'Animals', age:'5+', file:'games/44-bug-bird-spotter.html',
+  desc:'Who is this bug or bird? Match 20 creatures and learn a fun fact about each one.', learn:'Nature recognition · vocabulary', status:'ready'},
+ {n:45, emoji:'🗼', name:'Landmark Match', cat:'Recognition', age:'6+', file:'games/45-landmark-match.html',
+  desc:'Where in the world? Match famous landmarks like the Eiffel Tower and the Pyramids to their countries.', learn:'Geography · world landmarks', status:'ready'},
+ {n:46, emoji:'🇸🇪', name:'Swedish Words', cat:'Recognition', age:'4+', file:'games/46-swedish-words.html',
+  desc:'Learn Swedish words with pictures, words and Swedish speech! äpple 🍎, hund 🐶, sol ☀️ and more.', learn:'Swedish vocabulary · bilingual', status:'ready'},
+ {n:47, emoji:'👂', name:'First Sound', cat:'Recognition', age:'4+', file:'games/47-first-sound.html',
+  desc:'What letter does the word start with? Look at the picture, hear the word, pick the first letter.', learn:'Phonics · letter sounds', status:'ready'},
+ {n:48, emoji:'↔️', name:'Opposites', cat:'Recognition', age:'4+', file:'games/48-opposites.html',
+  desc:'Hot ↔ cold, big ↔ small, day ↔ night — pick the opposite!', learn:'Vocabulary · reasoning', status:'ready'},
+ {n:49, emoji:'💛', name:'Kindness Choices', cat:'Recognition', age:'4+', file:'games/49-kindness-choices.html',
+  desc:'What would you do? Choose the kind action in 14 everyday stories. 💛', learn:'Empathy · social-emotional', status:'ready'},
+
+ // ---- Learning batch #50–63 ----
+ {n:50, emoji:'🧩', name:'Picture Sudoku', cat:'Thinking', age:'6+', file:'games/50-picture-sudoku.html',
+  desc:'Fill the 4×4 grid with cute animals so every row, column and little box has each picture once!', learn:'Logic · deduction · visual thinking', status:'ready'},
+ {n:51, emoji:'⚖️', name:'Balance Scale', cat:'Math', age:'6+', file:'games/51-balance-scale.html',
+  desc:'Pick the missing number that makes the scale balance — 3 + ? = 7, then take away and multiply!', learn:'Equality · pre-algebra · missing numbers', status:'ready'},
+ {n:52, emoji:'👏', name:'Syllable Clap', cat:'Recognition', age:'4+', file:'games/52-syllable-clap.html',
+  desc:'Clap the word! Count the beats (syllables) in cat, apple, butterfly and more — hear each word read aloud.', learn:'Phonological awareness · syllables', status:'ready'},
+ {n:53, emoji:'🫀', name:'Human Body Explorer', cat:'Science', age:'5+', file:'games/53-human-body-explorer.html',
+  desc:'Place the eye, ear, teeth, heart and bone on the friendly body, with a fun fact for every part!', learn:'Biology · body parts · senses', status:'ready'},
+ {n:54, emoji:'🧲', name:'Magnet Lab', cat:'Science', age:'5+', file:'games/54-magnet-lab.html',
+  desc:'Predict whether each object sticks to the magnet, then test it and watch it get pulled or fall!', learn:'Forces · prediction · materials', status:'ready'},
+ {n:55, emoji:'🥁', name:'Rhythm Repeat', cat:'Patterns', age:'4+', file:'games/55-rhythm-repeat.html',
+  desc:'Listen to a drum-and-bell rhythm, then tap the four pads to repeat it back. Patterns grow longer!', learn:'Auditory memory · rhythm · patterns', status:'ready'},
+ {n:56, emoji:'🔢', name:'Swedish Numbers', cat:'Recognition', age:'4+', file:'games/56-swedish-numbers.html',
+  desc:'Count the objects and match them to the Swedish number word — ett, två, tre… tio! Hear it in Swedish.', learn:'Swedish numbers · bilingual counting', status:'ready'},
+ {n:57, emoji:'🗝️', name:'Variables Vault', cat:'Coding', age:'8+', file:'games/57-variables-vault.html',
+  desc:'Trace what happens inside the variable box as the code changes it, then enter the right code to open the vault!', learn:'Variables · state · tracing code', status:'ready'},
+ {n:58, emoji:'🌿', name:'Calm-Down Corner', cat:'Recognition', age:'4+', file:'games/58-calm-down-corner.html',
+  desc:'Breathe with the calming orb and pick the helpful choice in everyday big-feeling stories.', learn:'Self-regulation · empathy · coping skills', status:'ready'},
+ {n:59, emoji:'🗼', name:'Tower Planner', cat:'Thinking', age:'6+', file:'games/59-tower-planner.html',
+  desc:'Move the stacked discs to the third peg without ever putting a bigger disc on a smaller one!', learn:'Planning · sequencing · problem solving', status:'ready'},
+ {n:60, emoji:'♻️', name:'Recycling Sort', cat:'Science', age:'5+', file:'games/60-recycling-sort.html',
+  desc:'Paper, plastic & metal, or food & garden? Sort everyday items into the right recycling bin.', learn:'Sustainability · materials · sorting', status:'ready'},
+ {n:61, emoji:'👨‍👩‍👧', name:'Word Families', cat:'Recognition', age:'5+', file:'games/61-word-families.html',
+  desc:'Which word belongs in the -at family? Cat, hat, bat… find the word that ends with the same sound!', learn:'Phonics · rhyming words · word families', status:'ready'},
+ {n:62, emoji:'💡', name:'Light & Shadows', cat:'Science', age:'5+', file:'games/62-light-and-shadows.html',
+  desc:'Predict where shadows fall and discover which materials let light through, glow softly, or block it.', learn:'Light · shadows · transparent & opaque', status:'ready'},
+ {n:63, emoji:'🇸🇪', name:'Swedish Greetings', cat:'Recognition', age:'4+', file:'games/63-swedish-greetings.html',
+  desc:'Learn Hej, Tack, God morgon and more friendly Swedish phrases — hear them spoken in Swedish!', learn:'Swedish phrases · bilingual vocabulary', status:'ready'},
+
+ // ---- Arcade ----
+ {n:64, emoji:'🎈', name:'Balloon Blast', cat:'Arcade', age:'4+', file:'games/64-balloon-blast.html',
+  desc:'POP! A bombastic balloon-popping arcade game: armored balloons need extra hits, thumbtacks fly everywhere, gusts blow balloons off-screen, bombs chain-explode and golden stars burst with confetti!', learn:'Hand-eye coordination · cause & effect · fun!', status:'ready'},
+ {n:65, emoji:'🐛', name:'Bug Catch', cat:'Arcade', age:'4+', file:'games/65-bug-catch.html',
+  desc:'Spot the bug before it gets away! 12 fixed floors across the forest, the house and the kitchen — every floor a new bug that peeks out from its hiding spot, then dashes for the top. Tap it in time!', learn:'Observation · reaction speed · patience', status:'ready'},
+
+ {n:66, emoji:'🐹', name:'Pop-Up Pals', cat:'Arcade', age:'4+', file:'games/66-pop-up-pals.html',
+  desc:'Whack-a-mole in a meadow: hamsters, rabbits and friends pop up from holes — tap to boop them! Ten levels with more holes and shorter pop-ups.', learn:'Hand-eye coordination · reaction', status:'ready'},
+ {n:67, emoji:'✨', name:'Firefly Glow', cat:'Arcade', age:'4+', file:'games/67-firefly-glow.html',
+  desc:'Night garden fireflies blink on and off and drift about. Tap a glowing firefly to catch its light — faster blinks and more fireflies every level.', learn:'Timing · observation', status:'ready'},
+ {n:68, emoji:'🍎', name:'Fruit Tumble', cat:'Arcade', age:'4+', file:'games/68-fruit-tumble.html',
+  desc:'Fruit drops from the tree — tap it to catch it before it hits the ground! Apples, pears, strawberries and more, falling faster each level.', learn:'Reaction · hand-eye coordination', status:'ready'},
+ {n:69, emoji:'🐟', name:'Pond Plop', cat:'Arcade', age:'4+', file:'games/69-pond-plop.html',
+  desc:'Fish leap out of the pond in arcs — tap them at the top of the jump before they splash back down. Fish change and the jumps get quicker!', learn:'Timing · anticipation', status:'ready'},
+ {n:70, emoji:'🌟', name:'Comet Tap', cat:'Arcade', age:'4+', file:'games/70-comet-tap.html',
+  desc:'Shooting stars streak across the night sky — tap each comet before it zips away. Faster comets, smaller heads, more stars!', learn:'Reaction · tracking', status:'ready'},
+ {n:71, emoji:'🐶', name:'Puppy Peek', cat:'Arcade', age:'4+', file:'games/71-puppy-peek.html',
+  desc:'A puppy peeks out from behind cover to check the coast, then dashes to the next spot. Tap to pet it before it gets away! Six levels, sneakier every time.', learn:'Patience · timing', status:'ready'},
+ {n:72, emoji:'🧺', name:'Star Basket', cat:'Arcade', age:'4+', file:'games/72-star-basket.html',
+  desc:'Drag the basket left and right to catch falling stars, feathers and acorns. Boots just bonk off with a boing — nothing to lose!', learn:'Motor control · tracking', status:'ready'},
+ {n:73, emoji:'🦋', name:'Butterfly Net', cat:'Arcade', age:'4+', file:'games/73-butterfly-net.html',
+  desc:'Drag the net around the flower meadow to scoop fluttering butterflies. More butterflies and quicker flutter each level.', learn:'Motor control · tracking', status:'ready'},
+ {n:74, emoji:'☂️', name:'Splash Umbrella', cat:'Arcade', age:'4+', file:'games/74-splash-umbrella.html',
+  desc:'Drag the umbrella to keep the little bear dry! Rain, then snow, then petals fall and you must catch them all.', learn:'Motor control · timing', status:'ready'},
+ {n:75, emoji:'🫧', name:'Bubble Wrap', cat:'Arcade', age:'3+', file:'games/75-bubble-wrap.html',
+  desc:'A giant sheet of bubbles — pop them all! Any order, many fingers, squishy sounds. A fresh sheet appears when the old one is done.', learn:'Cause & effect · pure fun', status:'ready'},
+ {n:76, emoji:'🥁', name:'Tiny Xylophone', cat:'Patterns', age:'3+', file:'games/76-tiny-xylophone.html',
+  desc:'Eight rainbow bars that sound real notes when tapped. Free play, or tap Follow to repeat a glowing tune — the tune gets longer each round!', learn:'Music · patterns · memory', status:'ready'},
+ {n:77, emoji:'🐸', name:'Animal Echo', cat:'Patterns', age:'4+', file:'games/77-animal-echo.html',
+  desc:'Watch the animals light up and listen to their sounds, then tap them back in the same order! Sequences get longer every round.', learn:'Memory · sequence · listening', status:'ready'},
+ {n:78, emoji:'🐸', name:'Frog Jump', cat:'Arcade', age:'4+', file:'games/78-frog-jump.html',
+  desc:'Tap to hop a frog over rolling rocks and logs — obstacles speed up over 10 levels. A bump just restarts the try, no game over!', learn:'Timing · rhythm', status:'ready'},
+ {n:79, emoji:'🤸', name:'Trampoline', cat:'Arcade', age:'4+', file:'games/79-trampoline.html',
+  desc:'Tap, tap, tap! The bunny stands on the trampoline — every tap while it bounces makes it jump higher. Reach max height after 10 jumps in a row!', learn:'Timing · rhythm', status:'ready'},
+ {n:80, emoji:'🥚', name:'Egg Hatch', cat:'Arcade', age:'4+', file:'games/80-egg-hatch.html',
+  desc:'One egg wobbles and glows at a time — tap it to hatch a new animal! More eggs and shorter wobbles each level.', learn:'Observation · timing', status:'ready'},
+ {n:81, emoji:'🎨', name:'Colour Dash', cat:'Arcade', age:'4+', file:'games/81-colour-dash.html',
+  desc:'A colour pops up at the top — tap the matching bubble among the drifting ones. More colours and faster bubbles later.', learn:'Colour matching · scanning', status:'ready'},
+ {n:82, emoji:'🏀', name:'Bounce the Ball', cat:'Arcade', age:'4+', file:'games/82-bounce-the-ball.html',
+  desc:'Drag the paddle along the bottom to keep the ball bouncing — every bounce scores; a miss just restarts the ball.', learn:'Motor control · tracking', status:'ready'},
+ {n:83, emoji:'🪁', name:'Kite Flyer', cat:'Arcade', age:'4+', file:'games/83-kite-flyer.html',
+  desc:'Drag the kite up, down, left or right through golden star rings as they float past. Rings come faster each level.', learn:'Steering · timing', status:'ready'},
+ {n:84, emoji:'🦆', name:'Duckling Line', cat:'Arcade', age:'4+', file:'games/84-duckling-line.html',
+  desc:'Lead mama duck to the pond — ducklings trail behind in a line! More ducklings join every level.', learn:'Spatial awareness · fine motor', status:'ready'},
+ {n:85, emoji:'🌻', name:'Water the Garden', cat:'Arcade', age:'4+', file:'games/85-water-the-garden.html',
+  desc:'Hold the watering can over each sprout until it blooms — more plants and quicker watering each level.', learn:'Patience · cause & effect', status:'ready'},
+ {n:86, emoji:'🏓', name:'Paddle Pop', cat:'Arcade', age:'4+', file:'games/86-paddle-pop.html',
+  desc:'Drag the mallet to knock the puck into the goal at the top of the field. Pucks slide further each level.', learn:'Motor control · aim', status:'ready'},
+ {n:87, emoji:'🍉', name:'Melon Slice', cat:'Arcade', age:'4+', file:'games/87-melon-slice.html',
+  desc:'Swipe across tumbling fruit to slice it in half! Cabbages just bonk harmlessly. Fruit flies higher and faster later.', learn:'Swipe control · tracking', status:'ready'},
+ {n:88, emoji:'🐑', name:'Sheep Herd', cat:'Arcade', age:'4+', file:'games/88-sheep-herd.html',
+  desc:'Swipe to nudge wandering sheep into the pen. One sheep, then two, up to eight!', learn:'Swipe control · planning', status:'ready'},
+ {n:89, emoji:'👀', name:'Odd One Out', cat:'Arcade', age:'4+', file:'games/89-odd-one-out.html',
+  desc:'A grid of matching icons with one different — tap the odd one! Grids get bigger and differences subtler.', learn:'Visual discrimination · focus', status:'ready'},
+ {n:90, emoji:'🕳️', name:'What\'s Missing?', cat:'Arcade', age:'4+', file:'games/90-whats-missing.html',
+  desc:'Memorise the grid, then covers drop — tap the spot where the item shown at the top was hiding! More items each level.', learn:'Memory · observation', status:'ready'},
+ {n:91, emoji:'🃏', name:'Peek-a-Boo Pairs', cat:'Arcade', age:'4+', file:'games/91-peekaboo-pairs.html',
+  desc:'All cards flash open, then close — tap a matching pair! More and more pairs to remember.', learn:'Memory · matching', status:'ready'},
+ {n:92, emoji:'🌓', name:'Shadow Match', cat:'Arcade', age:'4+', file:'games/92-shadow-match.html',
+  desc:'A silhouette appears — tap the colourful friend that matches it! More options each level.', learn:'Shape recognition · reasoning', status:'ready'},
+ {n:93, emoji:'🎨', name:'Finger Paint', cat:'Arcade', age:'2+', file:'games/93-finger-paint.html',
+  desc:'Free play: draw with your finger — colours change every stroke, sparkles fall, tap Clear for a fresh page.', learn:'Creativity · cause & effect', status:'ready'},
+ {n:94, emoji:'🪄', name:'Bubble Wand', cat:'Arcade', age:'3+', file:'games/94-bubble-wand.html',
+  desc:'Drag the wand to blow streams of bubbles, then tap them to pop! Count how many you pop.', learn:'Drag control · cause & effect', status:'ready'},
+ {n:95, emoji:'🥁', name:'Drum Kit', cat:'Arcade', age:'2+', file:'games/95-drum-kit.html',
+  desc:'Six big drum pads that make real sounds — kick, snare, hat, tom, cymbal and clap. Just tap and play!', learn:'Rhythm · cause & effect', status:'ready'},
+ {n:96, emoji:'🧱', name:'Block Buster', cat:'Arcade', age:'5+', file:'games/96-block-buster.html',
+  desc:'A giant brick-breaker: 300 levels with different block layouts, 16 special blocks (bombs, nukes, ghosts, movers, gifts…) and 16 power-ups (fireball, laser, chain lightning, rockets, twin paddle…). Drag the paddle, tap to launch — no game over!', learn:'Angles · planning · reaction', status:'ready'},
+];
+
+const grid=document.getElementById('grid');
+let activeCat='all';
+const FILTER_KEY='kidsPortal.filter';
+try{ const saved=localStorage.getItem(FILTER_KEY); if(saved==='all' || GAMES.some(g=>g.cat===saved)) activeCat=saved; }catch(e){}
+function syncFilterButtons(){ document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active', x.dataset.cat===activeCat)); }
+function render(){
+  grid.innerHTML='';
+  for(const g of GAMES){
+    if(activeCat!=='all' && g.cat!==activeCat) continue;
+    const card=document.createElement('div'); card.className='card'+(g.mandatory?' mandatory':'');
+    const ready = g.status==='ready';
+    card.innerHTML=
+      '<div class="top"><span class="num">'+g.n+'</span><span class="emoji">'+g.emoji+'</span><h3>'+g.name+'</h3></div>'+
+      '<div><span class="cat">'+g.cat+'</span> <span class="badge age">Age '+g.age+'</span>'+(g.mandatory?' <span class="badge code">Coding ✓</span>':'')+'</div>'+
+      '<p>'+g.desc+'</p><div class="learn">📚 '+g.learn+'</div>';
+    if(ready){ const a=document.createElement('a'); a.href=g.file; a.textContent='▶ Play'; card.appendChild(a); }
+    else { const s=document.createElement('div'); s.className='soon'; s.textContent='🚧 Coming soon'; card.appendChild(s); }
+    grid.appendChild(card);
+  }
+}
+document.getElementById('filters').addEventListener('click',(e)=>{
+  const b=e.target.closest('button'); if(!b) return;
+  activeCat=b.dataset.cat;
+  try{ localStorage.setItem(FILTER_KEY, activeCat); }catch(e){}
+  syncFilterButtons();
+  render();
+});
+syncFilterButtons();
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+</body>
+</html>

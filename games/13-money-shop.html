@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🛒 Money Shop</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#151a33;flex-wrap:wrap;}header h1{font-size:clamp(18px,3vmin,28px);margin:0;flex:1;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:18px;}.pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:bold;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px;}
+  .q{font-size:clamp(19px,3.6vmin,30px);font-weight:bold;text-align:center;max-width:660px;}
+  .stage{background:var(--panel);border-radius:16px;padding:16px;max-width:640px;width:100%;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:120px;}
+  .coins{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+  .coin{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;border:3px solid rgba(0,0,0,.25);color:#233;box-shadow:0 3px 0 rgba(0,0,0,.3);}
+  .item{font-size:54px;background:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 4px 14px rgba(0,0,0,.3);text-align:center;}
+  .item .price{display:block;font-size:18px;color:#233;font-weight:bold;}
+  .answers{display:grid;grid-template-columns:repeat(2,minmax(120px,220px));gap:12px;}
+  button.ans{font-family:inherit;font-weight:bold;font-size:19px;border:none;border-radius:14px;padding:15px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  button.ans:active{transform:translateY(3px);}button.ans.correct{background:#2f5d3a;}button.ans.wrong{background:#5d2f3a;}
+  #msg{min-height:24px;font-weight:bold;font-size:18px;}.hint{color:#aab3e8;font-size:14px;text-align:center;}
+</style>
+<style>/* scale up on very large / high-res screens */@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style><style id="mobile-touch">
+a.back{position:relative;}
+a.back::after{content:"";position:absolute;inset:-10px -8px;}
+input[type=range]{min-height:36px;margin:4px 0;}
+button,a,select,input{touch-action:manipulation;}
+@media (max-width:560px){
+  header{gap:8px;padding:8px 10px;}
+  header h1{font-size:clamp(17px,4.8vw,24px);}
+  main{padding:10px;}
+  a.back{font-size:17px;}
+}
+@media (pointer:coarse){
+  a.back{font-size:17px;}
+  select{min-height:40px;}
+  .controls button,.topbar button,.sideBtns button,button.act{min-height:44px;}
+}
+</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">⬅ Portal</a><h1>🛒 Money Shop</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
+<main><div class="q" id="q"></div><div class="stage" id="stage"></div><div class="answers" id="answers"></div><div id="msg"></div><div class="hint" id="hint"></div></main>
+<script>
+'use strict';
+let AC=null;function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+window.addEventListener('pointerdown',initAudio);
+function tone(f,d=.1,t='sine',g=.15,s=null,tt=null){if(!AC)return;const n=tt||AC.currentTime;const o=AC.createOscillator();const gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+const sfx={ok(){if(!AC)return;const t=AC.currentTime;[523,659,784,1046].forEach((f,i)=>tone(f,.16,'triangle',.17,null,t+i*.09));},bad(){tone(200,.16,'sawtooth',.12,140);},coin(){tone(900,.05,'triangle',.1,1200);}};
+let stars=0,locked=false;function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+// coin denominations in cents
+const COINS={1:{label:'1¢',color:'#cd7f32'},5:{label:'5¢',color:'#c0c0c0'},10:{label:'10¢',color:'#c0c0c0'},25:{label:'25¢',color:'#ffd93d'},100:{label:'$1',color:'#ffd93d'}};
+const CENTS=[1,5,10,25];
+const ITEMS=[['🍎',50],['🍌',35],['🍬',10],['🧁',75],['🍪',30],['🥤',60],['🍦',80],['🎈',45],['📓',120],['✏️',25],['🧸',200],['⚽',150]];
+function money(c){ return c>=100 ? '$'+(c/100).toFixed(c%100===0?0:2) : c+'¢'; }
+function coinEl(v){const d=document.createElement('div');d.className='coin';d.style.background=COINS[v].color;d.textContent=COINS[v].label;return d;}
+function makeCoins(total){ // build a multiset of coins summing to total (cents), prefer simple
+  const coins=[];let rem=total;const denoms=[100,25,10,5,1];
+  for(const d of denoms){while(rem>=d){coins.push(d);rem-=d;}}
+  shuffle(coins);return coins;
+}
+function makeQ(){
+  locked=false;document.getElementById('msg').textContent='';document.getElementById('hint').textContent='';
+  const stage=document.getElementById('stage');const answers=document.getElementById('answers');answers.innerHTML='';stage.innerHTML='';
+  const type=rnd(3);let q,correct,opts,hint='';
+  if(type===0){ // count coins
+    const total=5+rnd(95);const coins=makeCoins(total);q='How much money is here?';correct=money(total);hint='Add up every coin.';
+    const wrap=document.createElement('div');wrap.className='coins';for(const c of coins){wrap.appendChild(coinEl(c));sfx;}stage.appendChild(wrap);
+    opts=[correct];while(opts.length<4){const v=money(Math.max(1,total+(rnd(2)?1:-1)*(rnd(20)+1)));if(!opts.includes(v))opts.push(v);}
+  } else if(type===1){ // make change
+    const item=ITEMS[rnd(ITEMS.length)];const price=item[1];const paid=price+ (CENTS[rnd(4)]*(1+rnd(3))); // pay with coins/extra
+    const pay=paid;q='The '+item[0]+' costs '+money(price)+'. You pay '+money(pay)+'. How much CHANGE?';correct=money(pay-price);hint='Change = paid − price.';
+    const card=document.createElement('div');card.className='item';card.innerHTML=item[0]+'<span class="price">'+money(price)+'</span>';stage.appendChild(card);
+    const wrap=document.createElement('div');wrap.className='coins';for(const c of makeCoins(pay))wrap.appendChild(coinEl(c));stage.appendChild(wrap);
+    opts=[correct];while(opts.length<4){const v=money(Math.max(1,(pay-price)+(rnd(2)?1:-1)*(rnd(15)+1)));if(!opts.includes(v))opts.push(v);}
+  } else { // total of item + add
+    const a=ITEMS[rnd(ITEMS.length)],b=ITEMS[rnd(ITEMS.length)];q='You buy '+a[0]+' ('+money(a[1])+') and '+b[0]+' ('+money(b[1])+'). What is the total?';correct=money(a[1]+b[1]);hint='Add the prices.';
+    const c1=document.createElement('div');c1.className='item';c1.innerHTML=a[0]+'<span class="price">'+money(a[1])+'</span>';stage.appendChild(c1);
+    const c2=document.createElement('div');c2.className='item';c2.innerHTML=b[0]+'<span class="price">'+money(b[1])+'</span>';stage.appendChild(c2);
+    opts=[correct];while(opts.length<4){const v=money(Math.max(1,a[1]+b[1]+(rnd(2)?1:-1)*(rnd(30)+1)));if(!opts.includes(v))opts.push(v);}
+  }
+  shuffle(opts);const correctIndex=opts.indexOf(correct);
+  document.getElementById('q').textContent=q;document.getElementById('hint').textContent=hint;
+  opts.forEach((lab,i)=>{const b=document.createElement('button');b.className='ans';b.textContent=lab;b.onclick=()=>answer(i===correctIndex,b);answers.appendChild(b);});
+}
+function answer(ok,btn){if(locked)return;locked=true;initAudio();btn.classList.add(ok?'correct':'wrong');
+  if(ok){stars++;document.getElementById('stars').textContent=stars;sfx.ok();document.getElementById('msg').textContent='🎉 Correct!';}
+  else{sfx.bad();document.getElementById('msg').textContent='Not quite!';}
+  setTimeout(()=>{document.getElementById('msg').textContent='';makeQ();},1000);}
+document.getElementById('stars').textContent=stars;makeQ();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>

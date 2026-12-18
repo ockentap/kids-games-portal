@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🥚 Egg Hatch</title>
+<style>
+  :root{--accent:#ffd93d;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f1230;color:#fff;}
+  body{font-family:"Comic Sans MS","Comic Sans","Chalkboard SE",sans-serif;user-select:none;-webkit-user-select:none;}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+  header{position:fixed;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;pointer-events:none;}
+  header>*{pointer-events:auto;}
+  .back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:16px;background:rgba(10,8,30,.66);padding:6px 12px;border-radius:999px;border:2px solid rgba(255,217,61,.45);}
+  h1{font-size:clamp(17px,3.4vw,26px);font-weight:bold;margin:0;flex:1;min-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0a0620;}
+  .pill{background:rgba(10,8,30,.66);border:2px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font-weight:bold;font-size:clamp(14px,2.8vw,18px);white-space:nowrap;}
+  #muteBtn{font-family:inherit;font-size:17px;line-height:1;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(10,8,30,.66);color:#fff;cursor:pointer;touch-action:manipulation;}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.7s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
+  
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<header>
+  <a class="back" href="../index.html">⬅ Portal</a>
+  <h1>🥚 Egg Hatch</h1>
+  <span class="pill" id="levelPill">Level 1</span>
+  <span class="pill">⭐ <span id="stars">0</span></span>
+  <button id="muteBtn" type="button" aria-label="Mute">🔊</button>
+</header>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let muted=false, stars=0, AC=null;
+function ensureAudio(){ if(AC){ if(AC.state==='suspended')AC.resume().catch(()=>{}); return; } try{ const C=window.AudioContext||window.webkitAudioContext; if(C)AC=new C(); }catch(e){} }
+function tone(f,d,type,slide,delay){ d=d||0.1; type=type||'triangle'; if(!AC||muted)return; const t0=AC.currentTime+(delay||0); const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t0+d); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.22,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+d+.03); }
+$('muteBtn').onclick=function(e){ e.stopPropagation(); ensureAudio(); muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; };
+window.addEventListener('pointerdown',ensureAudio);
+function confetti(){ const bits=['⭐','✨','🎉','🌟','💫']; for(let i=0;i<18;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=pick(bits); s.style.left=(4+Math.random()*92)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2200); } }
+function setStars(n){ stars=n; $('stars').textContent=stars; }
+function setLevel(txt){ $('levelPill').textContent=txt; }
+const cv=$('cv'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,onFit=null;
+function fit(){ W=innerWidth; H=innerHeight; DPR=Math.min(2,devicePixelRatio||1); cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); if(onFit) onFit(); }
+addEventListener('resize', fit);
+function txt(ch,x,y,size,alpha){ ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.font=size+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ch,x,y); ctx.restore(); }
+
+let lvl=0, passed=0, eggs=[], active=-1, actT=0, state='run', msg='', msgT=0, cell=64, eggPx=64;
+const ANIMALS=['🐣','🐥','🦆','🐉','🦖','🐤','🐢','🦉'];
+const LEVELS=[]; for(let i=0;i<8;i++) LEVELS.push({n:6+i, up:Math.max(.75,1.65-i*.13), goal:5});
+function flash(t_,s){ msg=t_; msgT=s||1.1; }
+function build(){
+  const n=LEVELS[lvl].n, cols=3, rows=Math.ceil(n/cols);
+  cell=Math.min(W/3.4, (H*0.6)/rows); eggPx=Math.round(cell*0.72);
+  const sx=W/2-(cols-1)*cell/2, sy=H*0.36;
+  eggs=[]; for(let i=0;i<n;i++){ const r=Math.floor(i/cols), c=i%cols; eggs.push({x:sx+c*cell, y:sy+r*cell*1.04, em:'🥚', done:false, wob:0}); }
+  active=-1; actT=0.5; passed=0;
+}
+onFit=()=>{ if(!eggs.length) return; const n=LEVELS[lvl].n, cols=3, rows=Math.ceil(n/cols); cell=Math.min(W/3.4, (H*0.6)/rows); eggPx=Math.round(cell*0.72); const sx=W/2-(cols-1)*cell/2, sy=H*0.36; eggs.forEach((e,i)=>{ const r=Math.floor(i/cols), c=i%cols; e.x=sx+c*cell; e.y=sy+r*cell*1.04; }); };
+function pickActive(){ const free=eggs.map((e,i)=>i).filter(i=>!eggs[i].done); if(!free.length){ active=-1; return; } active=pick(free); actT=LEVELS[lvl].up; }
+function nextLevel(){ if(lvl+1>=LEVELS.length){ state='done'; flash('🏆 Egg master!',3); confetti(); return; } lvl++; build(); setLevel('Level '+(lvl+1)+'/'+LEVELS.length); flash('🎉 Level '+(lvl+1)+'!',1); tone(880,.12); tone(1174,.16,'triangle',null,.1); }
+cv.addEventListener('pointerdown', e=>{
+  if(state==='done'){ state='run'; lvl=0; build(); setLevel('Level 1/'+LEVELS.length); return; }
+  if(active<0) return;
+  const a=eggs[active]; if(!a) return;
+  if(Math.hypot(e.clientX-a.x, e.clientY-a.y) < cell*0.6){
+    a.done=true; a.em=pick(ANIMALS); passed++; setStars(stars+1); tone(700,.08); tone(1000,.12,'triangle',null,.06);
+    active=-1; actT=0.3;
+    if(passed>=LEVELS[lvl].goal) nextLevel();
+  } else { const other=eggs.find(g=>!g.done && Math.hypot(e.clientX-g.x,e.clientY-g.y)<cell*0.5); if(other) other.wob=0.35; tone(220,.05,'sine'); }
+});
+function update(dt){
+  if(msgT>0) msgT-=dt;
+  for(const e of eggs){ if(e.wob>0) e.wob-=dt; }
+  if(state!=='run') return;
+  actT-=dt; if(actT<=0){ if(active>=0 && eggs[active] && !eggs[active].done && actT>-0.01) pickActive(); else pickActive(); }
+}
+function draw(){
+  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#ffe9b8'); g.addColorStop(.6,'#ffd9a0'); g.addColorStop(.6,'#c58b4b'); g.addColorStop(1,'#9c6a33'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  for(const e of eggs){
+    if(!e.done && e===eggs[active]){
+      const t2=Date.now()/1000; const wob=Math.sin(t2*22)*0.14;
+      ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(wob); ctx.scale(1.06,1.06); txt('🥚',0,0,eggPx); ctx.restore();
+      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(e.x,e.y,eggPx*0.56,0,7); ctx.stroke();
+    } else if(e.done){ txt(e.em, e.x, e.y, eggPx); }
+    else { const s=e.wob>0?1+Math.sin(e.wob*30)*.08:1; ctx.save(); ctx.translate(e.x,e.y); ctx.scale(s,s); txt('🥚',0,0,eggPx,0.85); ctx.restore(); }
+  }
+  ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(80,40,10,.9)'; ctx.fillText(passed+'/'+LEVELS[lvl].goal, W/2, H*0.13); ctx.restore();
+  if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.055)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#5a2a00'; ctx.fillText(msg,W/2,H*0.22); ctx.restore(); }
+}
+let last=0;
+function loop(ts){ const dt=Math.min(.05,(ts-last)/1000||0); last=ts; update(dt); draw(); requestAnimationFrame(loop); }
+fit(); build(); setLevel('Level 1/'+LEVELS.length); requestAnimationFrame(loop);
+window.__egg={ get level(){return lvl}, get passed(){return passed}, get state(){return state}, get active(){return active}, get eggs(){return eggs.map(e=>e.done)}, get goal(){return LEVELS[lvl].goal},
+  activePos(){ const a=eggs[active]; return a? {x:a.x,y:a.y}: null; }, forceActive(i){ active=i; actT=LEVELS[lvl].up; }, step(dt){update(dt);} };
+
+</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>

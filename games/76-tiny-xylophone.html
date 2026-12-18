@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🥁 Tiny Xylophone</title>
+<style>
+  :root{--accent:#ffd93d;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0f1230;color:#fff;}
+  body{font-family:"Comic Sans MS","Comic Sans","Chalkboard SE",sans-serif;user-select:none;-webkit-user-select:none;}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;}
+  header{position:fixed;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;pointer-events:none;}
+  header>*{pointer-events:auto;}
+  .back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:16px;background:rgba(10,8,30,.66);padding:6px 12px;border-radius:999px;border:2px solid rgba(255,217,61,.45);}
+  h1{font-size:clamp(17px,3.4vw,26px);font-weight:bold;margin:0;flex:1;min-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0a0620;}
+  .pill{background:rgba(10,8,30,.66);border:2px solid rgba(255,255,255,.22);border-radius:999px;padding:6px 12px;font-weight:bold;font-size:clamp(14px,2.8vw,18px);white-space:nowrap;}
+  #muteBtn{font-family:inherit;font-size:17px;line-height:1;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(10,8,30,.66);color:#fff;cursor:pointer;touch-action:manipulation;}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.7s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
+  
+  #cv{display:none;}
+  body{background:linear-gradient(#1a1040,#2b1a5e);}
+  #pads{position:fixed;left:0;right:0;top:66px;bottom:52px;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:6px 8px;}
+  .bar{flex:1;max-width:90px;border-radius:14px 14px 10px 10px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;
+    font-weight:bold;font-size:20px;color:#233;cursor:pointer;touch-action:none;user-select:none;
+    box-shadow:0 8px 0 rgba(0,0,0,.28), inset 0 3px 0 rgba(255,255,255,.5);transition:transform .07s ease, filter .1s;position:relative;}
+  .bar.hit{transform:translateY(7px);filter:brightness(1.25);}
+  .bar.glow{filter:brightness(1.45) saturate(1.3);box-shadow:0 0 0 4px #fff, 0 0 30px #fff, 0 8px 0 rgba(0,0,0,.28);}
+  #followWrap{position:fixed;left:0;right:0;bottom:4px;display:flex;justify-content:center;z-index:5;}
+  #followBtn{font-family:inherit;font-weight:bold;font-size:16px;border:none;border-radius:14px;padding:10px 18px;background:#ffd93d;color:#233;cursor:pointer;box-shadow:0 4px 0 #c79a00;touch-action:manipulation;}
+  #msg{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:6;background:rgba(10,8,30,.75);border-radius:999px;padding:6px 14px;font-weight:bold;font-size:14px;white-space:nowrap;pointer-events:none;}
+
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<header>
+  <a class="back" href="../index.html">⬅ Portal</a>
+  <h1>🥁 Tiny Xylophone</h1>
+  <span class="pill" id="levelPill">Level 1</span>
+  <span class="pill">⭐ <span id="stars">0</span></span>
+  <button id="muteBtn" type="button" aria-label="Mute">🔊</button>
+</header>
+<div id="pads"></div>
+<div id="followWrap"><button id="followBtn">🎵 Follow the tune</button></div>
+<div id="msg">Tap the bars! 🎵</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let muted=false, stars=0, AC=null;
+function ensureAudio(){ if(AC){ if(AC.state==='suspended')AC.resume().catch(()=>{}); return; } try{ const C=window.AudioContext||window.webkitAudioContext; if(C)AC=new C(); }catch(e){} }
+function tone(f,d,type,slide,delay){ d=d||0.1; type=type||'triangle'; if(!AC||muted)return; const t0=AC.currentTime+(delay||0); const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide,t0+d); g.gain.setValueAtTime(.0001,t0); g.gain.exponentialRampToValueAtTime(.22,t0+.01); g.gain.exponentialRampToValueAtTime(.0001,t0+d); o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0+d+.03); }
+$('muteBtn').onclick=function(e){ e.stopPropagation(); ensureAudio(); muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; };
+window.addEventListener('pointerdown',ensureAudio);
+function confetti(){ const bits=['⭐','✨','🎉','🌟','💫']; for(let i=0;i<18;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=pick(bits); s.style.left=(4+Math.random()*92)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2200); } }
+function setStars(n){ stars=n; $('stars').textContent=stars; }
+function setLevel(txt){ $('levelPill').textContent=txt; }
+
+const NOTES=[261.63,293.66,329.63,349.23,392.00,440.00,493.88,523.25];
+const NAMES=['C','D','E','F','G','A','B','C'];
+const COLORS=['#ff5d73','#ff9f43','#ffd93d','#6be675','#4dd6ff','#7c6bff','#ff6bd6','#f6f0ff'];
+const pads=$('pads'); let bars=[], mode='free', seq=[], pos=0, playing=false, followLen=3;
+function build(){
+  pads.innerHTML=''; bars=[];
+  for(let i=0;i<8;i++){
+    const b=document.createElement('div'); b.className='bar'; b.dataset.i=i;
+    b.style.height=(86-i*5.6)+'%'; b.style.background=COLORS[i]; b.textContent=NAMES[i];
+    b.addEventListener('pointerdown', e=>{ e.preventDefault(); tapBar(i); });
+    pads.appendChild(b); bars.push(b);
+  }
+}
+function noteFreq(i){ return NOTES[i]; }
+function playNote(i){ tone(noteFreq(i), .5, 'sine'); tone(noteFreq(i)*2, .3, 'triangle', null, .01); }
+function hitAnim(i){ const b=bars[i]; if(!b) return; b.classList.add('hit'); setTimeout(()=>b.classList.remove('hit'), 110); }
+function glowBar(i, on){ const b=bars[i]; if(!b) return; b.classList.toggle('glow', on); }
+function setMsg(t){ $('msg').textContent=t; }
+function tapBar(i){
+  hitAnim(i);
+  if(mode==='follow' && !playing){
+    if(!AC||muted) ensureAudio();
+    playNote(i);
+    if(i===seq[pos]){
+      pos++;
+      if(pos>=seq.length){
+        followLen=Math.min(8, followLen+1); setLevel('Length '+followLen); flashWin();
+        setTimeout(startSequence, 900);
+        return;
+      }
+    } else {
+      tone(140,.18,'square'); setMsg('Try again — listen 🎵'); pos=0; setTimeout(playSequence, 700);
+    }
+  } else {
+    if(mode==='free') playNote(i);
+  }
+}
+function flashWin(){ confetti(); tone(880,.12); tone(1174,.16,'triangle',null,.1); setMsg('🎉 Yay!'); }
+function startSequence(){
+  seq=[]; for(let k=0;k<followLen;k++) seq.push(pick([0,1,2,3,4,5,6,7]));
+  pos=0; playSequence();
+}
+function playSequence(){
+  playing=true; setMsg('👀 Listen…'); pos=0;
+  let k=0;
+  const step=()=>{
+    if(k>=seq.length){ playing=false; setMsg('Your turn! 🎵'); return; }
+    const i=seq[k++]; glowBar(i,true); playNote(i); hitAnim(i);
+    setTimeout(()=>{ glowBar(i,false); setTimeout(step, 150); }, 420);
+  };
+  setTimeout(step, 350);
+}
+$('followBtn').onclick=()=>{
+  ensureAudio();
+  mode = mode==='free' ? 'follow' : 'free';
+  $('followBtn').textContent = mode==='follow' ? '🎵 Free play' : '🎵 Follow the tune';
+  if(mode==='follow'){ followLen=3; setLevel('Length 3'); startSequence(); }
+  else { setMsg('Tap the bars! 🎵'); }
+};
+build(); setLevel('Free play');
+window.__xylo={ get mode(){return mode}, get seq(){return seq.slice()}, get pos(){return pos}, get len(){return followLen}, tapBar, get bars(){return bars.length}, startSequence };
+
+</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>

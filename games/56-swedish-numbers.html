@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🔢 Swedish Numbers</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:radial-gradient(circle at 50% 0%,#2b3270 0%,var(--bg) 62%);color:var(--text);font-family:"Comic Sans MS","Comic Sans",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#151a33;flex-wrap:wrap;}
+  header h1{font-size:clamp(18px,3vmin,28px);margin:0;flex:1;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:18px;}
+  .pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:bold;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;}
+  #msg{min-height:26px;font-weight:bold;font-size:clamp(15px,2.4vmin,19px);text-align:center;max-width:620px;}
+  .card{background:var(--panel);border-radius:22px;padding:16px 22px;width:min(92vw,520px);text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.3);}
+  .objs{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;align-items:center;min-height:clamp(84px,22vw,120px);font-size:clamp(34px,9vw,54px);line-height:1.15;}
+  .objs span{animation:bounceIn .35s cubic-bezier(.34,1.56,.64,1) backwards;}
+  @keyframes bounceIn{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+  .question{font-size:clamp(16px,4.4vw,20px);font-weight:bold;margin-top:6px;color:#dfe4ff;}
+  .answerWord{font-size:clamp(26px,7vw,38px);font-weight:bold;color:var(--ok);min-height:1.2em;letter-spacing:.02em;}
+  .sound{font-family:inherit;font-weight:bold;font-size:15px;border:none;border-radius:12px;padding:10px 16px;cursor:pointer;background:#363f7a;color:#fff;margin-top:8px;}
+  .options{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:10px;width:min(92vw,430px);}
+  .opt{font-family:inherit;font-weight:bold;font-size:clamp(19px,5vw,24px);border:none;border-radius:16px;padding:14px 8px;cursor:pointer;background:#363f7a;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .08s,background .15s;}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .opt.wrong{background:#5d2f3a;animation:shake .35s;}
+  .opt.right{background:#2f5d3a;}
+  .opt:disabled{opacity:.65;cursor:default;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .controls{display:flex;gap:8px;justify-content:center;}
+  .next{font-family:inherit;font-weight:bold;font-size:16px;border:none;border-radius:12px;padding:11px 18px;cursor:pointer;background:var(--accent);color:#233;box-shadow:0 4px 0 #c79a00;}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.7s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
+  @media (max-width:520px){ header{padding:10px 14px;} }
+</style>
+<style>@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style>
+<style id="mobile-touch">a.back{position:relative}a.back::after{content:"";position:absolute;inset:-10px -8px}input[type=range]{min-height:36px;margin:4px 0}button,a,select,input{touch-action:manipulation}@media(max-width:560px){header{gap:8px;padding:10px 12px}header h1{font-size:clamp(17px,4.8vw,24px)}main{padding:10px}a.back{font-size:17px}}@media(pointer:coarse){a.back{font-size:17px}select{min-height:40px}.controls button,.topbar button,.sideBtns button,button.act,.sound{min-height:44px}}</style>
+</head>
+<body>
+<header><a class="back" href="../index.html">⬅ Portal</a><h1>🔢 Swedish Numbers</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
+<main>
+  <div id="msg">Count the things, then pick the Swedish number word!</div>
+  <div class="card">
+    <div class="objs" id="objs" aria-label="objects to count"></div>
+    <div class="question">How many? — Hur många?</div>
+    <div class="answerWord" id="answerWord"></div>
+    <button class="sound" id="hearBtn">🔊 Hear it in Swedish</button>
+  </div>
+  <div class="options" id="options"></div>
+  <div class="controls"><button class="next" id="nextBtn" style="display:none">Next number ➡</button></div>
+</main>
+<script>
+'use strict';
+let AC=null;function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+window.addEventListener('pointerdown',initAudio);
+function tone(f,d=.1,t='sine',g=.15,s=null){if(!AC)return;const n=AC.currentTime,o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+const sfx={pick(){tone(520,.06,'triangle',.1);},bad(){tone(220,.16,'sine',.09,160);},ok(){tone(700,.08,'sine',.12);},win(){[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.17,'triangle',.17),i*90));}};
+function speakSv(text){try{if(!('speechSynthesis'in window)||!window.SpeechSynthesisUtterance)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='sv-SE';u.rate=.72;u.pitch=1.05;const v=(speechSynthesis.getVoices()||[]).find(v=>/sv/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);}catch(_){}}
+// numbers 1-10 in Swedish with pronunciation hints
+const NUMS=[
+ {n:1,sv:'ett',en:'one',say:'et'},
+ {n:2,sv:'två',en:'two',say:'tvoh'},
+ {n:3,sv:'tre',en:'three',say:'treh'},
+ {n:4,sv:'fyra',en:'four',say:'fee-rah'},
+ {n:5,sv:'fem',en:'five',say:'fem'},
+ {n:6,sv:'sex',en:'six',say:'sex'},
+ {n:7,sv:'sju',en:'seven',say:'shoo'},
+ {n:8,sv:'åtta',en:'eight',say:'oh-tah'},
+ {n:9,sv:'nio',en:'nine',say:'nee-oo'},
+ {n:10,sv:'tio',en:'ten',say:'tee-oo'}
+];
+const THINGS=[{e:'🍎',one:'apple',many:'apples'},{e:'⭐',one:'star',many:'stars'},{e:'🐟',one:'fish',many:'fish'},{e:'🌸',one:'flower',many:'flowers'},{e:'🚗',one:'car',many:'cars'},{e:'🐥',one:'chick',many:'chicks'},{e:'🎈',one:'balloon',many:'balloons'},{e:'🍓',one:'strawberry',many:'strawberries'},{e:'🐞',one:'ladybug',many:'ladybugs'},{e:'⚽',one:'ball',many:'balls'}];
+let stars=0,round=0,cur=null,solved=false;
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const el=id=>document.getElementById(id);
+function newRound(){
+  solved=false;
+  // start easy 1-3, then 1-5, then 1-10
+  const max=stars<3?3:stars<7?5:10;
+  const num=1+rnd(max);
+  // avoid too many objects on small screens for >6: use slightly smaller gap? handled by wrap
+  const thing=THINGS[rnd(THINGS.length)];
+  cur={num,thing,...NUMS[num-1]};
+  const objs=el('objs');objs.innerHTML='';
+  for(let i=0;i<num;i++){const s=document.createElement('span');s.textContent=thing.e;s.style.animationDelay=(i*45)+'ms';objs.appendChild(s);}
+  el('answerWord').textContent='';
+  el('msg').textContent='Count the '+thing.many+' — then choose the Swedish word for '+num+'!';
+  const range=Math.max(4,max);
+  const pool=[];for(let k=1;k<=range;k++)if(k!==num)pool.push(k);
+  const opts=shuffle([num,...shuffle(pool).slice(0,3)]);
+  const box=el('options');box.innerHTML='';
+  opts.forEach(v=>{
+    const N=NUMS[v-1];
+    const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.n=v;
+    b.innerHTML=N.sv+'<br><small style="font-weight:normal;opacity:.75;font-size:.72em">('+N.say+')</small>';
+    b.addEventListener('click',()=>answer(v,b));
+    box.appendChild(b);
+  });
+  el('nextBtn').style.display='none';
+}
+function answer(v,btn){
+  if(solved)return;
+  initAudio();sfx.pick();
+  if(v===cur.num){
+    solved=true;stars++;el('stars').textContent=stars;
+    btn.classList.add('right');
+    document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
+    el('answerWord').textContent=cur.num+' = '+cur.sv+' ('+cur.say+')';
+    el('msg').textContent='🎉 '+cur.sv+' means '+cur.en+'! '+cur.num+' '+(cur.num===1?cur.thing.one:cur.thing.many)+'!';
+    el('hearBtn').textContent='🔊 Hear "'+cur.sv+'"';
+    sfx.win();confetti();
+    speakSv(cur.sv);
+    el('nextBtn').style.display='inline-block';
+  } else {
+    const wrong=NUMS[v-1];
+    btn.classList.add('wrong');btn.disabled=true;
+    sfx.bad();
+    el('msg').textContent='Not '+wrong.sv+' ('+wrong.en+') — count the '+cur.thing.many+' again and try!';
+    setTimeout(()=>btn.classList.remove('wrong'),600);
+  }
+}
+function confetti(){const bits=['⭐','✨','🎉','🇸🇪','🌟'];for(let i=0;i<20;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[rnd(bits.length)];s.style.left=(5+Math.random()*90)+'vw';s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
+el('hearBtn').onclick=()=>{initAudio();sfx.pick();speakSv(cur.sv+' … '+cur.sv);};
+el('nextBtn').onclick=()=>{initAudio();sfx.pick();el('hearBtn').textContent='🔊 Hear it in Swedish';newRound();};
+window.__svnum={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},answer(v){document.querySelector('#options .opt[data-n="'+v+'"]').click();},next(){el('hearBtn').textContent='🔊 Hear it in Swedish';newRound();}};
+newRound();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+<style id="vp-lock-css">
+html{overscroll-behavior:none;}
+html.vp-locked,html.vp-locked body{height:100%!important;overflow:hidden!important;touch-action:none!important;overscroll-behavior:none!important;}
+html.vp-locked body{position:fixed!important;inset:0!important;width:100%!important;margin:0!important;}
+html:not(.vp-locked) body{touch-action:manipulation;}
+</style>
+<script id="vp-lock-js">
+(function(){
+  var d=document.documentElement;
+  function stop(e){e.preventDefault();}
+  document.addEventListener('gesturestart',stop,{passive:false});
+  document.addEventListener('gesturechange',stop,{passive:false});
+  document.addEventListener('gestureend',stop,{passive:false});
+  document.addEventListener('touchmove',function(e){ if(e.touches && e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('dblclick',stop,{passive:false});
+  function updateLock(){
+    if(d.classList.contains('vp-locked')) return;
+    var fits = d.scrollHeight <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+    if(fits) d.classList.add('vp-locked');
+  }
+  window.addEventListener('resize', updateLock);
+  window.addEventListener('orientationchange', function(){ setTimeout(updateLock, 120); });
+  window.addEventListener('load', updateLock);
+  updateLock(); setTimeout(updateLock, 300); setTimeout(updateLock, 900);
+})();
+</script>
+<style id="static-lock-css">
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}
+img,a{-webkit-user-drag:none;user-drag:none;}
+</style>
+<script id="static-lock-js">
+(function(){
+  function isField(t){ return !!(t && (t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable)); }
+  ['copy','cut','paste'].forEach(function(ev){ document.addEventListener(ev,function(e){ if(!isField(e.target)) e.preventDefault(); },true); });
+  document.addEventListener('selectstart',function(e){ if(!isField(e.target)) e.preventDefault(); },true);
+  document.addEventListener('dragstart',function(e){ e.preventDefault(); },true);
+  document.addEventListener('contextmenu',function(e){ e.preventDefault(); },true);
+  function mark(){
+    Array.prototype.forEach.call(document.querySelectorAll('input,textarea'),function(el){
+      el.setAttribute('autocomplete','off'); el.setAttribute('autocapitalize','off'); el.setAttribute('autocorrect','off'); el.setAttribute('spellcheck','false'); el.setAttribute('draggable','false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('img,a'),function(el){ el.setAttribute('draggable','false'); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',mark); else mark();
+})();
+</script>
+</body>
+</html>
