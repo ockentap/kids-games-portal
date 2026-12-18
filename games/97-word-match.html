@@ -519,7 +519,7 @@ function speak(text,lang){
 }
 /* Pre-generated MP3 clips: ../audio/word-match/<lang>/<wordIndex>.mp3 (speechSynthesis fallback) */
 let clipAudio=null,preloads=[];
-function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3';}
+function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=2';}
 function playClip(w,lang,onDone){
   lastSpoken={text:w[lang],lang};
   let finished=false;
