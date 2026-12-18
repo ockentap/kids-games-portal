@@ -1,4 +1,4 @@
-# 🎮 Kids Games Portal — 96 educational games (ages ~4–10)
+# 🎮 Kids Games Portal — 97 educational games (ages ~4–10)
 
 Offline, single-file HTML games. **8 coding games are mandatory**, plus math, science, and general thinking.
 Each game lives in `games/NN-name.html` and is self-contained (no internet, no build step).
@@ -6,7 +6,7 @@ Each game lives in `games/NN-name.html` and is self-contained (no internet, no b
 Legend: ✅ implemented · ✅ implemented
 
 ## 📱 Phone & tablet support
-All 95 games are playable on phones and tablets as well as desktop/2.5K screens (verified at 320×568, 390×844, 844×390, 768×1024, 1024×768 and 2560×1440):
+All 97 games are playable on phones and tablets as well as desktop/2.5K screens (verified at 320×568, 390×844, 844×390, 768×1024, 1024×768 and 2560×1440):
 - **Responsive layout** — no horizontal scrolling or clipped controls; pages scroll vertically where content needs more room.
 - **Touch-friendly controls** — tap targets are enlarged (around 44px where space allows), with bigger back-link hit areas, wrapped headers, and larger buttons/selects/sliders.
 - **Touch gestures** — swipe in Maze Runner, drag-and-drop in Tangram and Sort It Out, tap tiles in Sliding Puzzle, tap dots in Connect the Dots, and one-finger look + pinch-to-zoom in Solar System Tour.
@@ -135,3 +135,5 @@ All 95 games are playable on phones and tablets as well as desktop/2.5K screens 
 93. ✅ **Finger Paint** (`games/93-finger-paint.html`) — Free play: draw with your finger — colours change every stroke, sparkles fall, tap Clear for a fresh page. *Creativity · cause & effect.*
 94. ✅ **Bubble Wand** (`games/94-bubble-wand.html`) — Drag the wand to blow streams of bubbles, then tap them to pop! Count how many you pop. *Drag control · cause & effect.*
 95. ✅ **Drum Kit** (`games/95-drum-kit.html`) — Six big drum pads that make real sounds — kick, snare, hat, tom, cymbal and clap. Just tap and play! *Rhythm · cause & effect.*
+96. ✅ **Block Buster** (`games/96-block-buster.html`) — A giant brick-breaker: 300 levels with different block layouts, 16 special blocks (bombs, nukes, ghosts, movers, gifts…) and 16 power-ups (fireball, laser, chain lightning, rockets, twin paddle…). Drag the paddle, tap to launch — no game over! *Angles · planning · reaction.*
+97. ✅ **Word Match** (`games/97-word-match.html`) — see and hear a word, then pick the right picture from four big options; tap any picture and it says its word aloud. Switch between 🇧🇦 Bosnian, 🇸🇪 Swedish and 🇬🇧 English any time — 48 everyday words. *Word recognition · vocabulary · 3 languages.*
