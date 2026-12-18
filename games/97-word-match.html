@@ -477,6 +477,7 @@ const WORDS=[
   {bs:'dijamant',sv:'diamant',en:'diamond',e:'🔶'},
   {bs:'kvadrat',sv:'kvadrat',en:'square',e:'🟦'}
 ];
+const WORD_INDEX=new Map(WORDS.map((w,i)=>[w,i]));
 const UI={
   bs:{q:'Dodirni karticu da čuješ riječ!',aria:'Kartica'},
   sv:{q:'Tryck på ett kort för att höra ordet!',aria:'Kort'},
@@ -516,6 +517,23 @@ function speak(text,lang){
     synth.speak(u);
   }catch(e){}
 }
+/* Pre-generated MP3 clips: ../audio/word-match/<lang>/<wordIndex>.mp3 (speechSynthesis fallback) */
+let clipAudio=null,preloads=[];
+function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3';}
+function playClip(w,lang,onDone){
+  lastSpoken={text:w[lang],lang};
+  let finished=false;
+  const finish=()=>{if(finished)return;finished=true;if(onDone)onDone();};
+  try{
+    if(clipAudio){try{clipAudio.pause();}catch(e){}}
+    const a=new Audio(clipUrl(w,lang));
+    clipAudio=a;
+    a.onended=finish;
+    a.onerror=()=>{speak(w[lang],lang);setTimeout(finish,900);};
+    const pr=a.play();
+    if(pr&&pr.catch)pr.catch(()=>{speak(w[lang],lang);setTimeout(finish,900);});
+  }catch(e){speak(w[lang],lang);setTimeout(finish,900);}
+}
 /* ---------------- GAME ---------------- */
 let lang='bs';
 try{const saved=localStorage.getItem('wordmatch.lang');if(saved&&UI[saved])lang=saved;}catch(e){}
@@ -545,13 +563,14 @@ function newRound(){
     b.onclick=()=>choose(w,b);
     opts.appendChild(b);
   });
+  preloads.forEach(a=>{try{a.pause();a.src='';}catch(e){}});
+  preloads=options.map(w=>{const a=new Audio(clipUrl(w,lang));a.preload='auto';try{a.load();}catch(e){}return a;});
 }
 function choose(w,btn){
   if(locked)return;
   locked=true;
   initAudio();
-  speak(w[lang],lang);     // pressed picture says its word out loud
-  setTimeout(()=>sfx.ok(), 450);
+  playClip(w,lang,()=>sfx.ok());   // pressed picture plays its pre-recorded word
   btn.classList.add('correct');
   stars++; document.getElementById('stars').textContent=stars;
   document.querySelectorAll('#options button').forEach(b=>{b.disabled=true; if(b!==btn)b.classList.add('dim');});
@@ -575,6 +594,8 @@ window.__wordmatch={
   get stars(){return stars;},
   get locked(){return locked;},
   get lastSpoken(){return lastSpoken;},
+  get audioUrls(){return options.map(w=>clipUrl(w,lang));},
+  clipUrl,playClip,
   setLang(l){if(!UI[l])return;lang=l;applyLangUI();newRound();},
   newRound,choose,speak
 };
