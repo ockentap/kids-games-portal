@@ -72,7 +72,7 @@ function makeQ(){
     opts=[correct];while(opts.length<4){const v=money(Math.max(1,total+(rnd(2)?1:-1)*(rnd(20)+1)));if(!opts.includes(v))opts.push(v);}
   } else if(type===1){ // make change
     const item=ITEMS[rnd(ITEMS.length)];const price=item[1];const paid=price+ (CENTS[rnd(4)]*(1+rnd(3))); // pay with coins/extra
-    const pay=paid;q='The '+item[0]+' costs '+money(price)+'. You pay '+money(pay)+'. How much CHANGE?';correct=money(pay-price);hint='Change = paid − price.';
+    const pay=paid;q=item[0]+' costs '+money(price)+'. You pay '+money(pay)+'. How much CHANGE?';correct=money(pay-price);hint='Change = paid − price.';
     const card=document.createElement('div');card.className='item';card.innerHTML=item[0]+'<span class="price">'+money(price)+'</span>';stage.appendChild(card);
     const wrap=document.createElement('div');wrap.className='coins';for(const c of makeCoins(pay))wrap.appendChild(coinEl(c));stage.appendChild(wrap);
     opts=[correct];while(opts.length<4){const v=money(Math.max(1,(pay-price)+(rnd(2)?1:-1)*(rnd(15)+1)));if(!opts.includes(v))opts.push(v);}

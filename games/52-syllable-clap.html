@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../lang-ui.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>👏 Syllable Clap</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
@@ -39,12 +39,12 @@
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>👏 Syllable Clap</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
 <main>
-  <div id="msg">Clap the word! How many claps (syllables) does it have?</div>
+  <div id="msg"></div>
   <div class="card"><div class="pic" id="pic">🐱</div><div class="word" id="word">cat</div>
-    <button class="sound" id="hearBtn">🔊 Hear the word</button></div>
+    <button class="sound" id="hearBtn"></button></div>
   <div class="clapRow" id="clapRow"><span class="big">👏</span></div>
   <div class="options" id="options"></div>
-  <div class="controls"><button class="next" id="nextBtn" style="display:none">Next word ➡</button></div>
+  <div class="controls"><button class="next" id="nextBtn" style="display:none"></button></div>
 </main>
 <script>
 'use strict';
@@ -72,7 +72,7 @@ function newRound(){
   cur=pickWord();
   document.getElementById('pic').textContent=cur.e;
   document.getElementById('word').textContent=cur.w;
-  document.getElementById('msg').textContent='Clap the word! How many claps (syllables) does it have?';
+  document.getElementById('msg').textContent=PL('Clap the word! How many claps (syllables) does it have?','Zapleskaj riječ! Koliko puta treba pljesnuti (koliko slogova ima)?','Klappa ordet! Hur många klappar (stavelser) har det?');
   document.getElementById('nextBtn').style.display='none';
   const box=document.getElementById('options');box.innerHTML='';
   for(let n=1;n<=4;n++){
@@ -100,7 +100,7 @@ function answer(v,btn){
     btn.classList.add('right');
     document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
     const plural=cur.n===1?'clap':'claps';
-    document.getElementById('msg').textContent='Yes! “'+cur.w+'” has '+cur.n+' '+plural+'! 🎉';
+    document.getElementById('msg').textContent = PLANG==='sv' ? ('Ja! ”'+cur.w+'” har '+cur.n+' '+(cur.n===1?'stavelse':'stavelser')+'! 🎉') : PLANG==='bs' ? ('Da! „'+cur.w+'“ ima '+cur.n+' '+(cur.n===1?'slog':(cur.n%10>=2&&cur.n%10<=4&&(cur.n%100<12||cur.n%100>14)?'sloga':'slogova'))+'! 🎉') : ('Yes! “'+cur.w+'” has '+cur.n+' '+plural+'! 🎉');
     sfx.win();confetti();
     playClaps(cur.n,()=>{});
     document.getElementById('nextBtn').style.display='inline-block';
@@ -109,13 +109,13 @@ function answer(v,btn){
   } else {
     busy=true;btn.classList.add('wrong');
     document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
-    document.getElementById('msg').textContent='Let’s clap it together and count!';
+    document.getElementById('msg').textContent=PL('Let’s clap it together and count!','Zapleskajmo zajedno i brojimo!','Klappa tillsammans och räkna!');
     sfx.bad();
     playClaps(cur.n,()=>{
       busy=false;
       document.querySelectorAll('#options .opt').forEach(b=>{b.disabled=false;b.classList.remove('right');});
       btn.classList.remove('wrong');
-      document.getElementById('msg').textContent='Now try again! Say the word slowly and clap each beat.';
+      document.getElementById('msg').textContent=PL('Now try again! Say the word slowly and clap each beat.','Pokušaj ponovo! Reci riječ polako i zapljesni za svaki slog.','Försök igen! Säg ordet långsamt och klappa för varje stavelse.');
     });
   }
 }
@@ -124,6 +124,13 @@ document.getElementById('hearBtn').onclick=()=>{initAudio();sfx.pick();speak(cur
 window.__syllable={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},answer(n){document.querySelector('#options .opt[data-n="'+n+'"]').click();},next:newRound};
 window.__syllable.next=()=>{newRound();};
 newRound();
+</script>
+<script>
+(function(){
+var t=PL('👏 Syllable Clap','👏 Pljesak slogova','👏 Stavelseklapp'); document.title=t; document.querySelector('header h1').textContent=t;
+document.getElementById('hearBtn').textContent=PL('🔊 Hear the word','🔊 Poslušaj riječ','🔊 Hör ordet');
+document.getElementById('nextBtn').textContent=PL('Next word ➡','Sljedeća riječ ➡','Nästa ord ➡');
+})();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
 <style id="vp-lock-css">

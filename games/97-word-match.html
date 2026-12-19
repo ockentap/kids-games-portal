@@ -480,9 +480,9 @@ const WORDS=[
 ];
 const WORD_INDEX=new Map(WORDS.map((w,i)=>[w,i]));
 const UI={
-  bs:{q:'Dodirni karticu da čuješ riječ!',aria:'Kartica',modeTitle:'Način igre',mode4:'4 kartice',modeAll:'Sve kartice'},
-  sv:{q:'Tryck på ett kort för att höra ordet!',aria:'Kort',modeTitle:'Spelläge',mode4:'4 kort',modeAll:'Alla kort'},
-  en:{q:'Tap a card to hear the word!',aria:'Card',modeTitle:'Game mode',mode4:'4 cards',modeAll:'All cards'}
+  bs:{q:'Dodirni karticu da čuješ riječ!',aria:'Kartica',modeTitle:'Način igre',mode4:'4 kartice',modeAll:'Sve kartice',title:'🗣️ Igra riječi'},
+  sv:{q:'Tryck på ett kort för att höra ordet!',aria:'Kort',modeTitle:'Spelläge',mode4:'4 kort',modeAll:'Alla kort',title:'🗣️ Ordleken'},
+  en:{q:'Tap a card to hear the word!',aria:'Card',modeTitle:'Game mode',mode4:'4 cards',modeAll:'All cards',title:'🗣️ Word Match'}
 };
 const SPEECH_LANG={bs:'bs-BA',sv:'sv-SE',en:'en-US'};
 const VOICE_PREFS={bs:['bs-ba','bs','hr-hr','hr','sr-rs','sr'],sv:['sv-se','sv'],en:['en-us','en-gb','en']};
@@ -550,6 +550,8 @@ function confetti(){const bits=['⭐','✨','🎉','👏','🌟','💛'];for(let
 let nextTimer=null;
 function applyLangUI(){
   document.documentElement.lang=lang==='bs'?'bs':lang==='sv'?'sv':'en';
+  document.title=UI[lang].title;
+  const h1=document.querySelector('header h1'); if(h1) h1.textContent=UI[lang].title;
   document.getElementById('q').textContent=UI[lang].q;
   document.getElementById('modeLabel').textContent=UI[lang].modeTitle+':';
   const mb=document.getElementById('modebar'); if(mb) mb.setAttribute('aria-label',UI[lang].modeTitle);

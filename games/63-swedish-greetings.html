@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../lang-ui.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🇸🇪 Swedish Greetings</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;--blue:#5aa9e6;--yellow:#ffd93d;}
@@ -37,15 +37,15 @@
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>🇸🇪 Swedish Greetings</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
 <main>
-  <div id="msg">Learn friendly Swedish words! What does it mean?</div>
+  <div id="msg"></div>
   <div class="card">
     <div class="cardEmoji" id="cardEmoji">👋</div>
     <div class="cardMain" id="cardMain">Hej!</div>
     <div class="cardSub" id="cardSub"></div>
-    <button class="sound" id="hearBtn">🔊 Hear it in Swedish</button>
+    <button class="sound" id="hearBtn"></button>
   </div>
   <div class="options" id="options"></div>
-  <div class="controls"><button class="act next" id="nextBtn" style="display:none">Next phrase ➡</button></div>
+  <div class="controls"><button class="act next" id="nextBtn" style="display:none"></button></div>
 </main>
 <script>
 'use strict';
@@ -83,8 +83,8 @@ function newRound(){
   if(cur.dir==='sv2en'){
     el('cardEmoji').textContent=cur.e;
     el('cardMain').textContent=cur.sv;
-    el('cardSub').textContent='Say it: '+cur.say;
-    el('msg').textContent='What does “'+cur.sv+'” mean in English?';
+    el('cardSub').textContent=PL('Say it: ','Reci: ','Säg: ')+cur.say;
+    el('msg').textContent=PL('What does “'+cur.sv+'” mean in English?','Šta znači „'+cur.sv+'“?','Vad betyder ”'+cur.sv+'”?');
     const choices=shuffle([cur,...cur.opts]);
     cur.correctAnswer=cur.en;
     choices.forEach(p=>{
@@ -94,8 +94,8 @@ function newRound(){
   } else {
     el('cardEmoji').textContent=cur.e;
     el('cardMain').textContent=cur.en;
-    el('cardSub').textContent='Which Swedish phrase says this?';
-    el('msg').textContent='How do you say “'+cur.en+'” in Swedish?';
+    el('cardSub').textContent=PL('Which Swedish phrase says this?','Koja švedska fraza ovo znači?','Vilken svensk fras säger detta?');
+    el('msg').textContent=PL('How do you say “'+cur.en+'” in Swedish?','Kako se na švedskom kaže „'+cur.en+'“?','Hur säger man ”'+cur.en+'” på svenska?');
     const choices=shuffle([cur,...cur.opts]);
     cur.correctAnswer=cur.sv;
     choices.forEach(p=>{
@@ -114,14 +114,14 @@ function answer(ans,btn){
     document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
     el('cardEmoji').textContent=cur.e;
     el('cardMain').textContent=cur.sv;
-    el('cardSub').textContent=cur.en+' · say: '+cur.say;
+    el('cardSub').textContent=cur.en+' · '+PL('say: ','izgovor: ','uttal: ')+cur.say;
     el('hearBtn').style.display='inline-block';
     el('msg').textContent='🎉 '+cur.tip;
     sfx.win();confetti();speakSv(cur.sv);
     el('nextBtn').style.display='inline-block';
   } else {
     btn.classList.add('wrong');sfx.bad();
-    el('msg').textContent='Not that one — listen and look again, then try another answer!';
+    el('msg').textContent=PL('Not that one — listen and look again, then try another answer!','Nije tačno — poslušaj i pogledaj ponovo, pa probaj drugi odgovor!','Inte den — lyssna och titta igen och prova ett annat svar!');
     setTimeout(()=>btn.classList.remove('wrong'),600);
   }
 }
@@ -130,6 +130,14 @@ el('hearBtn').onclick=()=>{initAudio();sfx.pick();speakSv(cur.sv);};
 el('nextBtn').onclick=()=>{initAudio();sfx.pick();newRound();};
 window.__greet={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},answer(a){const b=[...document.querySelectorAll('#options .opt')].find(x=>x.dataset.ans===a);if(b)b.click();},next:newRound};
 newRound();
+</script>
+<script>
+(function(){
+var t=PL('🇸🇪 Swedish Greetings','🇸🇪 Švedski pozdravi','🇸🇪 Svenska hälsningar'); document.title=t; document.querySelector('header h1').textContent=t;
+document.getElementById('msg').textContent=PL('Learn friendly Swedish words! What does it mean?','Nauči prijateljske švedske riječi! Šta znači?','Lär dig vänliga svenska ord! Vad betyder det?');
+document.getElementById('hearBtn').textContent=PL('🔊 Hear it in Swedish','🔊 Poslušaj na švedskom','🔊 Hör det på svenska');
+document.getElementById('nextBtn').textContent=PL('Next phrase ➡','Sljedeća fraza ➡','Nästa fras ➡');
+})();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
 <style id="vp-lock-css">

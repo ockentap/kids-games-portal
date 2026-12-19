@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../lang-ui.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>👂 First Sound</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
@@ -117,18 +117,22 @@ function choose(l,btn){
     document.getElementById('stars').textContent=stars;
     document.getElementById('masked').innerHTML='<span class="blank" style="color:#8ef0a3;border-color:#8ef0a3">'+answer+'</span>'+word.slice(1);
     sfx.ok();confetti();speak(word);
-    document.getElementById('msg').textContent='🎉 Yes! '+answer+' is for '+word+' '+emoji;
+    document.getElementById('msg').textContent=PL('🎉 Yes! ','🎉 Da! ','🎉 Ja! ')+answer+PL(' is for ',' je za ',' är för ')+word+' '+emoji;
   }else{
     btn.classList.add('wrong');sfx.bad();
-    document.getElementById('msg').textContent='Not quite — listen again and look at the picture.';
+    document.getElementById('msg').textContent=PL('Not quite — listen again and look at the picture.','Nije baš — poslušaj ponovo i pogledaj sliku.','Inte riktigt — lyssna igen och titta på bilden.');
     setTimeout(()=>btn.classList.remove('wrong'),500);
     return;
   }
-  const n=document.createElement('button');n.className='next';n.textContent='Next ➡';n.onclick=makeQ;
+  const n=document.createElement('button');n.className='next';n.textContent=PL('Next ➡','Dalje ➡','Nästa ➡');n.onclick=makeQ;
   document.getElementById('nextWrap').appendChild(n);
 }
 window.__fs={get word(){return word;},get answer(){return answer;},get locked(){return locked;},choose};
 document.getElementById('stars').textContent=stars;
+document.querySelector('.q').textContent=PL('Which letter starts this word?','Koje slovo počinje ovu riječ?','Vilken bokstav börjar ordet med?');
+document.getElementById('soundBtn').textContent=PL('🔊 Hear the word','🔊 Poslušaj riječ','🔊 Hör ordet');
+document.title=PL('👂 First Sound','👂 Prvi glas','👂 Första ljudet');
+document.querySelector('header h1').textContent=PL('👂 First Sound','👂 Prvi glas','👂 Första ljudet');
 makeQ();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>

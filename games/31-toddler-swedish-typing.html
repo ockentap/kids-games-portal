@@ -165,11 +165,11 @@ const LANG_CONFIGS={
     alphabet:['A','B','C','Č','Ć','D','DŽ','Đ','E','F','G','H','I','J','K','L','LJ','M','N','NJ','O','P','R','S','Š','T','U','V','Z','Ž'],
     spoken:['a','be','ce','če','će','de','dže','đe','e','ef','ge','ha','i','je','ka','el','elj','em','en','enj','o','pe','er','es','eš','te','u','ve','ze','že'],
     keyRows:[['Q','W','E','R','T','Z','U','I','O','P','Š','Đ'],['A','S','D','F','G','H','J','K','L','Č','Ć','Ž'],['Y','X','C','V','B','N','M','DŽ','LJ','NJ']],
-    praise:['BRAVO!','ODLIČNO!','HURA!','SUPER!','FANTASTIČNO!','WOW!','KUL!','SVAKA ČAST!','ČESTITAMO!','HOORAY!','YES!','LIJEPO!'],
+    praise:['BRAVO!','ODLIČNO!','HURA!','SUPER!','FANTASTIČNO!','WOW!','KUL!','SVAKA ČAST!','ČESTITAMO!','HURA!','TAČNO!','LIJEPO!'],
     praiseSpeech:['Bravo!','Odlično!','Hura!','Super!','Fantastično!','Wow!','Kul!','Svaka čast!'],
-    ui:{docTitle:'🌈 Slova! – tipkanje za mališane',title:'🌈 Slova!',sub:'Tipkanje slova za mališane',
-      startText:'Slovo polako lebdi u sredini ekrana.<br>Pritisni <b>tačno slovo</b> na tastaturi — ili klikni ispod!',
-      startBtn:'▶️ KRENI!', hint:'Bosanski alfabet: A–Ž · Mirno i zabavno · Veliki zvučni efekti! 💥🎉',
+    ui:{docTitle:'🌈 Slova! – tipkanje slova za mališane',title:'🌈 Slova!',sub:'Tipkanje slova za mališane',
+      startText:'Slovo polako lebdi u sredini ekrana.<br>Pritisni <b>pravo slovo</b> na tastaturi — ili klikni ispod!',
+      startBtn:'▶️ KRENI!', hint:'Bosanska abeceda: A–Ž · Mirno i zabavno · Veliki zvučni efekti! 💥🎉', targetLabel:'Ciljno slovo', combo:'Kombo',
       targetHint:'Pritisni ovo slovo!', keyboard:'Tastatura', soundOnOff:'Zvuk uključen/isključen'}
   },
   sv:{
@@ -178,9 +178,9 @@ const LANG_CONFIGS={
     spoken:['a','be','se','de','e','eff','ge','hå','i','ji','kå','ell','emm','enn','o','pe','ku','ärr','ess','te','u','ve','dubbelve','eks','y','seta','å','ä','ö'],
     keyRows:[['Q','W','E','R','T','Y','U','I','O','P','Å'],['A','S','D','F','G','H','J','K','L','Ö','Ä'],['Z','X','C','V','B','N','M']],
     praise:PRAISE_SV, praiseSpeech:PRAISE_SPEECH_SV,
-    ui:{docTitle:'🌈 Bokstäver! – Swedish letter typing for toddlers',title:'🌈 Bokstäver!',sub:'Swedish letter typing for toddlers',
+    ui:{docTitle:'🌈 Bokstäver! – bokstavsskrivning för småbarn',title:'🌈 Bokstäver!',sub:'Bokstavsskrivning för småbarn',
       startText:'En bokstav flyter lugnt mitt på skärmen.<br>Tryck på <b>rätt bokstav</b> på tangentbordet – eller klicka här nedan!',
-      startBtn:'▶️ STARTA!', hint:'Svenskt alfabet: A–Z + Å Ä Ö · Lugnt och roligt · Stort bombastiskt ljud! 💥🎉',
+      startBtn:'▶️ STARTA!', hint:'Svenska alfabetet: A–Z + Å Ä Ö · Lugnt och roligt · Stora ljudeffekter! 💥🎉', targetLabel:'Mål-bokstav', combo:'Combo',
       targetHint:'Tryck på den här bokstaven!', keyboard:'Tangentbord', soundOnOff:'Ljud på/av'}
   },
   en:{
@@ -188,11 +188,11 @@ const LANG_CONFIGS={
     alphabet:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],
     spoken:['ay','bee','see','dee','ee','eff','jee','aitch','eye','jay','kay','el','em','en','oh','pee','cue','ar','ess','tee','you','vee','double you','ex','why','zee'],
     keyRows:[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['Z','X','C','V','B','N','M']],
-    praise:['BRA!','GREAT!','HURRAY!','SUPER!','AMAZING!','WOW!','COOL!','WELL DONE!','CONGRATS!','HOORAY!','YES!','NICE!'],
-    praiseSpeech:['Yay!','Great job!','Hurray!','Super!','Amazing!','Wow!','Cool!','Well done!'],
+    praise:['BRA!','FANTASTISKT!','HURRA!','SUPER!','OTROLIGT!','WOW!','KUL!','BRA JOBBAT!','GRATTIS!','HURRA!','JA!','SÅ BRA!'],
+    praiseSpeech:['Jippi!','Bra jobbat!','Hurra!','Super!','Otroligt!','Wow!','Kul!','Bra gjort!'],
     ui:{docTitle:'🌈 Letters! – letter typing for toddlers',title:'🌈 Letters!',sub:'Letter typing for toddlers',
       startText:'A letter floats calmly in the middle of the screen.<br>Press the <b>right letter</b> on the keyboard — or tap below!',
-      startBtn:'▶️ START!', hint:'English alphabet: A–Z · Calm and fun · Big bombastic sound! 💥🎉',
+      startBtn:'▶️ START!', hint:'English alphabet: A–Z · Calm and fun · Big bombastic sound! 💥🎉', targetLabel:'Target letter', combo:'Combo',
       targetHint:'Press this letter!', keyboard:'Keyboard', soundOnOff:'Sound on/off'}
   }
 };
@@ -1170,6 +1170,7 @@ function applyLanguage(lang){
   PRAISE = LANG_CFG.praise; PRAISE_SPEECH = LANG_CFG.praiseSpeech;
   document.documentElement.lang = LANG_CFG.htmlLang;
   document.title = LANG_CFG.ui.docTitle;
+  { const tk=document.getElementById('targetKey'); if(tk && LANG_CFG.ui.targetLabel) tk.setAttribute('aria-label', LANG_CFG.ui.targetLabel); const cb=document.getElementById('comboBox'); if(cb && LANG_CFG.ui.combo) cb.title=LANG_CFG.ui.combo; }
   const setText = (id, t)=>{ const el = document.getElementById(id); if (el) el.textContent = t; };
   const setHTML = (id, h)=>{ const el = document.getElementById(id); if (el) el.innerHTML = h; };
   setText('targetHint', LANG_CFG.ui.targetHint);

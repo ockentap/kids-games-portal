@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../lang-ui.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🔢 Swedish Numbers</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
@@ -38,15 +38,15 @@
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>🔢 Swedish Numbers</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
 <main>
-  <div id="msg">Count the things, then pick the Swedish number word!</div>
+  <div id="msg"></div>
   <div class="card">
     <div class="objs" id="objs" aria-label="objects to count"></div>
-    <div class="question">How many? — Hur många?</div>
+    <div class="question" id="question">How many? — Hur många?</div>
     <div class="answerWord" id="answerWord"></div>
-    <button class="sound" id="hearBtn">🔊 Hear it in Swedish</button>
+    <button class="sound" id="hearBtn"></button>
   </div>
   <div class="options" id="options"></div>
-  <div class="controls"><button class="next" id="nextBtn" style="display:none">Next number ➡</button></div>
+  <div class="controls"><button class="next" id="nextBtn" style="display:none"></button></div>
 </main>
 <script>
 'use strict';
@@ -84,7 +84,7 @@ function newRound(){
   const objs=el('objs');objs.innerHTML='';
   for(let i=0;i<num;i++){const s=document.createElement('span');s.textContent=thing.e;s.style.animationDelay=(i*45)+'ms';objs.appendChild(s);}
   el('answerWord').textContent='';
-  el('msg').textContent='Count the '+thing.many+' — then choose the Swedish word for '+num+'!';
+  el('msg').textContent=PL('Count the '+thing.many+' — then choose the Swedish word for '+num+'!','Prebroj predmete — pa izaberi švedsku riječ za broj '+num+'!','Räkna föremålen — välj sedan det svenska räkneordet för talet '+num+'!');
   const range=Math.max(4,max);
   const pool=[];for(let k=1;k<=range;k++)if(k!==num)pool.push(k);
   const opts=shuffle([num,...shuffle(pool).slice(0,3)]);
@@ -106,8 +106,8 @@ function answer(v,btn){
     btn.classList.add('right');
     document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
     el('answerWord').textContent=cur.num+' = '+cur.sv+' ('+cur.say+')';
-    el('msg').textContent='🎉 '+cur.sv+' means '+cur.en+'! '+cur.num+' '+(cur.num===1?cur.thing.one:cur.thing.many)+'!';
-    el('hearBtn').textContent='🔊 Hear "'+cur.sv+'"';
+    el('msg').textContent=PL('🎉 '+cur.sv+' means '+cur.en+'! '+cur.num+' '+(cur.num===1?cur.thing.one:cur.thing.many)+'!','🎉 '+cur.sv+'! To je broj '+cur.num+'!','🎉 '+cur.sv+'! Det är talet '+cur.num+'!');
+    el('hearBtn').textContent=PL('🔊 Hear "'+cur.sv+'"','🔊 Poslušaj „'+cur.sv+'“','🔊 Hör ”'+cur.sv+'”');
     sfx.win();confetti();
     speakSv(cur.sv);
     el('nextBtn').style.display='inline-block';
@@ -115,15 +115,24 @@ function answer(v,btn){
     const wrong=NUMS[v-1];
     btn.classList.add('wrong');btn.disabled=true;
     sfx.bad();
-    el('msg').textContent='Not '+wrong.sv+' ('+wrong.en+') — count the '+cur.thing.many+' again and try!';
+    el('msg').textContent=PL('Not '+wrong.sv+' ('+wrong.en+') — count the '+cur.thing.many+' again and try!','Nije '+wrong.sv+'! Prebroj ponovo i pokušaj!','Inte '+wrong.sv+'! Räkna igen och försök!');
     setTimeout(()=>btn.classList.remove('wrong'),600);
   }
 }
 function confetti(){const bits=['⭐','✨','🎉','🇸🇪','🌟'];for(let i=0;i<20;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[rnd(bits.length)];s.style.left=(5+Math.random()*90)+'vw';s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
 el('hearBtn').onclick=()=>{initAudio();sfx.pick();speakSv(cur.sv+' … '+cur.sv);};
-el('nextBtn').onclick=()=>{initAudio();sfx.pick();el('hearBtn').textContent='🔊 Hear it in Swedish';newRound();};
-window.__svnum={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},answer(v){document.querySelector('#options .opt[data-n="'+v+'"]').click();},next(){el('hearBtn').textContent='🔊 Hear it in Swedish';newRound();}};
+el('nextBtn').onclick=()=>{initAudio();sfx.pick();el('hearBtn').textContent=PL('🔊 Hear it in Swedish','🔊 Poslušaj na švedskom','🔊 Hör det på svenska');newRound();};
+window.__svnum={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},answer(v){document.querySelector('#options .opt[data-n="'+v+'"]').click();},next(){el('hearBtn').textContent=PL('🔊 Hear it in Swedish','🔊 Poslušaj na švedskom','🔊 Hör det på svenska');newRound();}};
 newRound();
+</script>
+<script>
+(function(){
+var t=PL('🔢 Swedish Numbers','🔢 Švedski brojevi','🔢 Svenska siffror'); document.title=t; document.querySelector('header h1').textContent=t;
+document.getElementById('msg').textContent=PL('Count the things, then pick the Swedish number word!','Prebroj predmete, pa izaberi švedsku riječ za broj!','Räkna sakerna och välj det svenska räkneordet!');
+document.getElementById('question').textContent=PL('How many? — Hur många?','Koliko ih je? — Hur många?','Hur många?');
+document.getElementById('hearBtn').textContent=PL('🔊 Hear it in Swedish','🔊 Poslušaj na švedskom','🔊 Hör det på svenska');
+document.getElementById('nextBtn').textContent=PL('Next number ➡','Sljedeći broj ➡','Nästa tal ➡');
+})();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
 <style id="vp-lock-css">

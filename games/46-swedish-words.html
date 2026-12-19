@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../lang-ui.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🇸🇪 Swedish Words</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
@@ -59,7 +59,7 @@ button,a,select,input{touch-action:manipulation;}
     <div class="sv" id="sv"></div>
     <div class="en" id="en"></div>
     <div class="q" id="q"></div>
-    <button class="sound" id="soundBtn">🔊 Lyssna / Listen</button>
+    <button class="sound" id="soundBtn"></button>
     <div class="answers" id="answers"></div>
     <div class="sub" id="sub"></div>
   </div>
@@ -120,26 +120,26 @@ function makeQ(){
   soundBtn.style.display=mode==='word'?'none':'inline-block';
   soundBtn.onclick=()=>{initAudio();sfx.click();speakSv(current.sv);};
   if(mode==='meaning'){
-    q.textContent='What does “'+current.sv+'” mean?';
+    q.textContent=PL('What does “'+current.sv+'” mean?','Šta znači „'+current.sv+'“?','Vad betyder ”'+current.sv+'”?');
     en.textContent='';
     const pool=shuffle(WORDS.filter(w=>w.en!==current.en)).slice(0,3);
     const opts=shuffle([current,...pool]);
     opts.forEach(w=>{const b=document.createElement('button');b.className='ans';b.textContent=w.en;b.dataset.val=w.en;b.onclick=()=>choose(w.en,b);answers.appendChild(b);});
   }else if(mode==='picture'){
-    q.textContent='Which picture is “'+current.sv+'”?';
+    q.textContent=PL('Which picture is “'+current.sv+'”?','Koja slika je „'+current.sv+'“?','Vilken bild är ”'+current.sv+'”?');
     pic.textContent='❓';
     const pool=shuffle(WORDS.filter(w=>w.e!==current.e)).slice(0,3);
     const opts=shuffle([current,...pool]);
     opts.forEach(w=>{const b=document.createElement('button');b.className='ans emoji';b.textContent=w.e;b.dataset.val=w.e;b.setAttribute('aria-label',w.en);b.onclick=()=>choose(w.e,b);answers.appendChild(b);});
   }else{
-    q.textContent='Which Swedish word means “'+current.en+'”?';
+    q.textContent=PL('Which Swedish word means “'+current.en+'”?','Koja švedska riječ znači „'+current.en+'“?','Vilket svenskt ord betyder ”'+current.en+'”?');
     pic.textContent=current.e;
     en.textContent=current.en;
     const pool=shuffle(WORDS.filter(w=>w.sv!==current.sv)).slice(0,3);
     const opts=shuffle([current,...pool]);
     opts.forEach(w=>{const b=document.createElement('button');b.className='ans';b.textContent=w.sv;b.dataset.val=w.sv;b.onclick=()=>choose(w.sv,b);answers.appendChild(b);});
   }
-  document.getElementById('sub').textContent=mode==='meaning'?'Swedish: “'+current.sv+'”':'';
+  document.getElementById('sub').textContent=mode==='meaning'?PL('Swedish: “'+current.sv+'”','Švedski: „'+current.sv+'“','Svenska: ”'+current.sv+'”'):'';
 }
 function choose(val,btn){
   if(locked)return;initAudio();
@@ -153,13 +153,15 @@ function choose(val,btn){
     btn.classList.add('wrong');sfx.bad();
     const correctVal=mode==='meaning'?current.en:mode==='picture'?current.e:current.sv;
     document.querySelectorAll('#answers button').forEach(b=>{if(b.dataset.val===correctVal)b.classList.add('correct');});
-    document.getElementById('msg').textContent='Not quite! The answer is “'+current.sv+'” = '+current.en+' '+current.e;
+    document.getElementById('msg').textContent=PL('Not quite! The answer is “'+current.sv+'” = '+current.en+' '+current.e,'Nije baš! Odgovor je „'+current.sv+'“ = '+current.en+' '+current.e,'Inte riktigt! Svaret är ”'+current.sv+'” = '+current.en+' '+current.e);
     locked=true;
   }
   document.getElementById('sub').textContent='“'+current.sv+'” = '+current.en;
-  const n=document.createElement('button');n.className='next';n.textContent='Next ➡';n.onclick=makeQ;
+  const n=document.createElement('button');n.className='next';n.textContent=PL('Next ➡','Dalje ➡','Nästa ➡');n.onclick=makeQ;
   document.querySelector('.card').appendChild(n);
 }
+var __t=PL('🇸🇪 Swedish Words','🇸🇪 Švedske riječi','🇸🇪 Svenska ord'); document.title=__t; document.querySelector('header h1').textContent=__t;
+document.getElementById('soundBtn').textContent=PL('🔊 Lyssna / Listen','🔊 Poslušaj','🔊 Lyssna');
 window.__sv={get current(){return current;},get mode(){return mode;},get locked(){return locked;},choose};
 document.getElementById('stars').textContent=stars;
 makeQ();

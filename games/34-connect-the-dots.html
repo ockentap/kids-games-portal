@@ -30,7 +30,7 @@ button,a,select,input{touch-action:manipulation;}
 </style>
 </head>
 <body><header><a class="back" href="../index.html">⬅ Portal</a><h1>• Connect the Dots</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
-<main><div class="q" id="q" style="font-weight:bold">Click the dots in order: 1, 2, 3…</div><svg id="svg" viewBox="0 0 100 100"></svg><div id="reveal"></div><div id="msg"></div><button class="act" id="newBtn">🔀 New puzzle</button></main>
+<main><div class="q" id="q" style="font-weight:bold">Click the dots in order: 1, 2, 3…</div><svg id="svg" viewBox="0 0 100 100"></svg><div id="reveal"></div><div id="msg"></div><button class="act" id="newBtn">🔀 New picture</button></main>
 <script>
 'use strict';let AC=null;function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}window.addEventListener('pointerdown',initAudio);
 function tone(f,d=.1,t='sine',g=.15,s=null){if(!AC)return;const n=AC.currentTime;const o=AC.createOscillator();const gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}

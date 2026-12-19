@@ -108,7 +108,7 @@ function makeQ(){
     opts.forEach(c=>{const b=document.createElement('button');b.className='ans';b.textContent=c.name;b.dataset.name=c.name;b.onclick=()=>choose(c,b);ans.appendChild(b);});
   }else{
     pic.textContent='❓';
-    document.getElementById('q').innerHTML='Find the <b>'+current.name.toLowerCase()+'</b>!';
+    var __ft='Find the '+current.name+'!'; document.getElementById('q').textContent=(window.I18N?I18N.lookup(__ft,I18N.lang()):__ft);
     opts.forEach(c=>{const b=document.createElement('button');b.className='ans emoji';b.textContent=c.e;b.dataset.name=c.name;b.setAttribute('aria-label',c.name);b.onclick=()=>choose(c,b);ans.appendChild(b);});
   }
 }

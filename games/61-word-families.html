@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../lang-ui.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>👨‍👩‍👧 Word Families</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
@@ -39,12 +39,12 @@
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>👨‍👩‍👧 Word Families</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
 <main>
-  <div id="msg">Words that end with the same sound belong to the same family. Find the word that belongs!</div>
-  <div class="house"><div class="houseLabel">Word family house</div><div class="family" id="family">-at <small>family</small></div></div>
+  <div id="msg"></div>
+  <div class="house"><div class="houseLabel" id="houseLabel"></div><div class="family" id="family">-at <small>family</small></div></div>
   <div class="options" id="options"></div>
   <div class="controls">
-    <button class="act" id="hearBtn">🔊 Hear the family sound</button>
-    <button class="act next" id="nextBtn" style="display:none">Next word ➡</button>
+    <button class="act" id="hearBtn"></button>
+    <button class="act next" id="nextBtn" style="display:none"></button>
   </div>
 </main>
 <script>
@@ -83,8 +83,8 @@ function newRound(){
   }
   const opts=shuffle([target,...distract]);
   cur={fam,word:target,opts};
-  el('family').innerHTML=fam.r+' <small>family</small>';
-  el('msg').textContent='Which word ends with '+fam.r+'? Tap a word to hear it!';
+  el('family').innerHTML=fam.r+' <small>'+PL('family','porodica','familjen')+'</small>';
+  el('msg').textContent=PL('Which word ends with '+fam.r+'? Tap a word to hear it!','Koja riječ završava na '+fam.r+'? Dodirni riječ da je čuješ!','Vilket ord slutar på '+fam.r+'? Tryck på ett ord för att höra det!');
   const box=el('options');box.innerHTML='';
   opts.forEach(w=>{
     const b=document.createElement('button');b.type='button';b.className='opt';b.dataset.word=w[0];
@@ -103,13 +103,13 @@ function answer(word,btn){
     solved=true;stars++;el('stars').textContent=stars;
     btn.classList.add('right');
     document.querySelectorAll('#options .opt').forEach(b=>b.disabled=true);
-    el('msg').textContent='🎉 Yes! '+word+' ends with '+cur.fam.r+' — it belongs in the '+cur.fam.r+' family!';
+    el('msg').textContent=PL('🎉 Yes! '+word+' ends with '+cur.fam.r+' — it belongs in the '+cur.fam.r+' family!','🎉 Da! '+word+' završava na '+cur.fam.r+' — pripada porodici '+cur.fam.r+'!','🎉 Ja! '+word+' slutar på '+cur.fam.r+' — det hör till '+cur.fam.r+'-familjen!');
     sfx.ok();sfx.win();confetti();
     el('nextBtn').style.display='inline-block';
   } else {
     btn.classList.add('wrong');btn.disabled=true;
     sfx.bad();
-    el('msg').textContent='“'+word+'” has a different ending. Listen again: which word rhymes with '+cur.fam.r+'?';
+    el('msg').textContent=PL('“'+word+'” has a different ending. Listen again: which word rhymes with '+cur.fam.r+'?','„'+word+'“ se drukčije završava. Poslušaj ponovo: koja riječ se rimuje sa '+cur.fam.r+'?','”'+word+'” slutar annorlunda. Lyssna igen: vilket ord rimmar med '+cur.fam.r+'?');
   }
 }
 function confetti(){const bits=['⭐','✨','🎉','🏠','📚'];for(let i=0;i<18;i++){const s=document.createElement('span');s.className='confetti';s.textContent=bits[rnd(bits.length)];s.style.left=(5+Math.random()*90)+'vw';s.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200);}}
@@ -117,6 +117,15 @@ el('hearBtn').onclick=()=>{initAudio();sfx.pick();speak(cur.fam.sound+' … '+cu
 el('nextBtn').onclick=()=>{initAudio();sfx.pick();newRound();};
 window.__wordfam={get cur(){return cur;},get stars(){return stars;},get solved(){return solved;},answer(w){const b=document.querySelector('#options .opt[data-word="'+w+'"]');if(b)b.click();},next:newRound};
 newRound();
+</script>
+<script>
+(function(){
+var t=PL('👨‍👩‍👧 Word Families','👨‍👩‍👧 Porodice riječi','👨‍👩‍👧 Ordfamiljer'); document.title=t; document.querySelector('header h1').textContent=t;
+document.getElementById('msg').textContent=PL('Words that end with the same sound belong to the same family. Find the word that belongs!','Riječi koje se završavaju istim glasom pripadaju istoj porodici. Nađi riječ koja pripada!','Ord som slutar med samma ljud hör till samma familj. Hitta ordet som hör dit!');
+document.getElementById('houseLabel').textContent=PL('Word family house','Kuća porodice riječi','Ordfamiljens hus');
+document.getElementById('hearBtn').textContent=PL('🔊 Hear the family sound','🔊 Poslušaj glas porodice','🔊 Hör familjeljudet');
+document.getElementById('nextBtn').textContent=PL('Next word ➡','Sljedeća riječ ➡','Nästa ord ➡');
+})();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
 <style id="vp-lock-css">
