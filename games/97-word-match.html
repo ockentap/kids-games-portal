@@ -13,6 +13,15 @@
   .langbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 12px 2px;}
   .langbar button{font-family:inherit;font-weight:bold;font-size:clamp(14px,2.4vmin,17px);border:2px solid rgba(255,255,255,.18);border-radius:999px;padding:8px 16px;background:#232a5c;color:#fff;cursor:pointer;touch-action:manipulation;}
   .langbar button.on{background:var(--accent);color:#233;border-color:transparent;}
+  .modebar{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px 0;}
+  .modebar span{color:#b9c1f0;font-size:14px;font-weight:bold;}
+  .modebar button{font-family:inherit;font-weight:bold;font-size:clamp(13px,2.3vmin,16px);border:2px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px;background:#232a5c;color:#fff;cursor:pointer;touch-action:manipulation;}
+  .modebar button.on{background:var(--accent);color:#233;border-color:transparent;}
+  body.allmode main{justify-content:flex-start;padding-top:8px;padding-bottom:28px;}
+  .card.allmode{width:min(1150px,96vw);padding:12px 10px 16px;}
+  .options.allgrid{grid-template-columns:repeat(auto-fill,minmax(clamp(62px,12vmin,96px),1fr));gap:8px;margin-top:10px;}
+  .options.allgrid button.opt{font-size:clamp(28px,6.2vmin,48px);min-height:clamp(64px,13.5vmin,96px);border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.28);}
+  button.opt.removed{display:none;}
   main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;}
   .card{background:var(--panel);border-radius:22px;padding:18px 18px 20px;width:min(640px,94vw);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);}
   .q{font-size:clamp(16px,2.8vmin,22px);font-weight:bold;color:#b9c1f0;margin-bottom:2px;}
@@ -64,6 +73,11 @@ button,a,select,input{touch-action:manipulation;}
 </head>
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>🗣️ Word Match</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
+<div class="modebar" id="modebar" role="group" aria-label="Game mode">
+  <span id="modeLabel"></span>
+  <button type="button" data-mode="four"></button>
+  <button type="button" data-mode="all"></button>
+</div>
 <main>
   <div class="card">
     <div class="q" id="q"></div>
@@ -466,9 +480,9 @@ const WORDS=[
 ];
 const WORD_INDEX=new Map(WORDS.map((w,i)=>[w,i]));
 const UI={
-  bs:{q:'Dodirni karticu da čuješ riječ!',aria:'Kartica'},
-  sv:{q:'Tryck på ett kort för att höra ordet!',aria:'Kort'},
-  en:{q:'Tap a card to hear the word!',aria:'Card'}
+  bs:{q:'Dodirni karticu da čuješ riječ!',aria:'Kartica',modeTitle:'Način igre',mode4:'4 kartice',modeAll:'Sve kartice'},
+  sv:{q:'Tryck på ett kort för att höra ordet!',aria:'Kort',modeTitle:'Spelläge',mode4:'4 kort',modeAll:'Alla kort'},
+  en:{q:'Tap a card to hear the word!',aria:'Card',modeTitle:'Game mode',mode4:'4 cards',modeAll:'All cards'}
 };
 const SPEECH_LANG={bs:'bs-BA',sv:'sv-SE',en:'en-US'};
 const VOICE_PREFS={bs:['bs-ba','bs','hr-hr','hr','sr-rs','sr'],sv:['sv-se','sv'],en:['en-us','en-gb','en']};
@@ -525,7 +539,10 @@ function playClip(w,lang,onDone){
 const LANG_KEY='kidsPortal.lang';
 let lang='bs';
 try{const saved=localStorage.getItem(LANG_KEY)||localStorage.getItem('wordmatch.lang');if(saved&&UI[saved])lang=saved;}catch(e){}
-let stars=0,options=[],locked=false;
+let stars=0,options=[],locked=false,remaining=0;
+let mode='four';
+try{const sm=localStorage.getItem('wordmatch.mode');if(sm==='all'||sm==='four')mode=sm;}catch(e){}
+function syncModeButtons(){document.querySelectorAll('#modebar button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));}
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
@@ -534,6 +551,11 @@ let nextTimer=null;
 function applyLangUI(){
   document.documentElement.lang=lang==='bs'?'bs':lang==='sv'?'sv':'en';
   document.getElementById('q').textContent=UI[lang].q;
+  document.getElementById('modeLabel').textContent=UI[lang].modeTitle+':';
+  const mb=document.getElementById('modebar'); if(mb) mb.setAttribute('aria-label',UI[lang].modeTitle);
+  document.querySelector('#modebar button[data-mode="four"]').textContent=UI[lang].mode4;
+  document.querySelector('#modebar button[data-mode="all"]').textContent=UI[lang].modeAll;
+  syncModeButtons();
   try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
 }
 function newRound(){
@@ -541,7 +563,12 @@ function newRound(){
   locked=false;
   const msg=document.getElementById('msg'); msg.textContent=''; msg.className='';
   const opts=document.getElementById('options'); opts.innerHTML='';
-  options=shuffle(WORDS.slice()).slice(0,4);
+  const all=(mode==='all');
+  document.body.classList.toggle('allmode',all);
+  document.querySelector('.card').classList.toggle('allmode',all);
+  opts.classList.toggle('allgrid',all);
+  options = all ? shuffle(WORDS.slice()) : shuffle(WORDS.slice()).slice(0,4);
+  remaining=options.length;
   options.forEach((w,i)=>{
     const b=document.createElement('button');
     b.className='opt'; b.dataset.word=w.en; b.dataset.idx=i;
@@ -551,21 +578,40 @@ function newRound(){
     opts.appendChild(b);
   });
   preloads.forEach(a=>{try{a.pause();a.src='';}catch(e){}});
-  preloads=options.map(w=>{const a=new Audio(clipUrl(w,lang));a.preload='auto';try{a.load();}catch(e){}return a;});
+  preloads = all ? [] : options.map(w=>{const a=new Audio(clipUrl(w,lang));a.preload='auto';try{a.load();}catch(e){}return a;});
 }
 function choose(w,btn){
-  if(locked)return;
-  locked=true;
+  if(!btn || btn.disabled) return;
+  if(mode==='four' && locked) return;
   initAudio();
-  playClip(w,lang,()=>sfx.ok());   // pressed picture plays its pre-recorded word
+  playClip(w,lang,()=>sfx.ok());
   btn.classList.add('correct');
   stars++; document.getElementById('stars').textContent=stars;
-  document.querySelectorAll('#options button').forEach(b=>{b.disabled=true; if(b!==btn)b.classList.add('gone');});
-  const msg=document.getElementById('msg');
-  msg.className='ok'; msg.textContent=w.e+' '+cap(w[lang]);
-  clearTimeout(nextTimer);
-  nextTimer=setTimeout(()=>{newRound();},2000);
+  const msg=document.getElementById('msg'); msg.className='ok'; msg.textContent=w.e+' '+cap(w[lang]);
+  if(mode==='four'){
+    locked=true;
+    document.querySelectorAll('#options button').forEach(b=>{b.disabled=true; if(b!==btn)b.classList.add('gone');});
+    clearTimeout(nextTimer);
+    nextTimer=setTimeout(()=>{newRound();},2000);
+  }else{
+    btn.disabled=true;
+    remaining--;
+    setTimeout(()=>{
+      btn.classList.add('removed');
+      if(remaining<=0){
+        clearTimeout(nextTimer);
+        nextTimer=setTimeout(()=>{newRound();},350);
+      }
+    },420);
+  }
 }
+document.getElementById('modebar').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||!b.dataset.mode||b.dataset.mode===mode) return;
+  if(b.dataset.mode!=='all'&&b.dataset.mode!=='four') return;
+  mode=b.dataset.mode;
+  try{localStorage.setItem('wordmatch.mode',mode);}catch(e){}
+  syncModeButtons(); initAudio(); sfx.click(); newRound();
+});
 window.addEventListener('storage',e=>{
   if((e.key===LANG_KEY||e.key==='wordmatch.lang') && e.newValue && UI[e.newValue] && e.newValue!==lang){
     lang=e.newValue; applyLangUI(); newRound();
@@ -579,7 +625,10 @@ window.__wordmatch={
   get locked(){return locked;},
   get lastSpoken(){return lastSpoken;},
   get audioUrls(){return options.map(w=>clipUrl(w,lang));},
+  get mode(){return mode;},
+  get remaining(){return remaining;},
   clipUrl,playClip,
+  setMode(m){if(m!=='all'&&m!=='four')return;mode=m;try{localStorage.setItem('wordmatch.mode',mode);}catch(e){}syncModeButtons();newRound();},
   setLang(l){if(!UI[l])return;lang=l;applyLangUI();newRound();},
   newRound,choose,speak
 };
