@@ -60,7 +60,7 @@ All 97 games are playable on phones and tablets as well as desktop/2.5K screens 
 
 
 ## 🌈 Letters (also in Recognition)
-31. ✅ **Swedish Typing** (`games/31-toddler-swedish-typing.html`) — *🌈 Bokstäver!* Swedish-alphabet letter typing for toddlers. Letters float in the middle; press the right key (A–Z + Å Ä Ö) on a Swedish keyboard or on-screen keyboard. Slow & steady, bombastic synthesized sounds + 3D effects, combo ×10, no way to fail. *(Letter recognition · keyboard · Swedish alphabet.)*
+31. ✅ **Letter Typing** (`games/31-toddler-swedish-typing.html`) — *🌈 Slova! / Bokstäver! / Letters!* Letter typing for toddlers in Bosnian, Swedish or English — follows the language chosen on the dashboard. Letters float in the middle; press the right key on that language's alphabet keyboard (Bosnian A–Ž incl. DŽ LJ NJ, Swedish A–Z + Å Ä Ö, English A–Z) or on-screen keys. Every pressed key plays its letter sound in the chosen language. Slow & steady, bombastic synthesized sounds + 3D effects, combo ×10, no way to fail. *(Letter recognition · keyboard · 3 alphabets.)*
 
 ## 🔁 Top picks added (patterns + recognition)
 32. ✅ **Flag Match** (`games/32-flag-match.html`) — spot the country flag! *Flags · geography · recognition.*
@@ -136,4 +136,4 @@ All 97 games are playable on phones and tablets as well as desktop/2.5K screens 
 94. ✅ **Bubble Wand** (`games/94-bubble-wand.html`) — Drag the wand to blow streams of bubbles, then tap them to pop! Count how many you pop. *Drag control · cause & effect.*
 95. ✅ **Drum Kit** (`games/95-drum-kit.html`) — Six big drum pads that make real sounds — kick, snare, hat, tom, cymbal and clap. Just tap and play! *Rhythm · cause & effect.*
 96. ✅ **Block Buster** (`games/96-block-buster.html`) — A giant brick-breaker: 300 levels with different block layouts, 16 special blocks (bombs, nukes, ghosts, movers, gifts…) and 16 power-ups (fireball, laser, chain lightning, rockets, twin paddle…). Drag the paddle, tap to launch — no game over! *Angles · planning · reaction.*
-97. ✅ **Word Match** (`games/97-word-match.html`) — tap any of four picture cards to hear its word aloud in 🇧🇦 Bosnian, 🇸🇪 Swedish or 🇬🇧 English; a fresh set of cards arrives 2 seconds later. 380 everyday words with pictures and pre-recorded MP3 audio (1,140 clips, native Bosnian voice, no device speech voices needed). *Word recognition · vocabulary · 3 languages.*
+97. ✅ **Word Match** (`games/97-word-match.html`) — tap any of four picture cards to hear its word aloud in 🇧🇦 Bosnian, 🇸🇪 Swedish or 🇬🇧 English; a fresh set of cards arrives 2 seconds later. 380 everyday words with pictures and pre-recorded MP3 audio (1,140 clips, native Bosnian voice, no device speech voices needed); language follows the dashboard setting. *Word recognition · vocabulary · 3 languages.*

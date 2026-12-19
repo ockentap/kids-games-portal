@@ -132,11 +132,11 @@ button,a,select,input{touch-action:manipulation;}
 <div id="keyboard" role="group" aria-label="Tangentbord"></div>
 
 <div id="startScreen">
-  <h1>🌈 Bokstäver!<span class="sub">Swedish letter typing for toddlers</span></h1>
-  <p>En bokstav flyter lugnt mitt på skärmen.<br>Tryck på <b>rätt bokstav</b> på tangentbordet – eller klicka här nedan!</p>
+  <h1><span id="startTitle">🌈 Bokstäver!</span><span class="sub" id="startSub">Swedish letter typing for toddlers</span></h1>
+  <p id="startText">En bokstav flyter lugnt mitt på skärmen.<br>Tryck på <b>rätt bokstav</b> på tangentbordet – eller klicka här nedan!</p>
   <div class="alphabetStrip" id="alphabetStrip"></div>
   <button id="startBtn">▶️ STARTA!</button>
-  <div class="hint">Svenskt alfabet: A–Z + Å Ä Ö · Lugnt och roligt · Stort bombastiskt ljud! 💥🎉</div>
+  <div class="hint" id="startHint">Svenskt alfabet: A–Z + Å Ä Ö · Lugnt och roligt · Stort bombastiskt ljud! 💥🎉</div>
 </div>
 
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -155,19 +155,52 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
    with the Web Audio API. No external assets. No internet needed once saved.
    ========================================================================== */
 
-/* ---------------------------------------------------------------- Swedish alphabet */
-const SWEDISH_ALPHABET = ('A B C D E F G H I J K L M N O P Q R S T U V W X Y Z Å Ä Ö').split(' ');
-// Swedish keyboard layout: Å ends the top row, Ö Ä end the middle row
-const KEY_ROWS = [
-  ['Q','W','E','R','T','Y','U','I','O','P','Å'],
-  ['A','S','D','F','G','H','J','K','L','Ö','Ä'],
-  ['Z','X','C','V','B','N','M']
-];
+/* ------------------------------------------------ shared dashboard language + alphabets */
+const LANG_KEY='kidsPortal.lang';
+const PRAISE_SV=['BRA!','JÄTTEBRA!','HURRA!','SUPER!','FANTASTISKT!','WOW!','KUL!','VAD BRA!','GRATTIS!','HOORAY!','YES!','SNYGGT!'];
+const PRAISE_SPEECH_SV=['Bra!','Jättebra!','Hurra!','Super!','Fantastiskt!','Wow!','Vad kul!','Grattis!'];
+const LANG_CONFIGS={
+  bs:{
+    htmlLang:'bs', speechLang:'bs-BA', voicePrefs:['bs-ba','bs','hr-hr','hr','sr-rs','sr'],
+    alphabet:['A','B','C','Č','Ć','D','DŽ','Đ','E','F','G','H','I','J','K','L','LJ','M','N','NJ','O','P','R','S','Š','T','U','V','Z','Ž'],
+    spoken:['a','be','ce','če','će','de','dže','đe','e','ef','ge','ha','i','je','ka','el','elj','em','en','enj','o','pe','er','es','eš','te','u','ve','ze','že'],
+    keyRows:[['Q','W','E','R','T','Z','U','I','O','P','Š','Đ'],['A','S','D','F','G','H','J','K','L','Č','Ć','Ž'],['Y','X','C','V','B','N','M','DŽ','LJ','NJ']],
+    praise:['BRAVO!','ODLIČNO!','HURA!','SUPER!','FANTASTIČNO!','WOW!','KUL!','SVAKA ČAST!','ČESTITAMO!','HOORAY!','YES!','LIJEPO!'],
+    praiseSpeech:['Bravo!','Odlično!','Hura!','Super!','Fantastično!','Wow!','Kul!','Svaka čast!'],
+    ui:{docTitle:'🌈 Slova! – tipkanje za mališane',title:'🌈 Slova!',sub:'Tipkanje slova za mališane',
+      startText:'Slovo polako lebdi u sredini ekrana.<br>Pritisni <b>tačno slovo</b> na tastaturi — ili klikni ispod!',
+      startBtn:'▶️ KRENI!', hint:'Bosanski alfabet: A–Ž · Mirno i zabavno · Veliki zvučni efekti! 💥🎉',
+      targetHint:'Pritisni ovo slovo!', keyboard:'Tastatura', soundOnOff:'Zvuk uključen/isključen'}
+  },
+  sv:{
+    htmlLang:'sv', speechLang:'sv-SE', voicePrefs:['sv-se','sv'],
+    alphabet:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','Å','Ä','Ö'],
+    spoken:['a','be','se','de','e','eff','ge','hå','i','ji','kå','ell','emm','enn','o','pe','ku','ärr','ess','te','u','ve','dubbelve','eks','y','seta','å','ä','ö'],
+    keyRows:[['Q','W','E','R','T','Y','U','I','O','P','Å'],['A','S','D','F','G','H','J','K','L','Ö','Ä'],['Z','X','C','V','B','N','M']],
+    praise:PRAISE_SV, praiseSpeech:PRAISE_SPEECH_SV,
+    ui:{docTitle:'🌈 Bokstäver! – Swedish letter typing for toddlers',title:'🌈 Bokstäver!',sub:'Swedish letter typing for toddlers',
+      startText:'En bokstav flyter lugnt mitt på skärmen.<br>Tryck på <b>rätt bokstav</b> på tangentbordet – eller klicka här nedan!',
+      startBtn:'▶️ STARTA!', hint:'Svenskt alfabet: A–Z + Å Ä Ö · Lugnt och roligt · Stort bombastiskt ljud! 💥🎉',
+      targetHint:'Tryck på den här bokstaven!', keyboard:'Tangentbord', soundOnOff:'Ljud på/av'}
+  },
+  en:{
+    htmlLang:'en', speechLang:'en-US', voicePrefs:['en-us','en-gb','en'],
+    alphabet:['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],
+    spoken:['ay','bee','see','dee','ee','eff','jee','aitch','eye','jay','kay','el','em','en','oh','pee','cue','ar','ess','tee','you','vee','double you','ex','why','zee'],
+    keyRows:[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['Z','X','C','V','B','N','M']],
+    praise:['BRA!','GREAT!','HURRAY!','SUPER!','AMAZING!','WOW!','COOL!','WELL DONE!','CONGRATS!','HOORAY!','YES!','NICE!'],
+    praiseSpeech:['Yay!','Great job!','Hurray!','Super!','Amazing!','Wow!','Cool!','Well done!'],
+    ui:{docTitle:'🌈 Letters! – letter typing for toddlers',title:'🌈 Letters!',sub:'Letter typing for toddlers',
+      startText:'A letter floats calmly in the middle of the screen.<br>Press the <b>right letter</b> on the keyboard — or tap below!',
+      startBtn:'▶️ START!', hint:'English alphabet: A–Z · Calm and fun · Big bombastic sound! 💥🎉',
+      targetHint:'Press this letter!', keyboard:'Keyboard', soundOnOff:'Sound on/off'}
+  }
+};
+let LANG='bs', LANG_CFG=LANG_CONFIGS.bs, ALPHABET=LANG_CFG.alphabet;
+let PRAISE=LANG_CFG.praise, PRAISE_SPEECH=LANG_CFG.praiseSpeech;
+function readSharedLang(){ try{ const s=localStorage.getItem(LANG_KEY); if(LANG_CONFIGS[s]) return s; }catch(e){} return 'bs'; }
 
 const PALETTE = ['#ff6b6b','#ff9f43','#feca57','#1dd1a1','#54a0ff','#5f27cd','#ff9ff3','#00d2d3','#ff6b81','#10ac84','#2e86de','#8c7ae6','#f368e0','#ee5a24','#0abde3'];
-
-const PRAISE = ['BRA!','JÄTTEBRA!','HURRA!','SUPER!','FANTASTISKT!','WOW!','KUL!','VAD BRA!','GRATTIS!','HOORAY!','YES!','SNYGGT!'];
-const PRAISE_SPEECH = ['Bra!','Jättebra!','Hurra!','Super!','Fantastiskt!','Wow!','Vad kul!','Grattis!'];
 
 /* ============================================================ AUDIO ENGINE */
 let AC = null;             // AudioContext
@@ -396,12 +429,16 @@ function setMuted(v){
   if (muted && 'speechSynthesis' in window) speechSynthesis.cancel();
 }
 
-/* ============================================================ SPEECH (Swedish) */
-let svVoice = null;
+/* ============================================================ SPEECH + LETTER SOUNDS */
+let currentVoice = null;
 function pickVoice(){
   if (!('speechSynthesis' in window)) return;
   const voices = speechSynthesis.getVoices();
-  svVoice = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('sv')) || null;
+  currentVoice = null;
+  for (const pref of LANG_CFG.voicePrefs){
+    const v = voices.find(v=>v.lang && v.lang.toLowerCase().replace('_','-').startsWith(pref));
+    if (v){ currentVoice = v; break; }
+  }
 }
 if ('speechSynthesis' in window){
   pickVoice();
@@ -410,12 +447,33 @@ if ('speechSynthesis' in window){
 function speak(text){
   if (muted || !('speechSynthesis' in window)) return;
   try{
-    speechSynthesis.cancel();
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'sv-SE'; u.rate = 0.85; u.pitch = 1.15; u.volume = 1;
-    if (svVoice) u.voice = svVoice;
+    u.lang = LANG_CFG.speechLang; u.rate = 0.85; u.pitch = 1.15; u.volume = 1;
+    if (currentVoice) u.voice = currentVoice;
     speechSynthesis.speak(u);
   }catch(e){/* speech is a bonus; never break the game */}
+}
+let letterAudio = null, lastLetterSound = null;
+function letterSoundUrl(letter){
+  const idx = ALPHABET.indexOf(letter);
+  if (idx < 0) return null;
+  return '../audio/letters/' + LANG + '/' + idx + '.mp3?v=1';
+}
+function playLetterSound(letter){
+  const url = letterSoundUrl(letter);
+  if (!url || muted) return;
+  lastLetterSound = url;
+  const idx = ALPHABET.indexOf(letter);
+  const fallback = ()=>speak(LANG_CFG.spoken[idx] || letter);
+  try{
+    if (letterAudio){ try{ letterAudio.pause(); }catch(e){} }
+    const a = new Audio(url);
+    letterAudio = a;
+    a.onerror = fallback;
+    const p = a.play();
+    if (p && p.catch) p.catch(fallback);
+  }catch(e){ fallback(); }
 }
 
 /* ============================================================ 3D SCENE */
@@ -822,7 +880,7 @@ function showPraise(text, pos){
 
 /* ============================================================ LETTERS */
 function shuffledBag(){
-  const a = SWEDISH_ALPHABET.slice();
+  const a = ALPHABET.slice();
   for (let i = a.length-1; i > 0; i--){ const j = (Math.random()*(i+1))|0; [a[i],a[j]] = [a[j],a[i]]; }
   return a;
 }
@@ -837,7 +895,7 @@ function pickLetter(){
 function spawnLetter(){
   if (!scene || current) return;
   const letter = (FORCED_LETTER || pickLetter());
-  const color = PALETTE[(SWEDISH_ALPHABET.indexOf(letter) % PALETTE.length + PALETTE.length) % PALETTE.length];
+  const color = PALETTE[(ALPHABET.indexOf(letter) % PALETTE.length + PALETTE.length) % PALETTE.length];
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:letterTexture(letter, color), transparent:true, depthWrite:false}));
   spr.scale.set(3.2, 3.2, 1);
   spr.position.set(0, FLOAT_Y, 0); // float in the middle of the screen
@@ -848,7 +906,7 @@ function spawnLetter(){
   current = { spr, halo, letter, resting:true, bobPhase: Math.random()*Math.PI*2, baseScale:3.2, swayPhase: Math.random()*Math.PI*2 };
   sfxWhoosh();
   setTarget(letter);
-  speak(letter);
+  speak(LANG_CFG.spoken[ALPHABET.indexOf(letter)] || letter);
 }
 
 function setTarget(letter){
@@ -857,13 +915,29 @@ function setTarget(letter){
 }
 
 function normalizeKey(key){
-  if (!key || key.length !== 1) return null;
-  const up = key.toUpperCase();
-  // normalize Swedish letters regardless of keyboard layout quirks
-  if (up === 'Å' || up === 'å') return 'Å';
-  if (up === 'Ä' || up === 'ä') return 'Ä';
-  if (up === 'Ö' || up === 'ö') return 'Ö';
-  return SWEDISH_ALPHABET.includes(up) ? up : null;
+  if (!key) return null;
+  const up = String(key).toUpperCase();
+  return ALPHABET.includes(up) ? up : null;
+}
+
+/* Bosnian digraphs (DŽ, LJ, NJ) typed as two physical keys */
+let pendingDigraphFirst = null, pendingDigraphTimer = null;
+function handleRawKey(raw){
+  if (LANG === 'bs' && !muted){
+    const up = String(raw || '').toUpperCase();
+    if (up.length === 1 && current && current.letter.length === 2 && current.letter[0] === up){
+      pendingDigraphFirst = up;
+      clearTimeout(pendingDigraphTimer);
+      pendingDigraphTimer = setTimeout(()=>{ const f = pendingDigraphFirst; pendingDigraphFirst = null; if (f) press(f); }, 900);
+      return;
+    }
+    if (pendingDigraphFirst && up.length === 1 && current && current.letter === pendingDigraphFirst + up){
+      clearTimeout(pendingDigraphTimer);
+      const dig = pendingDigraphFirst + up; pendingDigraphFirst = null; press(dig); return;
+    }
+    pendingDigraphFirst = null; clearTimeout(pendingDigraphTimer);
+  }
+  press(raw);
 }
 
 /* ============================================================ GAME FLOW */
@@ -874,6 +948,7 @@ function press(rawKey, sourceBtn){
   const key = normalizeKey(rawKey);
   if (!key) return;
   resumeAudio();
+  playLetterSound(key);
   // flash the on-screen key
   const kEl = document.querySelector('.key[data-key="' + key + '"]');
   if (kEl){
@@ -990,7 +1065,7 @@ function onCorrect(){
   // praise
   const praise = PRAISE[(Math.random()*PRAISE.length)|0];
   showPraise(praise, pos);
-  speak(pick(PRAISE_SPEECH));
+  setTimeout(()=>speak(pick(PRAISE_SPEECH)), 520);
 
   if (k === COMBO_MAX) setTimeout(megaCelebration, 400);                  // 10x combo party!
   if (score % 10 === 0) megaCelebration();                                // every 10 letters
@@ -1038,7 +1113,7 @@ window.addEventListener('keydown', (e)=>{
   }
   // don't hijack browser shortcuts
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  press(e.key);
+  handleRawKey(e.key);
 });
 document.getElementById('keyboard').addEventListener('pointerdown', (e)=>{
   const btn = e.target.closest('.key');
@@ -1058,14 +1133,9 @@ function buildKeyboard(){
   const prevKey = prevTarget ? prevTarget.dataset.key : null;
   kb.innerHTML = '';
   kbCompact = window.matchMedia('(max-width: 520px)').matches;
-  // On narrow phones, use four alphabet-ordered rows so keys stay big (≈50×44 px)
+  // On narrow phones, use four alphabet-ordered rows so keys stay big
   const compact = kbCompact;
-  const rows = compact ? [
-    ['A','B','C','D','E','F','G'],
-    ['H','I','J','K','L','M','N'],
-    ['O','P','Q','R','S','T','U'],
-    ['V','W','X','Y','Z','Å','Ä','Ö']
-  ] : KEY_ROWS;
+  const rows = compact ? compactRows(ALPHABET) : LANG_CFG.keyRows;
   for (const row of rows){
     const r = document.createElement('div'); r.className = 'krow';
     for (const k of row){
@@ -1082,8 +1152,42 @@ function buildKeyboard(){
   }
   const strip = document.getElementById('alphabetStrip');
   strip.innerHTML = '';
-  for (const k of SWEDISH_ALPHABET){ const s = document.createElement('span'); s.textContent = k; strip.appendChild(s); }
+  for (const k of ALPHABET){ const s = document.createElement('span'); s.textContent = k; strip.appendChild(s); }
 }
+function compactRows(alphabet){
+  const rowsCount = 4, base = Math.floor(alphabet.length / rowsCount), extra = alphabet.length % rowsCount;
+  const out = []; let idx = 0;
+  for (let r = 0; r < rowsCount; r++){
+    const size = base + (r < extra ? 1 : 0);
+    out.push(alphabet.slice(idx, idx + size));
+    idx += size;
+  }
+  return out;
+}
+function applyLanguage(lang){
+  if (!LANG_CONFIGS[lang]) lang = 'bs';
+  LANG = lang; LANG_CFG = LANG_CONFIGS[lang]; ALPHABET = LANG_CFG.alphabet;
+  PRAISE = LANG_CFG.praise; PRAISE_SPEECH = LANG_CFG.praiseSpeech;
+  document.documentElement.lang = LANG_CFG.htmlLang;
+  document.title = LANG_CFG.ui.docTitle;
+  const setText = (id, t)=>{ const el = document.getElementById(id); if (el) el.textContent = t; };
+  const setHTML = (id, h)=>{ const el = document.getElementById(id); if (el) el.innerHTML = h; };
+  setText('targetHint', LANG_CFG.ui.targetHint);
+  setText('startTitle', LANG_CFG.ui.title);
+  setText('startSub', LANG_CFG.ui.sub);
+  setHTML('startText', LANG_CFG.ui.startText);
+  setText('startBtn', LANG_CFG.ui.startBtn);
+  setText('startHint', LANG_CFG.ui.hint);
+  const kb = document.getElementById('keyboard'); if (kb) kb.setAttribute('aria-label', LANG_CFG.ui.keyboard);
+  const sb = document.getElementById('soundBtn'); if (sb){ sb.title = LANG_CFG.ui.soundOnOff; sb.setAttribute('aria-label', LANG_CFG.ui.soundOnOff); }
+  pickVoice();
+  bag = []; lastLetter = null;
+  if (started && current){ scene.remove(current.spr); current = null; clearTarget(); spawnDelay = 0.35; }
+  buildKeyboard();
+}
+window.addEventListener('storage', (e)=>{
+  if (e.key === LANG_KEY && LANG_CONFIGS[e.newValue] && e.newValue !== LANG) applyLanguage(e.newValue);
+});
 window.addEventListener('resize', () => {
   const compactNow = window.matchMedia('(max-width: 520px)').matches;
   if (kbCompact !== null && compactNow !== kbCompact) buildKeyboard();
@@ -1285,7 +1389,7 @@ function init3D(){
   animate();
 }
 
-buildKeyboard();
+applyLanguage(readSharedLang());
 try{
   init3D();
 }catch(err){
@@ -1296,7 +1400,7 @@ try{
 /* test hooks (harmless in normal use) */
 const __params = new URLSearchParams(location.search);
 if (__params.get('autostart')) setTimeout(startGame, 50);
-window.__game = { start: startGame, press, get score(){ return score; }, get current(){ return current; }, SWEDISH_ALPHABET };
+window.__game = { start: startGame, press, get score(){ return score; }, get current(){ return current; }, get lang(){ return LANG; }, get alphabet(){ return ALPHABET; }, get lastLetterSound(){ return lastLetterSound; }, applyLanguage, letterSoundUrl };
 window.__stats = () => ({ particles: particles.length, rockets: rockets.length, poppers: poppers.length, rings: rings.length, bgSprites: bgSprites.length, praises: praises.length, butterflies: butterflies.length });
 window.__audio = () => AC ? { state: AC.state, currentTime: +AC.currentTime.toFixed(2), musicOn, muted, activeSources: (musicOn ? 1 : 0) } : null;
 window.__pixels = () => {

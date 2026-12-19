@@ -63,11 +63,6 @@ button,a,select,input{touch-action:manipulation;}
 </head>
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>🗣️ Word Match</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
-<div class="langbar" id="langbar">
-  <button data-lang="bs">🇧🇦 Bosanski</button>
-  <button data-lang="sv">🇸🇪 Svenska</button>
-  <button data-lang="en">🇬🇧 English</button>
-</div>
 <main>
   <div class="card">
     <div class="q" id="q"></div>
@@ -526,8 +521,9 @@ function playClip(w,lang,onDone){
   }catch(e){speak(w[lang],lang);setTimeout(finish,900);}
 }
 /* ---------------- GAME ---------------- */
+const LANG_KEY='kidsPortal.lang';
 let lang='bs';
-try{const saved=localStorage.getItem('wordmatch.lang');if(saved&&UI[saved])lang=saved;}catch(e){}
+try{const saved=localStorage.getItem(LANG_KEY)||localStorage.getItem('wordmatch.lang');if(saved&&UI[saved])lang=saved;}catch(e){}
 let stars=0,options=[],locked=false;
 function rnd(n){return Math.floor(Math.random()*n);}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -536,9 +532,8 @@ function confetti(){const bits=['⭐','✨','🎉','👏','🌟','💛'];for(let
 let nextTimer=null;
 function applyLangUI(){
   document.documentElement.lang=lang==='bs'?'bs':lang==='sv'?'sv':'en';
-  document.querySelectorAll('#langbar button').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
   document.getElementById('q').textContent=UI[lang].q;
-  try{localStorage.setItem('wordmatch.lang',lang);}catch(e){}
+  try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
 }
 function newRound(){
   clearTimeout(nextTimer); nextTimer=null;
@@ -570,13 +565,10 @@ function choose(w,btn){
   clearTimeout(nextTimer);
   nextTimer=setTimeout(()=>{newRound();},2000);
 }
-document.getElementById('langbar').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!UI[b.dataset.lang])return;
-  if(lang===b.dataset.lang)return;
-  initAudio();sfx.click();
-  lang=b.dataset.lang;
-  applyLangUI();
-  newRound();
+window.addEventListener('storage',e=>{
+  if((e.key===LANG_KEY||e.key==='wordmatch.lang') && e.newValue && UI[e.newValue] && e.newValue!==lang){
+    lang=e.newValue; applyLangUI(); newRound();
+  }
 });
 window.__wordmatch={
   get words(){return WORDS;},

@@ -24,6 +24,9 @@
   .filters button{border:none;border-radius:999px;padding:9px 16px;min-height:44px;font-family:inherit;font-weight:bold;font-size:15px;cursor:pointer;
     background:var(--card);color:var(--text);touch-action:manipulation;}
   .filters button.active{background:var(--accent);color:#233;}
+  .langbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;padding:8px 16px 0;color:var(--muted);font-size:14px;font-weight:bold;}
+  .langbar button{border:2px solid rgba(255,255,255,.18);background:var(--card);color:var(--text);border-radius:999px;padding:8px 14px;min-height:40px;font-family:inherit;font-weight:bold;font-size:14px;cursor:pointer;touch-action:manipulation;}
+  .langbar button.active{background:var(--accent);color:#233;border-color:transparent;}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:16px 20px 50px;max-width:1300px;margin:0 auto;}
   .card{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;
     box-shadow:0 10px 30px rgba(0,0,0,.3);border:2px solid transparent;transition:transform .12s, border-color .12s;}
@@ -58,6 +61,13 @@
   <h1>🎮 Kids Games Portal</h1>
   <p>Fun <b>educational games</b> for ages <b>4–10</b> · offline · no ads · <b>coding</b> + math + science + more</p>
 </header>
+
+<div class="langbar" id="langbar" aria-label="Game language">
+  <span>🌐 Game language:</span>
+  <button type="button" data-lang="bs">🇧🇦 Bosnian</button>
+  <button type="button" data-lang="sv">🇸🇪 Swedish</button>
+  <button type="button" data-lang="en">🇬🇧 English</button>
+</div>
 
 <div class="filters" id="filters">
   <button data-cat="all" class="active">All</button>
@@ -163,8 +173,8 @@ const GAMES=[
   desc:'Read the clues… who am I? Animal guessing game!', learn:'Reasoning · recognition', status:'ready'},
  {n:30, emoji:'😊', name:'Feeling Faces', cat:'Recognition', age:'4+', file:'games/30-feeling-faces.html',
   desc:'How is this person feeling? Happy, sad, angry, scared…', learn:'Emotions · social recognition', status:'ready'},
- {n:31, emoji:'🌈', name:'Swedish Typing', cat:'Recognition', age:'4+', file:'games/31-toddler-swedish-typing.html',
-  desc:'🌈 Bokstäver! Swedish-alphabet letter typing for toddlers. Letters float in the middle — press the right key on a Swedish keyboard (A–Z + Å Ä Ö) or the on-screen keyboard. Slow & steady, bombastic sounds + 3D effects, combo ×10, no way to fail!',
+ {n:31, emoji:'🌈', name:'Letter Typing', cat:'Recognition', age:'4+', file:'games/31-toddler-swedish-typing.html',
+  desc:'🌈 Letter typing for toddlers in Bosnian, Swedish or English — follows the language chosen on the dashboard. Letters float in the middle; press the right key on the matching alphabet keyboard or on-screen keys — every key makes its letter sound in that language. Slow & steady, bombastic sounds + 3D effects, combo ×10, no way to fail!',
   learn:'Letter recognition · keyboard · Swedish alphabet', status:'ready'},
 
  // ---- Top picks (patterns + recognition) ----
@@ -306,9 +316,24 @@ const GAMES=[
  {n:96, emoji:'🧱', name:'Block Buster', cat:'Arcade', age:'5+', file:'games/96-block-buster.html',
   desc:'A giant brick-breaker: 300 levels with different block layouts, 16 special blocks (bombs, nukes, ghosts, movers, gifts…) and 16 power-ups (fireball, laser, chain lightning, rockets, twin paddle…). Drag the paddle, tap to launch — no game over!', learn:'Angles · planning · reaction', status:'ready'},
  {n:97, emoji:'🗣️', name:'Word Match', cat:'Recognition', age:'4+', file:'games/97-word-match.html',
-  desc:'Four big picture cards appear — tap any card to hear its word played aloud in Bosnian, Swedish or English (pre-recorded audio, no voices needed), then a fresh set of cards arrives after 2 seconds!', learn:'Word recognition · vocabulary · 3 languages', status:'ready'},
+  desc:'Four big picture cards appear — tap any card to hear its word played aloud in the language chosen on the dashboard (Bosnian, Swedish or English; pre-recorded audio), then a fresh set of cards arrives after 2 seconds!', learn:'Word recognition · vocabulary · 3 languages', status:'ready'},
 ];
 
+const LANG_KEY='kidsPortal.lang';
+const PORTAL_LANGS=['bs','sv','en'];
+let portalLang='bs';
+try{ const saved=localStorage.getItem(LANG_KEY); if(PORTAL_LANGS.includes(saved)) portalLang=saved; }catch(e){}
+function syncLang(){
+  document.querySelectorAll('#langbar button').forEach(b=>b.classList.toggle('active', b.dataset.lang===portalLang));
+  document.documentElement.lang=portalLang;
+}
+document.getElementById('langbar').addEventListener('click',(e)=>{
+  const b=e.target.closest('button'); if(!b||!PORTAL_LANGS.includes(b.dataset.lang)) return;
+  portalLang=b.dataset.lang;
+  try{ localStorage.setItem(LANG_KEY, portalLang); }catch(e){}
+  syncLang();
+});
+syncLang();
 const grid=document.getElementById('grid');
 let activeCat='all';
 const FILTER_KEY='kidsPortal.filter';
