@@ -179,7 +179,7 @@ const WORDS=[
   {bs:'tanjir',sv:'tallrik',en:'plate',e:'🍽️'},
   {bs:'kašika',sv:'sked',en:'spoon',e:'🥄'},
   {bs:'štapići',sv:'pinnar',en:'chopsticks',e:'🥢'},
-  {bs:'viljuška',sv:'gaffel',en:'fork',e:'🍴'},
+  {bs:'pribor za jelo',sv:'bestick',en:'cutlery',e:'🍴'},
   {bs:'nož',sv:'kniv',en:'knife',e:'🔪'},
   {bs:'led',sv:'is',en:'ice',e:'🧊'},
   {bs:'so',sv:'salt',en:'salt',e:'🧂'},
@@ -353,7 +353,7 @@ const WORDS=[
   {bs:'ogledalo',sv:'spegel',en:'mirror',e:'🪞'},
   {bs:'metla',sv:'kvast',en:'broom',e:'🧹'},
   {bs:'sapun',sv:'tvål',en:'soap',e:'🧼'},
-  {bs:'šampon',sv:'schampo',en:'shampoo',e:'🧴'},
+  {bs:'losjon',sv:'lotion',en:'lotion',e:'🧴'},
   {bs:'četkica za zube',sv:'tandborste',en:'toothbrush',e:'🪥'},
   {bs:'toaletni papir',sv:'toalettpapper',en:'toilet paper',e:'🧻'},
   {bs:'kanta',sv:'hink',en:'bucket',e:'🪣'},
@@ -384,7 +384,7 @@ const WORDS=[
   {bs:'tenis',sv:'tennis',en:'tennis',e:'🎾'},
   {bs:'košarka',sv:'basket',en:'basketball',e:'🏀'},
   {bs:'odbojka',sv:'volleyboll',en:'volleyball',e:'🏐'},
-  {bs:'skijanje',sv:'skidåkning',en:'skiing',e:'🎿'},
+  {bs:'skije',sv:'skidor',en:'skis',e:'🎿'},
   {bs:'snowboard',sv:'snowboard',en:'snowboard',e:'🏂'},
   {bs:'ribolov',sv:'fiske',en:'fishing',e:'🎣'},
   {bs:'plivanje',sv:'simning',en:'swimming',e:'🏊'},
@@ -519,7 +519,7 @@ function speak(text,lang){
 }
 /* Pre-generated MP3 clips: ../audio/word-match/<lang>/<wordIndex>.mp3 (speechSynthesis fallback) */
 let clipAudio=null,preloads=[];
-function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=2';}
+function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=3';}
 function playClip(w,lang,onDone){
   lastSpoken={text:w[lang],lang};
   let finished=false;
