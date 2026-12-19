@@ -28,6 +28,7 @@
   button.opt.correct{background:#2f7a4a !important;animation:pop .35s;}
   button.opt.wrong{background:#7a2f3a !important;animation:shake .35s;}
   button.opt.dim{opacity:.35;}
+  button.opt.gone{visibility:hidden;}
   #msg{min-height:30px;margin-top:12px;font-weight:bold;font-size:clamp(16px,2.6vmin,21px);}
   #msg.ok{color:var(--ok);}
   #msg.no{color:#ff9aa8;}
@@ -161,7 +162,7 @@ const WORDS=[
   {bs:'jaje',sv:'ägg',en:'egg',e:'🥚'},
   {bs:'hamburger',sv:'hamburgare',en:'hamburger',e:'🍔'},
   {bs:'pomfrit',sv:'pommes frites',en:'fries',e:'🍟'},
-  {bs:'pizza',sv:'pizza',en:'pizza',e:'🍕'},
+  {bs:'pica',sv:'pizza',en:'pizza',e:'🍕'},
   {bs:'hot dog',sv:'hot dog',en:'hot dog',e:'🌭'},
   {bs:'sendvič',sv:'smörgås',en:'sandwich',e:'🥪'},
   {bs:'salata',sv:'sallad',en:'salad',e:'🥗'},
@@ -505,7 +506,7 @@ function speak(text,lang){
 }
 /* Pre-generated MP3 clips: ../audio/word-match/<lang>/<wordIndex>.mp3 (speechSynthesis fallback) */
 let clipAudio=null,preloads=[];
-function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=4';}
+function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=5';}
 function playClip(w,lang,onDone){
   lastSpoken={text:w[lang],lang};
   let finished=false;
@@ -559,7 +560,7 @@ function choose(w,btn){
   playClip(w,lang,()=>sfx.ok());   // pressed picture plays its pre-recorded word
   btn.classList.add('correct');
   stars++; document.getElementById('stars').textContent=stars;
-  document.querySelectorAll('#options button').forEach(b=>{b.disabled=true; if(b!==btn)b.classList.add('dim');});
+  document.querySelectorAll('#options button').forEach(b=>{b.disabled=true; if(b!==btn)b.classList.add('gone');});
   const msg=document.getElementById('msg');
   msg.className='ok'; msg.textContent=w.e+' '+cap(w[lang]);
   clearTimeout(nextTimer);
