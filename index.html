@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -64,9 +64,9 @@
 
 <div class="langbar" id="langbar" aria-label="Game language">
   <span>🌐 Game language:</span>
-  <button type="button" data-lang="bs">🇧🇦 Bosnian</button>
-  <button type="button" data-lang="sv">🇸🇪 Swedish</button>
-  <button type="button" data-lang="en">🇬🇧 English</button>
+  <button type="button" data-lang="bs" data-i18n-skip>🇧🇦 Bosnian</button>
+  <button type="button" data-lang="sv" data-i18n-skip>🇸🇪 Swedish</button>
+  <button type="button" data-lang="en" data-i18n-skip>🇬🇧 English</button>
 </div>
 
 <div class="filters" id="filters">
@@ -332,6 +332,7 @@ document.getElementById('langbar').addEventListener('click',(e)=>{
   portalLang=b.dataset.lang;
   try{ localStorage.setItem(LANG_KEY, portalLang); }catch(e){}
   syncLang();
+  if (window.I18N && window.I18N.setLang) window.I18N.setLang(portalLang);
 });
 syncLang();
 const grid=document.getElementById('grid');
