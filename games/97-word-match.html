@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><script src="../emoji-flags.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🗣️ Word Match</title>
 <style>
   :root{--bg:#1e2340;--panel:#2a3160;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;}
@@ -473,7 +473,7 @@ const WORDS=[
   {bs:'smeđa',sv:'brun',en:'brown',e:'🟤'},
   {bs:'crna',sv:'svart',en:'black',e:'⚫'},
   {bs:'bijela',sv:'vit',en:'white',e:'⚪'},
-  {bs:'ružičasta',sv:'rosa',en:'pink',e:'🩷'},
+  {bs:'roza',sv:'rosa',en:'pink',e:'🩷'},
   {bs:'trougao',sv:'triangel',en:'triangle',e:'🔺'},
   {bs:'dijamant',sv:'diamant',en:'diamond',e:'🔶'},
   {bs:'kvadrat',sv:'kvadrat',en:'square',e:'🟦'}
@@ -520,7 +520,7 @@ function speak(text,lang){
 }
 /* Pre-generated MP3 clips: ../audio/word-match/<lang>/<wordIndex>.mp3 (speechSynthesis fallback) */
 let clipAudio=null,preloads=[];
-function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=5';}
+function clipUrl(w,lang){return '../audio/word-match/'+lang+'/'+WORD_INDEX.get(w)+'.mp3?v=6';}
 function playClip(w,lang,onDone){
   lastSpoken={text:w[lang],lang};
   let finished=false;
