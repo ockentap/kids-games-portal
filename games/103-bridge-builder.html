@@ -93,16 +93,16 @@
 const W=1000,H=640;
 const COLS=9,ROWS=5,STEPX=80,STEPY=60,ORIGIN_X=180,ORIGIN_Y=240;
 const CLIFF_Y=300, GAP_L=180, GAP_R=820;
-const MATERIALS={wood:{cost:10,k:120000,c:300,breakRatio:.06,breakC:.045,weight:.28},steel:{cost:20,k:300000,c:650,breakRatio:.055,breakC:.04,weight:.45}};
+const MATERIALS={wood:{cost:10,k:1500000,c:1400,breakRatio:.0106,breakC:.0080,weight:.10,bend:600000,bendCap:200000},steel:{cost:20,k:4000000,c:3200,breakRatio:.0155,breakC:.0125,weight:.16,bend:1600000,bendCap:500000}};
 const LEVELS=[
   {e:'🚗',weight:1.0,speed:88,budget:1200},
   {e:'🚐',weight:1.7,speed:82,budget:1500},
-  {e:'🚌',weight:2.7,speed:76,budget:1800},
+  {e:'🚌',weight:3.0,speed:76,budget:1800},
   {e:'🚚',weight:5.2,speed:70,budget:2300},
   {e:'🚂',weight:9.2,speed:62,budget:3400}
 ];
 const T={
-  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Longer beams cost more. Heavy beams add weight — unsupported bridges sag and snap (green safe, red breaks)! Press Test!',
+  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Connect beams into TRIANGLES — triangles make the bridge strong! Heavy beams add weight; green is safe, red snaps. Press Test!',
     wood:'Wood',steel:'Steel',erase:'Erase',undo:'Undo',clear:'Clear',test:'Test!',levels:'Levels',choose:'Choose a level',
     woodTip:'Wood 🪙10',steelTip:'Steel 🪙20',budget:'Budget',level:'Level',
     vehicles:['Car','Van','Bus','Truck','Train'],vehicleLbl:'Vehicle',weight:'weight',
@@ -110,7 +110,7 @@ const T={
     fail:'Bridge broke!',failSub:'{v} fell — add stronger beams or supports, then try again.',
     edit:'🔧 Edit bridge',retry:'🔁 Try again',next:'Next level',again:'Play again',locked:'Locked',mute:'Sound',
     full:'No space for more beams here',noMoney:'Not enough budget',tooFar:'Too long! Connect closer dots or drag across to auto-build a chain.',exists:'Those dots are already connected.',autoChain:'Built a chain of beams!'},
-  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Duže grede koštaju više. Teške grede dodaju težinu — most bez potpore se savija i puca (zeleno sigurno, crveno puca)! Pritisni Test!',
+  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Poveži grede u TROUGLOVE — trouglovi čine most jakim! Teške grede dodaju težinu; zeleno je sigurno, crveno puca. Pritisni Test!',
     wood:'Drvo',steel:'Čelik',erase:'Briši',undo:'Vrati',clear:'Očisti',test:'Test!',levels:'Nivoi',choose:'Izaberi nivo',
     woodTip:'Drvo 🪙10',steelTip:'Čelik 🪙20',budget:'Budžet',level:'Nivo',
     vehicles:['Auto','Kombi','Autobus','Kamion','Voz'],vehicleLbl:'Vozilo',weight:'težina',
@@ -118,7 +118,7 @@ const T={
     fail:'Most se slomio!',failSub:'{v} je pao — dodaj jače grede ili potpore, pa pokušaj ponovo.',
     edit:'🔧 Uredi most',retry:'🔁 Pokušaj ponovo',next:'Sljedeći nivo',again:'Igraj ponovo',locked:'Zaključano',mute:'Zvuk',
     full:'Nema mjesta za još greda',noMoney:'Nema dovoljno budžeta',tooFar:'Predugo! Poveži bliže tačke ili povuci preko da se lanac sam napravi.',exists:'Te tačke su već povezane.',autoChain:'Napravljen lanac greda!'},
-  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Längre balkar kostar mer. Tunga balkar väger — en bro utan stöd böjs och brister (grönt säkert, rött brister)! Tryck sedan Test!',
+  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Koppla balkarna till TRIANGLAR — trianglar gör bron stark! Tunga balkar väger; grönt är säkert, rött brister. Tryck sedan Test!',
     wood:'Trä',steel:'Stål',erase:'Radera',undo:'Ångra',clear:'Rensa',test:'Test!',levels:'Nivåer',choose:'Välj nivå',
     woodTip:'Trä 🪙10',steelTip:'Stål 🪙20',budget:'Budget',level:'Nivå',
     vehicles:['Bil','Skåpbil','Buss','Lastbil','Tåg'],vehicleLbl:'Fordon',weight:'vikt',
@@ -136,7 +136,7 @@ let progress={unlocked:1,best:{}};
 try{const p=JSON.parse(localStorage.getItem(SAVE_KEY));if(p&&p.unlocked&&p.best)progress=p;}catch(e){}
 function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(progress));}catch(e){}}
 
-let levelIdx=0, nodes=[], beams=[], tool='wood', drag=null, selectedNode=null, state='build'; // build | sim | win | fail
+let levelIdx=0, nodes=[], beams=[], bendPairs=[], tool='wood', drag=null, selectedNode=null, state='build'; // build | sim | win | fail
 let cost=0, vehicle=null, simAcc=0, lastTs=0, result=null;
 
 function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
@@ -151,8 +151,28 @@ function makeNodes(){
   nodes=[];
   for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){
     const x=ORIGIN_X+c*STEPX, y=ORIGIN_Y+r*STEPY;
-    const fixed=(c===0||c===COLS-1)&&r>=1;
-    nodes.push({c,r,x,y,bx:x,by:y,vx:0,vy:0,fx:0,fy:0,fixed,mass:1});
+    const anchor=(c===0||c===COLS-1)&&r>=1;
+    const fixedX=anchor;           // cliff anchors pinned both ways
+    const fixedY=anchor;
+    nodes.push({c,r,x,y,bx:x,by:y,vx:0,vy:0,fx:0,fy:0,fixed:fixedX&&fixedY,fixedX,fixedY,mass:1});
+  }
+}
+function rebuildBendPairs(){
+  bendPairs=[];
+  for(let b=0;b<nodes.length;b++){
+    const inc=[];
+    for(let i=0;i<beams.length;i++){ const bm=beams[i]; if(bm.broken)continue; if(bm.a===b||bm.b===b) inc.push(bm); }
+    for(let i=0;i<inc.length;i++)for(let j=i+1;j<inc.length;j++){
+      const b1=inc[i], b2=inc[j];
+      const a1=b1.a===b?b1.b:b1.a, c1=b2.a===b?b2.b:b2.a;
+      if(a1===c1)continue;
+      const A=nodes[a1],B=nodes[b],C=nodes[c1];
+      const ux=A.bx-B.bx, uy=A.by-B.by, vx=C.bx-B.bx, vy=C.by-B.by;
+      const rest=Math.atan2(ux*vy-uy*vx, ux*vx+uy*vy);
+      // only near-straight continuations resist bending like a plank; angled truss joints act as pins
+      if(Math.abs(Math.abs(rest)-Math.PI)>0.5)continue;
+      bendPairs.push({a:a1,b:b,c:c1,rest,b1,b2});
+    }
   }
 }
 function resetNodes(){
@@ -189,22 +209,22 @@ function addBeam(a,b,mat){
   const m=MATERIALS[mat]||MATERIALS.wood; const lvl=LEVELS[levelIdx];
   const bc=beamCost(mat in MATERIALS?mat:'wood',len);
   if(cost+bc>lvl.budget)return false;
-  beams.push({a,b,mat:mat in MATERIALS?mat:'wood',rest:len,cost:bc,broken:false,stress:0,breakFrames:0});
-  cost+=bc; sfxBuild(); updateHUD(); return true;
+  beams.push({a,b,mat:mat in MATERIALS?mat:'wood',rest:len,cost:bc,broken:false,stress:0,axialStress:0,torque:0,breakFrames:0});
+  rebuildBendPairs(); cost+=bc; sfxBuild(); updateHUD(); return true;
 }
 function removeBeam(i){
   if(state!=='build'||i<0||i>=beams.length)return;
-  cost-=beams[i].cost; beams.splice(i,1); sfxClick(); updateHUD();
+  cost-=beams[i].cost; beams.splice(i,1); rebuildBendPairs(); sfxClick(); updateHUD();
 }
 function undoBeam(){
   if(state!=='build'||!beams.length)return;
-  const b=beams.pop(); cost-=b.cost; sfxClick(); updateHUD();
+  const b=beams.pop(); cost-=b.cost; rebuildBendPairs(); sfxClick(); updateHUD();
 }
-function clearBeams(){ if(state!=='build')return; beams=[]; cost=0; sfxClick(); updateHUD(); }
+function clearBeams(){ if(state!=='build')return; beams=[]; cost=0; rebuildBendPairs(); sfxClick(); updateHUD(); }
 function loadLevel(n){
   levelIdx=Math.max(0,Math.min(LEVELS.length-1,n));
   beams=[]; cost=0; drag=null; selectedNode=null; result=null; vehicle=null; state='build';
-  makeNodes(); hideOverlay(); document.getElementById('overlay').classList.remove('show');
+  makeNodes(); rebuildBendPairs(); hideOverlay(); document.getElementById('overlay').classList.remove('show');
   applyLang(); updateHUD();
 }
 function updateHUD(){
@@ -311,28 +331,60 @@ function editBridge(){
   resetNodes(); updateHUD();
 }
 function physicsStep(h){
-  const sub=24, dt=h/sub;
+  const sub=64, dt=h/sub;
+  for(let bi=0;bi<beams.length;bi++){ beams[bi].frameMax=0; }
   for(let s=0;s<sub;s++){
-    for(const n of nodes){ if(n.fixed)continue; n.fx=0; n.fy=500; }
-    // spring beams
+    for(const n of nodes){
+      if(n.fixed)continue;
+      n.fx=0; n.fy=n.fixedY?0:500;
+    }
+    // axial springs + self-weight
     for(let bi=0;bi<beams.length;bi++){
-      const b=beams[bi]; if(b.broken)continue;
+      const b=beams[bi]; b.torque=0; if(b.broken)continue;
       const A=nodes[b.a],B=nodes[b.b];
-      let dx=B.x-A.x, dy=B.y-A.y; let len=Math.hypot(dx,dy)||.0001;
+      const dx=B.x-A.x, dy=B.y-A.y; const len=Math.hypot(dx,dy)||.0001;
       const m=MATERIALS[b.mat];
       const ext=(len-b.rest)/b.rest;
       const ux=dx/len, uy=dy/len;
       const rv=(B.vx-A.vx)*ux+(B.vy-A.vy)*uy;
       const force=m.k*ext + m.c*rv;
       const fx=force*ux, fy=force*uy;
-      if(!A.fixed){ A.fx+=fx; A.fy+=fy; }
-      if(!B.fixed){ B.fx-=fx; B.fy-=fy; }
-      // beam self-weight pulls both endpoints down
+      if(!A.fixedX) A.fx+=fx; if(!A.fixedY) A.fy+=fy;
+      if(!B.fixedX) B.fx-=fx; if(!B.fixedY) B.fy-=fy;
       const bw=(m.weight||0)*500*.5;
-      if(!A.fixed){ A.fy+=bw; }
-      if(!B.fixed){ B.fy+=bw; }
-      // tension vs compression (compression/buckling limit is lower)
-      b.stress = ext>=0 ? ext/m.breakRatio : (-ext)/m.breakC;
+      if(!A.fixedY) A.fy+=bw;
+      if(!B.fixedY) B.fy+=bw;
+      b.axialStress = ext>=0 ? ext/m.breakRatio : (-ext)/m.breakC;
+    }
+    // bending resistance for near-straight plank continuations
+    for(let pi=0;pi<bendPairs.length;pi++){
+      const bp=bendPairs[pi];
+      if(bp.b1.broken||bp.b2.broken)continue;
+      const A=nodes[bp.a],B=nodes[bp.b],C=nodes[bp.c];
+      const ux=A.x-B.x, uy=A.y-B.y, vx=C.x-B.x, vy=C.y-B.y;
+      const lu=Math.hypot(ux,uy)||.0001, lv=Math.hypot(vx,vy)||.0001;
+      const ang=Math.atan2(ux*vy-uy*vx, ux*vx+uy*vy);
+      let d=ang-bp.rest;
+      while(d>Math.PI)d-=2*Math.PI;
+      while(d<-Math.PI)d+=2*Math.PI;
+      const kb=Math.min(MATERIALS[bp.b1.mat].bend,MATERIALS[bp.b2.mat].bend);
+      const tau=kb*d;
+      bp.b1.torque=Math.max(bp.b1.torque,Math.abs(tau));
+      bp.b2.torque=Math.max(bp.b2.torque,Math.abs(tau));
+      const tux=-uy/lu, tuy=ux/lu, tvx=-vy/lv, tvy=vx/lv;
+      const fax=tux*tau/lu, fay=tuy*tau/lu;
+      const fcx=-tvx*tau/lv, fcy=-tvy*tau/lv;
+      let rx=0, ry=0;
+      if(!A.fixedX){ A.fx+=fax; rx+=fax; } if(!A.fixedY){ A.fy+=fay; ry+=fay; }
+      if(!C.fixedX){ C.fx+=fcx; rx+=fcx; } if(!C.fixedY){ C.fy+=fcy; ry+=fcy; }
+      if(!B.fixedX) B.fx-=rx; if(!B.fixedY) B.fy-=ry;
+    }
+    for(let bi=0;bi<beams.length;bi++){
+      const b=beams[bi]; if(b.broken)continue;
+      const m=MATERIALS[b.mat];
+      const bendStress=(b.torque||0)/(m.bendCap||1);
+      const stVal=Math.max(b.axialStress||0,bendStress);
+      if(stVal>b.frameMax)b.frameMax=stVal;
     }
     // vehicle load on supporting beam
     if(vehicle && vehicle.beam!==null){
@@ -341,24 +393,35 @@ function physicsStep(h){
         const A=nodes[b.a],B=nodes[b.b];
         let t=.5;
         if(Math.abs(B.x-A.x)>1){ t=(vehicle.x-A.x)/(B.x-A.x); t=Math.max(0,Math.min(1,t)); }
-        if(!A.fixed) A.fy+=vehicle.load*(1-t);
-        if(!B.fixed) B.fy+=vehicle.load*t;
+        if(!A.fixedY) A.fy+=vehicle.load*(1-t);
+        if(!B.fixedY) B.fy+=vehicle.load*t;
       }
     }
     // integrate
     for(const n of nodes){
       if(n.fixed)continue;
-      n.vx+=n.fx*dt; n.vy+=n.fy*dt;
-      n.vx*=.999; n.vy*=.999;
-      const vm=1000; if(n.vx>vm)n.vx=vm; if(n.vx<-vm)n.vx=-vm; if(n.vy>vm)n.vy=vm; if(n.vy<-vm)n.vy=-vm;
-      n.x+=n.vx*dt; n.y+=n.vy*dt;
+      if(!n.fixedX){
+        n.vx+=n.fx*dt; n.vx*=.999;
+        const vmx=1000; if(n.vx>vmx)n.vx=vmx; if(n.vx<-vmx)n.vx=-vmx;
+        n.x+=n.vx*dt;
+      } else { n.vx=0; n.x=n.bx; }
+      if(!n.fixedY){
+        n.vy+=n.fy*dt; n.vy*=.999;
+        const vmy=1000; if(n.vy>vmy)n.vy=vmy; if(n.vy<-vmy)n.vy=-vmy;
+        n.y+=n.vy*dt;
+      } else { n.vy=0; n.y=n.by; }
     }
-    // break check
-    for(const b of beams){
-      if(b.broken)continue;
-      if(b.stress>1){ b.breakFrames+=1; if(b.breakFrames>=6){ b.broken=true; b.breakFrames=0; } }
-      else b.breakFrames=0;
-    }
+  }
+  // per-frame smoothed stress; beams snap only after sustained overload (~0.13s)
+  for(const b of beams){
+    if(b.broken){ b.stress=0; continue; }
+    const raw=b.frameMax||0;
+    b.smooth=(b.smooth===undefined?raw:(b.smooth*0.8+raw*0.2));
+    b.stress=b.smooth;
+    if(b.smooth>1){
+      b.breakFrames=(b.breakFrames||0)+1;
+      if(b.breakFrames>=8){ b.broken=true; b.breakFrames=0; b.stress=0; }
+    } else { b.breakFrames=0; }
   }
 }
 function stepVehicle(dt){
@@ -631,10 +694,22 @@ window.addEventListener('storage',(e)=>{if(e.key===LANG_KEY&&e.newValue&&T[e.new
 loadLevel(0);
 requestAnimationFrame(loop);
 window.__bridge={
-  get state(){return state;}, get levelIdx(){return levelIdx;}, get beams(){return beams.map(b=>({a:b.a,b:b.b,mat:b.mat,stress:+b.stress.toFixed(2),broken:b.broken}));},
+  get state(){return state;}, get levelIdx(){return levelIdx;}, get beams(){return beams.map(b=>({a:b.a,b:b.b,mat:b.mat,stress:+(b.stress||0).toFixed(2),axial:+(b.axialStress||0).toFixed(2),torque:Math.round(b.torque||0),broken:b.broken}));}, get bendPairCount(){return bendPairs.length;},
   get nodes(){return nodes.map(n=>({x:+n.x.toFixed(1),y:+n.y.toFixed(1),fixed:n.fixed}));}, get cost(){return cost;},
   get budget(){return LEVELS[levelIdx].budget;}, get vehicle(){return vehicle?{x:+vehicle.x.toFixed(1),y:+vehicle.y.toFixed(1),supported:vehicle.supported,beam:vehicle.beam}:null;},
   get result(){return result;}, addBeam, loadLevel, clear:clearBeams, undo:undoBeam, test:startTest, edit:editBridge,
+  fastTest:function(){
+    if(state!=='build')return null;
+    startTest();
+    let maxSag=0,maxStress=0;
+    for(let i=0;i<1400 && state==='sim';i++){
+      physicsStep(1/60);
+      for(let k=0;k<2 && state==='sim';k++) stepVehicle((1/60)/2);
+      if(vehicle) maxSag=Math.max(maxSag,vehicle.y-276);
+      for(const b of beams) if(!b.broken) maxStress=Math.max(maxStress,b.stress||0);
+    }
+    return {state,result,maxSag:+maxSag.toFixed(1),maxStress:+maxStress.toFixed(2),broken:beams.filter(b=>b.broken).length,cost};
+  },
   setTool, nodeIndex, setLang:function(l){if(T[l]){lang=l;applyLang();}}, LEVELS, MATERIALS
 };
 </script>
