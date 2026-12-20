@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../emoji-flags.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🎡 Prize Wheel</title>
+<style>
+  :root{ --bg:#1e2340; --panel:#2a3160; --panel2:#363f7a; --text:#f3f5ff; --muted:#b9c1f0; --accent:#ffd93d; --ok:#8ef0a3; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0%,#2b3268,#161a36 70%);color:var(--text);
+    font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Segoe UI",sans-serif; user-select:none; -webkit-user-select:none;}
+  body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;}
+  header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#151a33;flex-wrap:wrap;}
+  header h1{font-size:clamp(18px,3vmin,28px);margin:0;flex:1;min-width:140px;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:18px;}
+  .pill{background:var(--panel);border-radius:999px;padding:6px 13px;font-weight:bold;font-size:clamp(13px,1.8vmin,16px);white-space:nowrap;}
+  .mute{font-family:inherit;border:none;cursor:pointer;color:var(--text);min-height:36px;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 10px 14px;width:100%;}
+  .tallyWrap{width:min(96vw,780px);}
+  .tallyHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 4px;}
+  .tallyHead span{font-weight:bold;font-size:clamp(14px,2.1vmin,18px);color:var(--accent);}
+  .tally{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;}
+  .tchip{display:flex;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:2px 3px;border-radius:9px;
+    background:var(--panel);border:2px solid transparent;font-weight:bold;font-size:clamp(11px,1.7vmin,14px);transition:transform .15s;}
+  .tchip .te{font-size:clamp(15px,2.4vmin,21px);line-height:1;}
+  .tchip .tc{color:var(--muted);min-width:1.2em;text-align:center;}
+  .tchip.zero{opacity:.68;}
+  .tchip.won{opacity:1;border-color:var(--accent);background:#3b4480;box-shadow:0 0 10px rgba(255,217,61,.35);}
+  .tchip.bump{animation:bump .35s ease;}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+  .wheelWrap{display:flex;flex-direction:column;align-items:center;width:100%;}
+  .wheelBox{position:relative;width:min(88vw,58vh,620px);aspect-ratio:1;margin-top:12px;}
+  .wheelFrame{position:absolute;inset:0;border-radius:50%;background:#11163a;
+    box-shadow:0 0 0 8px #ffd93d,0 0 0 13px #c79a00,0 0 0 16px #7d5f00,0 16px 34px rgba(0,0,0,.55);overflow:hidden;}
+  #wheel{display:block;width:100%;height:100%;border-radius:50%;transform-origin:50% 50%;will-change:transform;}
+  .pointer{position:absolute;top:-22px;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;
+    border-left:17px solid transparent;border-right:17px solid transparent;border-top:32px solid #fff;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.55));}
+  .pointer::after{content:"";position:absolute;left:-11px;top:-30px;width:0;height:0;
+    border-left:11px solid transparent;border-right:11px solid transparent;border-top:21px solid #ff5a5a;}
+  .result{min-height:46px;margin-top:12px;padding:6px 16px;display:flex;align-items:center;justify-content:center;gap:10px;
+    border-radius:16px;background:var(--panel);font-size:clamp(17px,3vmin,26px);font-weight:bold;text-align:center;
+    opacity:0;transform:scale(.9);transition:opacity .18s,transform .18s;max-width:94vw;}
+  .result.show{opacity:1;transform:scale(1);}
+  .result .re{font-size:clamp(32px,6vmin,52px);line-height:1;}
+  .result .rt{font-size:.75em;color:var(--accent);white-space:nowrap;}
+  .action{font-family:inherit;font-weight:bold;font-size:clamp(24px,4.4vmin,40px);letter-spacing:.03em;
+    border:none;border-radius:999px;padding:14px 46px;min-width:min(70vw,260px);margin-top:6px;cursor:pointer;touch-action:manipulation;
+    color:#2a1e00;background:linear-gradient(180deg,#ffe56b,#ffb703);box-shadow:0 8px 0 #b37a00,0 12px 20px rgba(0,0,0,.35);}
+  .action:active{transform:translateY(4px);box-shadow:0 4px 0 #b37a00;}
+  .action.stop{color:#fff;background:linear-gradient(180deg,#ff8a8a,#e63946);box-shadow:0 8px 0 #8f1d27,0 12px 20px rgba(0,0,0,.35);animation:pulse .38s infinite alternate;}
+  .action:disabled{opacity:.75;cursor:default;}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.055)}}
+  .hint{min-height:20px;margin-top:4px;font-size:clamp(13px,2vmin,16px);color:var(--muted);font-weight:bold;text-align:center;}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.7s linear forwards;}
+  @keyframes fall{to{transform:translateY(108vh) rotate(320deg);opacity:.2;}}
+  @media (max-width:620px){
+    .tally{grid-template-columns:repeat(5,minmax(0,1fr));}
+    .tchip{min-height:27px;}
+    .wheelBox{width:min(90vw,52vh,520px);}
+    header{gap:7px;padding:7px 10px;}
+    .action{padding:12px 34px;}
+  }
+  @media (max-height:700px) and (orientation:landscape){
+    .tallyWrap{width:min(80vw,700px);}
+    .tally{grid-template-columns:repeat(10,minmax(0,1fr));}
+    .wheelBox{width:min(52vh,88vw,460px);}
+    .result{min-height:36px;margin-top:6px;font-size:clamp(15px,2.6vmin,22px);}
+    .action{padding:9px 32px;font-size:clamp(20px,3.8vmin,32px);margin-top:2px;}
+  }
+  @media (pointer:coarse){ .mute{min-height:40px;} }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html" id="backLink">⬅ Portal</a>
+  <h1 id="title">🎡 Prize Wheel</h1>
+  <span class="pill" id="bestPill" title="Fastest stop">⚡ <span id="bestTime">–</span></span>
+  <button type="button" class="pill mute" id="muteBtn" title="Sound" aria-label="Sound">🔊</button>
+</header>
+<main>
+  <section class="tallyWrap" aria-labelledby="tallyLabel">
+    <div class="tallyHead"><span id="tallyLabel">🏆 Prizes won</span><span class="pill"><span id="totalWins">0</span></span></div>
+    <div id="tally" class="tally"></div>
+  </section>
+  <section class="wheelWrap">
+    <div class="wheelBox">
+      <div class="pointer" aria-hidden="true"></div>
+      <div class="wheelFrame"><canvas id="wheel" width="1000" height="1000" role="img" aria-label="Prize wheel"></canvas></div>
+    </div>
+    <div id="result" class="result" aria-live="polite"></div>
+    <button id="actionBtn" class="action" type="button">▶ SPIN</button>
+    <div id="hint" class="hint"></div>
+  </section>
+</main>
+<script>
+'use strict';
+/* ---------- prizes: 20 wedges, index = audio clip index ---------- */
+const PRIZES=[
+  {e:'🍬',bs:'Bombon',sv:'Godis',en:'Candy'},
+  {e:'🐶',bs:'Štene',sv:'Valp',en:'Puppy'},
+  {e:'💎',bs:'Dijamant',sv:'Diamant',en:'Diamond'},
+  {e:'🍫',bs:'Čokolada',sv:'Choklad',en:'Chocolate'},
+  {e:'🧸',bs:'Medo',sv:'Nallebjörn',en:'Teddy Bear'},
+  {e:'🍭',bs:'Lizalo',sv:'Klubba',en:'Lollipop'},
+  {e:'🍪',bs:'Kolačić',sv:'Kaka',en:'Cookie'},
+  {e:'🍕',bs:'Pica',sv:'Pizza',en:'Pizza'},
+  {e:'🍦',bs:'Sladoled',sv:'Glass',en:'Ice Cream'},
+  {e:'🎈',bs:'Balon',sv:'Ballong',en:'Balloon'},
+  {e:'🚗',bs:'Autić',sv:'Leksaksbil',en:'Toy Car'},
+  {e:'🐱',bs:'Mačić',sv:'Kattunge',en:'Kitten'},
+  {e:'🦄',bs:'Jednorog',sv:'Enhörning',en:'Unicorn'},
+  {e:'👑',bs:'Kruna',sv:'Krona',en:'Crown'},
+  {e:'🎁',bs:'Poklon',sv:'Present',en:'Gift'},
+  {e:'🌈',bs:'Duga',sv:'Regnbåge',en:'Rainbow'},
+  {e:'⭐',bs:'Zvijezda',sv:'Stjärna',en:'Star'},
+  {e:'🍩',bs:'Krafna',sv:'Munk',en:'Donut'},
+  {e:'🐰',bs:'Zeka',sv:'Kanin',en:'Bunny'},
+  {e:'💰',bs:'Zlatnik',sv:'Guldmynt',en:'Gold Coin'}
+];
+const COLORS=['#ff6b6b','#ff9f43','#ffd93d','#a8e063','#4cd97b','#2ec4b6','#4dabf7','#5c7cfa','#9775fa','#c77dff',
+  '#f06595','#ff8fab','#ffb703','#fb8500','#90be6d','#43aa8b','#577590','#4d908e','#277da1','#9b5de5'];
+const T={
+  en:{title:'🎡 Prize Wheel',spin:'▶ SPIN',stop:'⏹ STOP!',hint:'Tap SPIN, then tap STOP fast!',spinning:'Tap STOP to catch a prize!',
+      result:'🎉 You won:',tally:'🏆 Prizes won',best:'Fastest stop',newBest:'New best!',mute:'Sound',wheel:'Prize wheel'},
+  bs:{title:'🎡 Kolo sreće',spin:'▶ ZAVRTI',stop:'⏹ STANI!',hint:'Dodirni ZAVRTI, pa brzo STANI!',spinning:'Dodirni STANI i uhvati nagradu!',
+      result:'🎉 Nagrada:',tally:'🏆 Osvojene nagrade',best:'Najbrže zaustavljanje',newBest:'Novi rekord!',mute:'Zvuk',wheel:'Kolo sreće'},
+  sv:{title:'🎡 Lyckohjulet',spin:'▶ SNURRA',stop:'⏹ STOPP!',hint:'Tryck SNURRA och sedan STOPP snabbt!',spinning:'Tryck STOPP för att fånga ett pris!',
+      result:'🎉 Du fick:',tally:'🏆 Vunna priser',best:'Snabbaste stopp',newBest:'Nytt rekord!',mute:'Ljud',wheel:'Lyckohjulet'}
+};
+const LANG_KEY='kidsPortal.lang';
+function readLang(){ try{ const s=localStorage.getItem(LANG_KEY); if(s==='bs'||s==='sv'||s==='en') return s; }catch(e){} return 'bs'; }
+let lang=readLang();
+const N=PRIZES.length, SEG=360/N;
+
+/* ---------- audio (WebAudio sfx + pre-recorded prize names) ---------- */
+let AC=null, muted=false;
+try{ muted=localStorage.getItem('prizeWheelMuted')==='1'; }catch(e){}
+function initAudio(){ if(AC) return; const C=window.AudioContext||window.webkitAudioContext; if(C){ AC=new C(); } }
+function tone(freq,dur=.1,type='sine',gain=.14,slideTo=null){
+  if(!AC||muted) return; const now=AC.currentTime; const o=AC.createOscillator(); const g=AC.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,now); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,now+dur);
+  g.gain.setValueAtTime(.0001,now); g.gain.exponentialRampToValueAtTime(gain,now+.01); g.gain.exponentialRampToValueAtTime(.0001,now+dur);
+  o.connect(g); g.connect(AC.destination); o.start(now); o.stop(now+dur+.03);
+}
+let lastTickTime=0;
+function tickSound(){ if(muted) return; const now=performance.now(); if(now-lastTickTime<42) return; lastTickTime=now; tone(820,.035,'square',.05); }
+function winSound(){ if(muted) return; initAudio(); if(!AC) return; [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle',.16),i*85)); }
+let currentClip=null;
+function speakFallback(text){
+  if(muted) return;
+  try{ if(!('speechSynthesis' in window)) return; const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang==='bs'?'bs-BA':lang==='sv'?'sv-SE':'en-US'; u.rate=.85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+}
+function playPrizeClip(idx){
+  if(muted) return;
+  try{
+    if(currentClip){ try{currentClip.pause();}catch(e){} }
+    const a=new Audio('../audio/roulette/'+lang+'/'+idx+'.mp3?v=1');
+    a.volume=.95; currentClip=a;
+    a.onerror=function(){ speakFallback(PRIZES[idx][lang]); };
+    const p=a.play(); if(p&&p.catch) p.catch(function(){ speakFallback(PRIZES[idx][lang]); });
+  }catch(e){ speakFallback(PRIZES[idx][lang]); }
+}
+function syncMute(){
+  const b=document.getElementById('muteBtn'); if(!b) return;
+  b.textContent=muted?'🔇':'🔊'; b.title=T[lang].mute; b.setAttribute('aria-label',T[lang].mute);
+}
+document.getElementById('muteBtn').addEventListener('click',()=>{
+  muted=!muted;
+  try{ localStorage.setItem('prizeWheelMuted',muted?'1':'0'); }catch(e){}
+  if(muted){ try{ if(currentClip) currentClip.pause(); }catch(e){} try{ speechSynthesis.cancel(); }catch(e){} }
+  syncMute();
+});
+
+/* ---------- canvas wheel ---------- */
+const canvas=document.getElementById('wheel');
+const ctx=canvas.getContext('2d');
+const SIZE=1000, CX=SIZE/2, CY=SIZE/2, R=468;
+const EMOJI_FONT='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+function drawWheel(){
+  ctx.clearRect(0,0,SIZE,SIZE);
+  const step=Math.PI*2/N;
+  for(let i=0;i<N;i++){
+    const center=-Math.PI/2+i*step;
+    const start=center-step/2, end=center+step/2;
+    ctx.beginPath(); ctx.moveTo(CX,CY); ctx.arc(CX,CY,R,start,end); ctx.closePath();
+    ctx.fillStyle=COLORS[i%COLORS.length]; ctx.fill();
+    ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.stroke();
+    const er=R*.69;
+    const ex=CX+Math.cos(center)*er, ey=CY+Math.sin(center)*er;
+    ctx.save(); ctx.translate(ex,ey); ctx.rotate(center+Math.PI/2);
+    ctx.beginPath(); ctx.arc(0,0,R*.083,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.9)'; ctx.fill();
+    ctx.font='bold '+(R*.125)+'px '+EMOJI_FONT;
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#111';
+    ctx.fillText(PRIZES[i].e,0,3);
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(CX,CY,R,0,Math.PI*2); ctx.lineWidth=10; ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX,CY,R*.19,0,Math.PI*2); ctx.fillStyle='#ffd93d'; ctx.fill();
+  ctx.lineWidth=10; ctx.strokeStyle='#b37a00'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(CX,CY,R*.12,0,Math.PI*2); ctx.fillStyle='#fff7d6'; ctx.fill();
+  ctx.font='bold '+(R*.125)+'px '+EMOJI_FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#111';
+  ctx.fillText('🎁',CX,CY+4);
+}
+
+/* ---------- tally ---------- */
+const counts=new Array(N).fill(0);
+let totalWins=0;
+const tallyEl=document.getElementById('tally');
+function buildTally(){
+  tallyEl.innerHTML='';
+  PRIZES.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='tchip'+(counts[i]?' won':' zero'); d.id='tchip'+i;
+    d.title=p[lang]+' — '+counts[i];
+    d.setAttribute('aria-label',p[lang]+': '+counts[i]);
+    d.innerHTML='<span class="te">'+p.e+'</span><span class="tc">'+counts[i]+'</span>';
+    tallyEl.appendChild(d);
+  });
+}
+function updateTallyChip(i){
+  const d=document.getElementById('tchip'+i); if(!d) return;
+  const p=PRIZES[i];
+  d.classList.remove('zero'); d.classList.add('won');
+  d.querySelector('.tc').textContent=counts[i];
+  d.title=p[lang]+' — '+counts[i];
+  d.setAttribute('aria-label',p[lang]+': '+counts[i]);
+  d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump');
+}
+function refreshTallyTitles(){
+  PRIZES.forEach((p,i)=>{
+    const d=document.getElementById('tchip'+i); if(!d) return;
+    d.title=p[lang]+' — '+counts[i];
+    d.setAttribute('aria-label',p[lang]+': '+counts[i]);
+  });
+}
+
+/* ---------- state & spin physics ---------- */
+let rotation=Math.random()*360;
+let state='idle';           // idle | spinning | stopping
+let spinStart=0, stopStart=0, stopFrom=0, stopTo=0, stopDur=900;
+let chosen=0, reaction=0, lastFrame=0, spinVelocity=0, lastTickIdx=0;
+let best=null;
+try{ const b=parseFloat(localStorage.getItem('prizeWheelBest')); if(isFinite(b)&&b>0) best=b; }catch(e){}
+const resultEl=document.getElementById('result');
+const actionBtn=document.getElementById('actionBtn');
+const hintEl=document.getElementById('hint');
+const bestTimeEl=document.getElementById('bestTime');
+const totalWinsEl=document.getElementById('totalWins');
+
+function mod(a,n){ return ((a%n)+n)%n; }
+function fmtBest(){ bestTimeEl.textContent = best===null ? '–' : best.toFixed(2)+'s'; }
+function applyLang(){
+  const t=T[lang]; document.documentElement.lang=lang;
+  document.title=t.title; document.getElementById('title').textContent=t.title;
+  document.getElementById('tallyLabel').textContent=t.tally;
+  document.getElementById('bestPill').title=t.best;
+  canvas.setAttribute('aria-label',t.wheel);
+  actionBtn.textContent = state==='spinning' ? t.stop : (state==='stopping' ? '🎉' : t.spin);
+  hintEl.textContent = state==='idle' ? t.hint : (state==='spinning' ? t.spinning : '');
+  syncMute(); refreshTallyTitles();
+  if(resultEl.classList.contains('show') && resultEl.dataset.idx!==undefined){
+    showResult(Number(resultEl.dataset.idx), reaction, true);
+  }
+}
+function updateBestLabel(){ fmtBest(); }
+
+function startSpin(){
+  if(state!=='idle') return;
+  initAudio(); if(AC&&AC.state==='suspended') AC.resume();
+  resultEl.classList.remove('show'); resultEl.innerHTML=''; delete resultEl.dataset.idx;
+  state='spinning'; spinStart=performance.now(); lastFrame=0; spinVelocity=780;
+  lastTickIdx=Math.floor(rotation/SEG); lastTickTime=0;
+  actionBtn.classList.add('stop'); actionBtn.disabled=false; actionBtn.textContent=T[lang].stop;
+  hintEl.textContent=T[lang].spinning;
+  reaction=0;
+}
+function stopSpin(auto){
+  if(state!=='spinning') return;
+  reaction = auto ? 0 : Math.max(0,(performance.now()-spinStart)/1000);
+  chosen = mod(Math.round(-rotation/SEG), N);
+  const targetMod = mod(-SEG*chosen,360);
+  const delta = mod(targetMod - mod(rotation,360),360);
+  stopFrom=rotation; stopTo=rotation+720+delta; stopStart=performance.now();
+  stopDur=850+Math.random()*150;
+  state='stopping'; actionBtn.disabled=true; actionBtn.classList.remove('stop'); actionBtn.textContent='🎉';
+  hintEl.textContent='';
+}
+function finishSpin(){
+  const p=PRIZES[chosen];
+  counts[chosen]++; totalWins++; totalWinsEl.textContent=totalWins;
+  updateTallyChip(chosen);
+  let isNewBest=false;
+  if(reaction>0 && (best===null || reaction<best)){ best=reaction; isNewBest=true; try{ localStorage.setItem('prizeWheelBest',String(best)); }catch(e){} }
+  fmtBest();
+  showResult(chosen, reaction, false, isNewBest);
+  winSound(); confetti(); playPrizeClip(chosen);
+  actionBtn.disabled=false; actionBtn.classList.remove('stop'); actionBtn.textContent=T[lang].spin;
+  hintEl.textContent=T[lang].hint;
+  state='idle';
+}
+function showResult(idx, rt, fromLang, isNewBest){
+  const p=PRIZES[idx], t=T[lang];
+  resultEl.dataset.idx=String(idx);
+  resultEl.innerHTML='<span class="re">'+p.e+'</span><span>'+t.result+' <b>'+p[lang]+'</b>'+
+    (rt>0 ? ' <span class="rt">⚡ '+rt.toFixed(2)+'s'+(isNewBest?' 🏆':'')+'</span>' : '')+'</span>';
+  resultEl.classList.add('show');
+}
+function frame(now){
+  if(!lastFrame) lastFrame=now;
+  let dt=(now-lastFrame)/1000; lastFrame=now; if(dt>.06) dt=.06;
+  if(state==='spinning'){
+    const t=(now-spinStart)/1000;
+    spinVelocity=Math.min(1150,780+t*900);
+    rotation+=spinVelocity*dt;
+    const ti=Math.floor(rotation/SEG);
+    if(ti!==lastTickIdx){ lastTickIdx=ti; tickSound(); }
+    canvas.style.transform='rotate('+(rotation%360)+'deg)';
+    if(now-spinStart>5000) stopSpin(true);
+  } else if(state==='stopping'){
+    const pr=Math.min(1,(now-stopStart)/stopDur);
+    const e=1-Math.pow(1-pr,3);
+    rotation=stopFrom+(stopTo-stopFrom)*e;
+    canvas.style.transform='rotate('+(rotation%360)+'deg)';
+    if(pr>=1){ rotation=mod(stopTo,360); canvas.style.transform='rotate('+rotation+'deg)'; state='idle'; finishSpin(); }
+  }
+  requestAnimationFrame(frame);
+}
+function confetti(){
+  const bits=['⭐','✨','🎉','🎈','💎','🍬','🌟','💛'];
+  for(let i=0;i<22;i++){
+    const s=document.createElement('span'); s.className='confetti';
+    s.textContent=bits[Math.floor(Math.random()*bits.length)];
+    s.style.left=(4+Math.random()*92)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s';
+    document.body.appendChild(s); setTimeout(()=>s.remove(),2200);
+  }
+}
+
+/* ---------- input & language ---------- */
+actionBtn.addEventListener('click',()=>{
+  if(state==='idle') startSpin();
+  else if(state==='spinning') stopSpin(false);
+});
+document.addEventListener('keydown',(e)=>{
+  if(e.code==='Space'||e.code==='Enter'){
+    if(document.activeElement && (document.activeElement.tagName==='BUTTON'||document.activeElement.tagName==='INPUT')) return;
+    e.preventDefault(); actionBtn.click();
+  }
+});
+window.addEventListener('storage',(e)=>{
+  if(e.key===LANG_KEY && e.newValue && e.newValue!==lang && T[e.newValue]){
+    lang=e.newValue; applyLang();
+  }
+});
+
+drawWheel();
+buildTally();
+fmtBest();
+applyLang();
+canvas.style.transform='rotate('+(rotation%360)+'deg)';
+requestAnimationFrame(frame);
+
+window.__prizeWheel={
+  prizes:PRIZES, get state(){return state;}, get rotation(){return rotation;}, get chosen(){return chosen;},
+  get counts(){return counts.slice();}, get totalWins(){return totalWins;}, get reaction(){return reaction;},
+  get best(){return best;}, get lang(){return lang;},
+  spin:startSpin, stop:function(){ stopSpin(false); },
+  setLang:function(l){ if(T[l]){ lang=l; applyLang(); } }
+};
+</script>
+</body>
+</html>

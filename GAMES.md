@@ -1,4 +1,4 @@
-# 🎮 Kids Games Portal — 97 educational games (ages ~4–10)
+# 🎮 Kids Games Portal — 98 educational games (ages ~4–10)
 
 Offline, single-file HTML games. **8 coding games are mandatory**, plus math, science, and general thinking.
 Each game lives in `games/NN-name.html` and is self-contained (no internet, no build step).
@@ -6,7 +6,7 @@ Each game lives in `games/NN-name.html` and is self-contained (no internet, no b
 Legend: ✅ implemented · ✅ implemented
 
 ## 📱 Phone & tablet support
-All 97 games are playable on phones and tablets as well as desktop/2.5K screens (verified at 320×568, 390×844, 844×390, 768×1024, 1024×768 and 2560×1440):
+All 98 games are playable on phones and tablets as well as desktop/2.5K screens (verified at 320×568, 390×844, 844×390, 768×1024, 1024×768 and 2560×1440):
 - **Responsive layout** — no horizontal scrolling or clipped controls; pages scroll vertically where content needs more room.
 - **Touch-friendly controls** — tap targets are enlarged (around 44px where space allows), with bigger back-link hit areas, wrapped headers, and larger buttons/selects/sliders.
 - **Touch gestures** — swipe in Maze Runner, drag-and-drop in Tangram and Sort It Out, tap tiles in Sliding Puzzle, tap dots in Connect the Dots, and one-finger look + pinch-to-zoom in Solar System Tour.
@@ -137,3 +137,4 @@ All 97 games are playable on phones and tablets as well as desktop/2.5K screens 
 95. ✅ **Drum Kit** (`games/95-drum-kit.html`) — Six big drum pads that make real sounds — kick, snare, hat, tom, cymbal and clap. Just tap and play! *Rhythm · cause & effect.*
 96. ✅ **Block Buster** (`games/96-block-buster.html`) — A giant brick-breaker: 300 levels with different block layouts, 16 special blocks (bombs, nukes, ghosts, movers, gifts…) and 16 power-ups (fireball, laser, chain lightning, rockets, twin paddle…). Drag the paddle, tap to launch — no game over! *Angles · planning · reaction.*
 97. ✅ **Word Match** (`games/97-word-match.html`) — two modes: **4 cards** (tap any of four pictures to hear its word in the dashboard language, the others vanish, a fresh set arrives after 2 seconds) or **All cards** (all 380 pictures at once; tap to hear the word and remove that card until the last one is tapped, then all come back). 380 everyday words with pre-recorded MP3 audio (1,140 clips, native Bosnian voice). *Word recognition · vocabulary · 3 languages.*
+98. ✅ **Prize Wheel** (`games/98-prize-wheel.html`) — spin the 20-prize wheel, tap **STOP** as fast as you can, and the wedge under the pointer is yours. A 20-prize tally above the wheel counts every win, tracks your fastest reaction, and spoken prize names follow the dashboard language (BS/SV/EN). *Reaction speed · timing · counting.*
