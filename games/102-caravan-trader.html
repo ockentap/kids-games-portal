@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../emoji-flags.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🧺 Caravan Trader</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--panel2:#363f7a;--text:#f3f5ff;--muted:#b9c1f0;--accent:#ffd93d;--ok:#8ef0a3;--bad:#ff7b7b;--sand:#e9c46a;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0%,#2c2a55,#151831 72%);color:var(--text);
+    font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;}
+  body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;}
+  header{display:flex;align-items:center;gap:7px;padding:7px 12px;background:#12162e;flex-wrap:wrap;}
+  header h1{font-size:clamp(17px,2.8vmin,26px);margin:0;flex:1;min-width:120px;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:17px;}
+  .pill{background:var(--panel);border-radius:999px;padding:5px 10px;font-weight:bold;font-size:clamp(12px,1.8vmin,15px);white-space:nowrap;}
+  button.pill{cursor:pointer;border:none;color:var(--text);font-family:inherit;min-height:34px;}
+  main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;padding:8px 8px 18px;}
+  .wrap{width:min(97vw,1000px);display:flex;flex-direction:column;gap:8px;}
+  .card{background:var(--panel);border-radius:16px;padding:10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.25);}
+  .card h3{margin:0 0 7px;font-size:clamp(14px,2.1vmin,18px);color:var(--accent);}
+  .topRow{display:grid;grid-template-columns:1.1fr 1fr 1.3fr;gap:8px;}
+  .goalCard .bar{height:14px;background:#11152e;border-radius:999px;overflow:hidden;margin-top:5px;}
+  .goalCard .bar i{display:block;height:100%;background:linear-gradient(90deg,#8ef0a3,#ffd93d);border-radius:999px;}
+  .goalCard .gt{font-weight:bold;font-size:clamp(13px,2vmin,16px);}
+  .townCard{display:flex;align-items:center;gap:9px;}
+  .townCard .te{font-size:clamp(28px,4.4vmin,40px);line-height:1;}
+  .townCard .tn{font-weight:bold;font-size:clamp(14px,2.1vmin,18px);}
+  .contractCard{font-size:clamp(12px,1.8vmin,14px);line-height:1.3;}
+  .contractCard .ct{font-weight:bold;font-size:clamp(12px,1.9vmin,15px);}
+  .miniBtn{font-family:inherit;font-weight:bold;border:none;border-radius:9px;padding:6px 10px;cursor:pointer;background:var(--accent);color:#2a1e00;font-size:clamp(12px,1.8vmin,14px);margin-top:4px;touch-action:manipulation;}
+  .miniBtn:active{transform:translateY(1px);}
+  .miniBtn:disabled{opacity:.4;cursor:default;}
+  .mapWrap{position:relative;background:linear-gradient(160deg,#3a4f7a,#23324f);border-radius:14px;overflow:hidden;}
+  #map{display:block;width:100%;height:clamp(170px,26vh,240px);touch-action:manipulation;}
+  .mapHint{position:absolute;right:8px;bottom:5px;font-size:11px;color:rgba(255,255,255,.7);pointer-events:none;}
+  .cols{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;align-items:start;}
+  .goodRow{display:grid;grid-template-columns:1.4fr auto auto auto;gap:6px;align-items:center;padding:5px 6px;border-radius:10px;background:rgba(0,0,0,.13);margin-bottom:5px;}
+  .goodRow .gname{font-weight:bold;font-size:clamp(12px,1.9vmin,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .goodRow .gname small{color:var(--muted);font-weight:normal;}
+  .goodRow .own{font-size:11px;color:var(--muted);}
+  .pbtn{font-family:inherit;font-weight:bold;border:none;border-radius:9px;padding:7px 8px;cursor:pointer;font-size:clamp(11px,1.65vmin,13px);min-height:36px;touch-action:manipulation;white-space:nowrap;}
+  .pbtn.buy{background:#3d7a52;color:#fff;}
+  .pbtn.sell{background:#7a5a2e;color:#fff;}
+  .pbtn:disabled{opacity:.35;cursor:default;}
+  .invGrid{display:flex;flex-wrap:wrap;gap:6px;}
+  .invChip{background:var(--panel2);border-radius:10px;padding:5px 9px;font-weight:bold;font-size:clamp(12px,1.8vmin,14px);}
+  .upRow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08);}
+  .upRow:last-child{border-bottom:none;}
+  .upRow .ue{font-size:24px;}
+  .upRow .ub{flex:1;min-width:0;font-size:clamp(11px,1.7vmin,13px);line-height:1.25;}
+  .upRow .ub b{font-size:clamp(12px,1.85vmin,14px);}
+  .logList{max-height:110px;overflow:auto;display:flex;flex-direction:column;gap:3px;font-size:clamp(11px,1.7vmin,13px);line-height:1.3;}
+  .logList div{padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.14);}
+  .logList div.good{background:rgba(142,240,163,.14);} .logList div.bad{background:rgba(255,90,90,.16);}
+  #overlay{position:fixed;inset:0;background:rgba(8,10,26,.84);display:none;align-items:center;justify-content:center;padding:16px;z-index:30;}
+  #overlay.show{display:flex;}
+  .ocard{background:var(--panel);border-radius:20px;padding:18px 22px;text-align:center;max-width:min(92vw,440px);box-shadow:0 16px 40px rgba(0,0,0,.55);}
+  .ocard .oe{font-size:clamp(44px,8vmin,70px);line-height:1.1;}
+  .ocard h2{margin:6px 0 5px;font-size:clamp(20px,3.2vmin,28px);}
+  .ocard p{margin:0 0 12px;color:var(--muted);font-size:clamp(13px,2vmin,17px);line-height:1.35;}
+  .ocard button{font-family:inherit;font-weight:bold;font-size:clamp(15px,2.4vmin,19px);border:none;border-radius:999px;padding:10px 26px;cursor:pointer;
+    background:linear-gradient(180deg,#ffe56b,#ffb703);color:#2a1e00;box-shadow:0 4px 0 #b37a00;}
+  @media (max-width:760px){
+    .topRow{grid-template-columns:1fr 1fr;}
+    .contractCard{grid-column:1 / -1;}
+    .cols{grid-template-columns:1fr;}
+    header{gap:5px;padding:6px 8px;}
+    .pill{padding:4px 8px;}
+    #map{height:170px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">⬅ Portal</a>
+  <h1 id="title">🧺 Caravan Trader</h1>
+  <span class="pill" id="coinPill">🪙 40</span>
+  <span class="pill" id="dayPill">📅 1</span>
+  <span class="pill" id="capPill">🎒 0/6</span>
+  <button type="button" class="pill" id="restartBtn" title="New journey">🔄</button>
+  <button type="button" class="pill" id="muteBtn" title="Sound">🔊</button>
+</header>
+<main>
+  <div class="wrap">
+    <div class="topRow">
+      <div class="card goalCard">
+        <div class="gt" id="goalTxt"></div>
+        <div class="bar"><i id="goalFill" style="width:0%"></i></div>
+      </div>
+      <div class="card townCard">
+        <div class="te" id="townEmoji">🌿</div>
+        <div><div class="lbl" id="townLbl"></div><div class="tn" id="townName"></div></div>
+      </div>
+      <div class="card contractCard" id="contractCard"></div>
+    </div>
+    <div class="card mapWrap">
+      <svg id="map" viewBox="0 0 100 46" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="mapHint" id="mapHint"></div>
+    </div>
+    <div class="cols">
+      <div class="card">
+        <h3 id="marketLbl"></h3>
+        <div id="market"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="card"><h3 id="invLbl"></h3><div class="invGrid" id="inv"></div></div>
+        <div class="card"><h3 id="upLbl"></h3><div id="upgrades"></div></div>
+        <div class="card"><h3 id="logLbl"></h3><div class="logList" id="logList"></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="overlay"><div class="ocard">
+  <div class="oe">🏆</div>
+  <h2 id="ovTitle"></h2>
+  <p id="ovSub"></p>
+  <button type="button" id="ovBtn"></button>
+</div></div>
+<script>
+'use strict';
+const GOAL=250;
+const TOWNS=[
+  {e:'🌿',x:14,y:30,mult:{apple:.55,cheese:.9,honey:1.2,wool:1.0,spices:1.3,gem:1.2}},
+  {e:'⚓',x:45,y:12,mult:{apple:1.25,cheese:.95,honey:1.1,wool:.65,spices:1.0,gem:1.5}},
+  {e:'🏜️',x:78,y:16,mult:{apple:1.4,cheese:1.35,honey:1.6,wool:1.2,spices:.55,gem:1.3}},
+  {e:'🌲',x:26,y:38,mult:{apple:.75,cheese:.7,honey:.55,wool:1.35,spices:1.4,gem:1.1}},
+  {e:'🏔️',x:60,y:36,mult:{apple:1.35,cheese:1.25,honey:1.3,wool:1.45,spices:1.15,gem:.65}},
+  {e:'🏰',x:88,y:38,mult:{apple:1.15,cheese:1.3,honey:1.25,wool:1.3,spices:1.45,gem:1.55}}
+];
+const EDGES=[[0,1,2],[0,3,2],[0,2,3],[1,2,2],[1,5,3],[2,4,3],[3,4,2],[3,2,2],[4,5,2],[2,5,3]];
+const GOODS={
+  apple:{e:'🍎',base:4}, cheese:{e:'🧀',base:7}, honey:{e:'🍯',base:9},
+  wool:{e:'🧶',base:10}, spices:{e:'🌶️',base:15}, gem:{e:'💎',base:22}
+};
+const GORDER=['apple','cheese','honey','wool','spices','gem'];
+const UPGRADES={
+  bigcart:{e:'🛒',cost:40},
+  camel:{e:'🐫',cost:65},
+  guard:{e:'🛡️',cost:50},
+  scale:{e:'⚖️',cost:55}
+};
+const T={
+  en:{title:'🧺 Caravan Trader',goal:'Grow your caravan to {goal} coins! Buy cheap, sell high, travel between towns and finish contracts.',
+    coin:'Coins',day:'Day',cap:'Cart',at:'You are in',market:'Market',inv:'Your cart',upgrades:'Upgrades',log:'Journal',
+    buy:'Buy',sell:'Sell',own:'own',invEmpty:'Your cart is empty — buy something cheap!',full:'Cart is full!',
+    contract:'Contract',accept:'Accept',deliver:'Deliver',noContract:'No contract — visit a town for an offer.',reward:'reward',deliverTo:'Deliver to',
+    offer:'Offer: bring',upShort:'Travel: {days} day(s)',travelTo:'Click a glowing town on the map to travel',
+    up:{bigcart:{name:'Bigger cart',desc:'+4 cargo space'},camel:{name:'Camel',desc:'Roads take 1 day less (+2 cargo)'},guard:{name:'Guard',desc:'Bandits will not steal your goods'},scale:{name:'Golden scale',desc:'Sell goods for 10% more'}},
+    owned:'Owned',needCoins:'Not enough coins',needSpace:'Cart full',bought:'Upgrade bought!',
+    events:{delivered:'📦 Contract delivered! +{reward} coins.',found:'🎁 You found {item} on the road!',bandit:'🦹 A bandit stole {item}!',banditSafe:'🛡️ A bandit ran away from your guard.',storm:'🌧️ A storm slowed you down by 1 day.',fair:'🤝 You helped a merchant: +6 coins!',rumor:'💬 Rumor: {item} sells high in {town}.'},
+    win:'🏆 You reached {goal} coins!',winSub:'Journey finished in {days} days with {coins} coins!',newBest:'New fastest journey!',again:'New journey',best:'Fastest journey: {days} days',towns:['Greenvale','Saltport','Duneville','Pinewood','Highpass','Old Town'],
+    goods:{apple:'Apples',cheese:'Cheese',honey:'Honey',wool:'Wool',spices:'Spices',gem:'Gems'},mute:'Sound'},
+  bs:{title:'🧺 Putujuća karavana',goal:'Povećaj karavanu na {goal} zlatnika! Kupuj jeftino, prodaj skupo, putuj između gradova i ispunjavaj ugovore.',
+    coin:'Novčići',day:'Dan',cap:'Kola',at:'Nalaziš se u',market:'Pijaca',inv:'Tvoja kola',upgrades:'Nadogradnje',log:'Dnevnik',
+    buy:'Kupi',sell:'Prodaj',own:'imaš',invEmpty:'Kola su prazna — kupi nešto jeftino!',full:'Kola su puna!',
+    contract:'Ugovor',accept:'Prihvati',deliver:'Dostavi',noContract:'Nema ugovora — posjeti grad za ponudu.',reward:'nagrada',deliverTo:'Dostavi u',
+    offer:'Ponuda: donesi',upShort:'Putovanje: {days} dan(a)',travelTo:'Klikni svijetli grad na mapi da putuješ',
+    up:{bigcart:{name:'Veća kola',desc:'+4 mjesta za teret'},camel:{name:'Kamila',desc:'Putevi traju 1 dan kraće (+2 tereta)'},guard:{name:'Čuvar',desc:'Razbojnici ti neće ukrasti robu'},scale:{name:'Zlatna vaga',desc:'Prodaj robu 10% skuplje'}},
+    owned:'Kupljeno',needCoins:'Nema dovoljno novčića',needSpace:'Kola su puna',bought:'Nadogradnja kupljena!',
+    events:{delivered:'📦 Ugovor ispunjen! +{reward} novčića.',found:'🎁 Na putu si našao: {item}!',bandit:'🦹 Razbojnik je ukrao: {item}!',banditSafe:'🛡️ Razbojnik je pobjegao od tvog čuvara.',storm:'🌧️ Oluja te je usporila za 1 dan.',fair:'🤝 Pomogao si trgovcu: +6 novčića!',rumor:'💬 Glasina: {item} se skupo prodaje u gradu {town}.'},
+    win:'🏆 Stigao si do {goal} novčića!',winSub:'Putovanje završeno za {days} dana sa {coins} novčića!',newBest:'Najbrže putovanje!',again:'Novo putovanje',best:'Najbrže putovanje: {days} dana',towns:['Zelenpolje','Slanik','Pješčani grad','Borik','Visoki prijevoj','Stari grad'],
+    goods:{apple:'Jabuke',cheese:'Sir',honey:'Med',wool:'Vuna',spices:'Začini',gem:'Dragulji'},mute:'Zvuk'},
+  sv:{title:'🧺 Karavanhandlare',goal:'Väx din karavan till {goal} mynt! Köp billigt, sälj dyrt, res mellan städer och slutför kontrakt.',
+    coin:'Mynt',day:'Dag',cap:'Vagn',at:'Du är i',market:'Marknad',inv:'Din vagn',upgrades:'Uppgraderingar',log:'Dagbok',
+    buy:'Köp',sell:'Sälj',own:'har',invEmpty:'Din vagn är tom — köp något billigt!',full:'Vagnen är full!',
+    contract:'Kontrakt',accept:'Acceptera',deliver:'Leverera',noContract:'Inget kontrakt — besök en stad för ett erbjudande.',reward:'belöning',deliverTo:'Leverera till',
+    offer:'Erbjudande: ta med',upShort:'Resa: {days} dag(ar)',travelTo:'Klicka på en lysande stad på kartan för att resa',
+    up:{bigcart:{name:'Större vagn',desc:'+4 lastutrymme'},camel:{name:'Kamel',desc:'Vägar tar 1 dag mindre (+2 last)'},guard:{name:'Vakt',desc:'Rånare stjäl inte dina varor'},scale:{name:'Gyllene våg',desc:'Sälj varor för 10% mer'}},
+    owned:'Köpt',needCoins:'Inte tillräckligt med mynt',needSpace:'Vagnen är full',bought:'Uppgradering köpt!',
+    events:{delivered:'📦 Kontrakt levererat! +{reward} mynt.',found:'🎁 Du hittade {item} på vägen!',bandit:'🦹 En rånare stal {item}!',banditSafe:'🛡️ En rånare flydde från din vakt.',storm:'🌧️ En storm försenade dig 1 dag.',fair:'🤝 Du hjälpte en handlare: +6 mynt!',rumor:'💬 Rykte: {item} säljs dyrt i {town}.'},
+    win:'🏆 Du nådde {goal} mynt!',winSub:'Resan klarade på {days} dagar med {coins} mynt!',newBest:'Snabbaste resan!',again:'Ny resa',best:'Snabbaste resa: {days} dagar',towns:['Grönadal','Saltviken','Dynstaden','Tallskogen','Högpasset','Gamla stan'],
+    goods:{apple:'Äpplen',cheese:'Ost',honey:'Honung',wool:'Ull',spices:'Kryddor',gem:'Ädelstenar'},mute:'Ljud'}
+};
+const LANG_KEY='kidsPortal.lang';
+function readLang(){try{const s=localStorage.getItem(LANG_KEY);if(s==='bs'||s==='sv'||s==='en')return s;}catch(e){} return 'bs';}
+let lang=readLang(), AC=null, muted=false;
+try{muted=localStorage.getItem('caravanMuted')==='1';}catch(e){}
+let S=null, ended=false, best=null;
+try{best=JSON.parse(localStorage.getItem('caravanBest')||'null');}catch(e){}
+
+function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+function tone(f,d=.08,t='sine',g=.12,s=null){if(!AC||muted)return;const n=AC.currentTime,o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+function sfxBuy(){initAudio();tone(420,.06,'triangle',.08,540);}
+function sfxSell(){initAudio();tone(620,.07,'triangle',.1,820);}
+function sfxTravel(){initAudio();tone(300,.09,'sine',.08,380);}
+function sfxWin(){initAudio();[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>tone(f,.17,'triangle',.14),i*90));}
+
+function newState(){
+  const inv={}; GORDER.forEach(g=>inv[g]=0);
+  return {coins:40, day:1, town:0, inv, cap:6, upgrades:{bigcart:false,camel:false,guard:false,scale:false},
+    contract:null, offer:null, log:[], daysTraveled:0};
+}
+function capTotal(){return 6+(S.upgrades.bigcart?4:0)+(S.upgrades.camel?2:0);}
+function invCount(){let n=0;for(const g of GORDER)n+=S.inv[g];return n;}
+function hasSpace(n){return invCount()+n<=capTotal();}
+function priceAt(tid,gid,day){
+  const base=GOODS[gid].base, mult=TOWNS[tid].mult[gid];
+  const h=((tid*37+gid.length*17+gid.charCodeAt(0)*11+day*13)%11)-5;
+  const noise=1+h*.015;
+  return Math.max(1,Math.round(base*mult*noise));
+}
+function buyPrice(tid,gid){return priceAt(tid,gid,S.day);}
+function sellPrice(tid,gid){
+  let p=priceAt(tid,gid,S.day)*.85;
+  if(S.upgrades.scale)p*=1.1;
+  return Math.max(1,Math.floor(p));
+}
+function adjTowns(tid){return EDGES.filter(e=>e[0]===tid||e[1]===tid).map(e=>({to:e[0]===tid?e[1]:e[0],days:e[2]}));}
+function travelDays(tid,to){
+  const e=EDGES.find(x=>(x[0]===tid&&x[1]===to)||(x[1]===tid&&x[0]===to));
+  let d=e?e[2]:99;
+  if(S.upgrades.camel)d=Math.max(1,d-1);
+  return d;
+}
+function addLog(k,args,cls){S.log.push({k,args:args||{},cls:cls||''}); if(S.log.length>40)S.log.shift();}
+function logText(entry){
+  let t=T[lang].events[entry.k]||entry.k;
+  for(const [a,v] of Object.entries(entry.args||{}))t=t.replace('{'+a+'}',v);
+  return t;
+}
+function genOffer(){
+  const good=GORDER[Math.floor(Math.random()*GORDER.length)];
+  const qty=2+Math.floor(Math.random()*3);
+  let dest=Math.floor(Math.random()*TOWNS.length);
+  while(dest===S.town)dest=Math.floor(Math.random()*TOWNS.length);
+  const base=GOODS[good].base;
+  const reward=Math.round(qty*base*1.5+18);
+  S.offer={good,qty,dest,reward};
+}
+function checkWin(){
+  if(S.coins>=GOAL && !ended){
+    ended=true; sfxWin();
+    if(!best||S.day<best.days){ best={days:S.day,coins:S.coins}; try{localStorage.setItem('caravanBest',JSON.stringify(best));}catch(e){} }
+    const t=T[lang];
+    document.getElementById('ovTitle').textContent=t.win.replace('{goal}',GOAL);
+    document.getElementById('ovSub').textContent=t.winSub.replace('{days}',S.day).replace('{coins}',S.coins)+(best&&best.days===S.day?' '+t.newBest:'');
+    document.getElementById('ovBtn').textContent=t.again;
+    document.getElementById('overlay').classList.add('show');
+  }
+}
+function buy(gid){
+  if(ended)return false;
+  if(S.inv[gid]>=99||!hasSpace(1))return false;
+  const p=buyPrice(S.town,gid); if(S.coins<p)return false;
+  S.coins-=p; S.inv[gid]++; sfxBuy(); render(); return true;
+}
+function sell(gid){
+  if(ended)return false;
+  if(S.inv[gid]<=0)return false;
+  const p=sellPrice(S.town,gid); S.coins+=p; S.inv[gid]--; sfxSell(); render(); checkWin(); return true;
+}
+function acceptOffer(){
+  if(ended||!S.offer||S.contract)return false;
+  S.contract=S.offer; S.offer=null; sfxBuy(); render(); return true;
+}
+function deliverContract(){
+  if(ended||!S.contract)return false;
+  const c=S.contract; if(S.town!==c.dest||S.inv[c.good]<c.qty)return false;
+  S.inv[c.good]-=c.qty; S.coins+=c.reward; S.contract=null; addLog('delivered',{reward:c.reward},'good');
+  sfxWin(); genOffer(); render(); checkWin(); return true;
+}
+function buyUpgrade(id){
+  if(ended||S.upgrades[id])return false;
+  const cost=UPGRADES[id].cost; if(S.coins<cost)return false;
+  S.coins-=cost; S.upgrades[id]=true; sfxBuy(); render(); return true;
+}
+function travel(to){
+  if(ended)return false;
+  const adj=adjTowns(S.town).some(x=>x.to===to); if(!adj)return false;
+  const d=travelDays(S.town,to);
+  S.day+=d; S.daysTraveled+=d; S.town=to;
+  addLog('__travel',{days:d,town:to},'');
+  // travel event ~35%
+  if(Math.random()<.35){
+    const evs=['found','bandit','storm','fair','rumor'];
+    const ev=evs[Math.floor(Math.random()*evs.length)];
+    if(ev==='found'){ const g=GORDER[Math.floor(Math.random()*GORDER.length)]; if(hasSpace(1)){S.inv[g]++; addLog('found',{item:T[lang].goods[g]},'good');} }
+    else if(ev==='bandit'){ if(S.upgrades.guard){ addLog('banditSafe',{},'good'); } else { const owned=GORDER.filter(g=>S.inv[g]>0); if(owned.length){ const g=owned[Math.floor(Math.random()*owned.length)]; S.inv[g]--; addLog('bandit',{item:T[lang].goods[g]},'bad'); } } }
+    else if(ev==='storm'){ S.day+=1; addLog('storm',{},'bad'); }
+    else if(ev==='fair'){ S.coins+=6; addLog('fair',{},'good'); }
+    else if(ev==='rumor'){ const g=GORDER[Math.floor(Math.random()*GORDER.length)]; const dest=Math.floor(Math.random()*TOWNS.length); addLog('rumor',{item:T[lang].goods[g],town:T[lang].towns[dest]},''); }
+  }
+  if(!S.contract&&!S.offer) genOffer();
+  sfxTravel(); render(); checkWin(); return true;
+}
+function restart(){ S=newState(); ended=false; genOffer(); document.getElementById('overlay').classList.remove('show'); render(); }
+function applyLang(){
+  const t=T[lang]; document.documentElement.lang=lang; document.title=t.title;
+  document.getElementById('title').textContent=t.title;
+  document.getElementById('restartBtn').title=t.again; document.getElementById('restartBtn').setAttribute('aria-label',t.again);
+  document.getElementById('muteBtn').title=t.mute; document.getElementById('muteBtn').setAttribute('aria-label',t.mute);
+  document.getElementById('muteBtn').textContent=muted?'🔇':'🔊';
+  if(ended){ const tt=T[lang]; document.getElementById('ovTitle').textContent=tt.win.replace('{goal}',GOAL);
+    document.getElementById('ovSub').textContent=tt.winSub.replace('{days}',S.day).replace('{coins}',S.coins); document.getElementById('ovBtn').textContent=tt.again; }
+  render();
+}
+function render(){
+  const t=T[lang];
+  document.getElementById('coinPill').textContent='🪙 '+S.coins;
+  document.getElementById('dayPill').textContent='📅 '+S.day;
+  document.getElementById('capPill').textContent='🎒 '+invCount()+'/'+capTotal();
+  document.getElementById('goalTxt').textContent=t.goal.replace('{goal}',GOAL);
+  document.getElementById('goalFill').style.width=Math.min(100,S.coins/GOAL*100)+'%';
+  document.getElementById('townEmoji').textContent=TOWNS[S.town].e;
+  document.getElementById('townLbl').textContent=t.at;
+  document.getElementById('townName').textContent=t.towns[S.town];
+  document.getElementById('marketLbl').textContent=t.market+' — '+t.towns[S.town];
+  document.getElementById('invLbl').textContent=t.inv+' ('+invCount()+'/'+capTotal()+')';
+  document.getElementById('upLbl').textContent=t.upgrades;
+  document.getElementById('logLbl').textContent=t.log;
+  document.getElementById('mapHint').textContent=t.travelTo;
+  // contract card
+  const cc=document.getElementById('contractCard');
+  if(S.contract){
+    const c=S.contract, good=t.goods[c.good], dest=t.towns[c.dest];
+    const can=S.town===c.dest&&S.inv[c.good]>=c.qty;
+    cc.innerHTML='<div class="ct">📜 '+t.contract+'</div><div>'+t.offer+' '+c.qty+'× '+GOODS[c.good].e+' '+good+' → '+TOWNS[c.dest].e+' '+dest+'</div><div>🪙 '+c.reward+' '+t.reward+' · '+t.own+': '+S.inv[c.good]+'/'+c.qty+'</div>';
+    if(can){ const b=document.createElement('button'); b.type='button'; b.className='miniBtn'; b.textContent='📦 '+t.deliver; b.onclick=deliverContract; cc.appendChild(b); }
+  } else if(S.offer){
+    const o=S.offer, good=t.goods[o.good], dest=t.towns[o.dest];
+    cc.innerHTML='<div class="ct">📜 '+t.contract+'</div><div>'+t.offer+' '+o.qty+'× '+GOODS[o.good].e+' '+good+' → '+TOWNS[o.dest].e+' '+dest+'</div><div>🪙 '+o.reward+' '+t.reward+'</div>';
+    const b=document.createElement('button'); b.type='button'; b.className='miniBtn'; b.textContent='✅ '+t.accept; b.onclick=acceptOffer; cc.appendChild(b);
+  } else cc.innerHTML='<div class="ct">📜 '+t.contract+'</div><div>'+t.noContract+'</div>';
+  // market
+  const m=document.getElementById('market'); m.innerHTML='';
+  for(const gid of GORDER){
+    const bp=buyPrice(S.town,gid), sp=sellPrice(S.town,gid), owned=S.inv[gid];
+    const row=document.createElement('div'); row.className='goodRow';
+    row.innerHTML='<div class="gname">'+GOODS[gid].e+' '+t.goods[gid]+' <small>('+t.own+' '+owned+')</small></div>'+
+      '<button type="button" class="pbtn buy">'+t.buy+' 🪙'+bp+'</button>'+
+      '<button type="button" class="pbtn sell">'+t.sell+' 🪙'+sp+'</button>';
+    const bb=row.querySelector('.buy'), sb=row.querySelector('.sell');
+    bb.disabled=ended||S.coins<bp||!hasSpace(1); sb.disabled=ended||owned<=0;
+    bb.onclick=()=>buy(gid); sb.onclick=()=>sell(gid);
+    m.appendChild(row);
+  }
+  // inventory
+  const invEl=document.getElementById('inv'); invEl.innerHTML='';
+  let any=false;
+  for(const gid of GORDER){ if(S.inv[gid]>0){ any=true; const c=document.createElement('span'); c.className='invChip'; c.textContent=GOODS[gid].e+' '+t.goods[gid]+' ×'+S.inv[gid]; invEl.appendChild(c); } }
+  if(!any){ const c=document.createElement('span'); c.style.cssText='color:#b9c1f0;font-size:13px'; c.textContent=t.invEmpty; invEl.appendChild(c); }
+  // upgrades
+  const upEl=document.getElementById('upgrades'); upEl.innerHTML='';
+  for(const id of Object.keys(UPGRADES)){
+    const u=UPGRADES[id], info=t.up[id], owned=S.upgrades[id];
+    const row=document.createElement('div'); row.className='upRow';
+    row.innerHTML='<div class="ue">'+u.e+'</div><div class="ub"><b>'+info.name+'</b><br>'+info.desc+'</div>';
+    const b=document.createElement('button'); b.type='button'; b.className='miniBtn'; b.style.marginTop='0';
+    b.textContent=owned?('✅ '+t.owned):('🪙 '+u.cost);
+    b.disabled=owned||ended||S.coins<u.cost;
+    b.onclick=()=>buyUpgrade(id);
+    row.appendChild(b); upEl.appendChild(row);
+  }
+  // log
+  const ll=document.getElementById('logList'); ll.innerHTML='';
+  for(const e of S.log.slice(-6).reverse()){
+    const d=document.createElement('div'); if(e.cls)d.className=e.cls;
+    if(e.k==='__travel') d.textContent='🧭 '+t.towns[e.args.town]+' · '+t.upShort.replace('{days}',e.args.days);
+    else d.textContent=logText(e);
+    ll.appendChild(d);
+  }
+  renderMap();
+}
+function renderMap(){
+  const svg=document.getElementById('map'); const t=T[lang];
+  const adj=adjTowns(S.town).map(x=>x.to);
+  let html='';
+  for(const [a,b,d] of EDGES){
+    const A=TOWNS[a], B=TOWNS[b];
+    const active=(a===S.town&&adj.includes(b))||(b===S.town&&adj.includes(a));
+    html+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="'+(active?'#ffd93d':'rgba(255,255,255,.22)')+'" stroke-width="'+(active?'.7':'.35')+'" stroke-dasharray="'+(active?'':'1.2 1.2')+'"/>';
+    const mx=(A.x+B.x)/2, my=(A.y+B.y)/2;
+    if(active){
+      const days=travelDays(S.town,(a===S.town?b:a));
+      html+='<text x="'+mx+'" y="'+my+'" fill="#ffd93d" font-size="2.4" text-anchor="middle" style="font-weight:bold">'+days+'d</text>';
+    }
+  }
+  for(let i=0;i<TOWNS.length;i++){
+    const Tn=TOWNS[i], cur=i===S.town, reach=adj.includes(i);
+    const r=cur?4.2:(reach?3.4:2.8);
+    html+='<g style="cursor:'+(reach?'pointer':'default')+'" data-town="'+i+'">';
+    if(reach) html+='<circle cx="'+Tn.x+'" cy="'+Tn.y+'" r="'+(r+1.4)+'" fill="rgba(255,217,61,.28)"/>';
+    html+='<circle cx="'+Tn.x+'" cy="'+Tn.y+'" r="'+r+'" fill="'+(cur?'#ffd93d':(reach?'#3d8a55':'#3a447a'))+'" stroke="'+(cur?'#fff':(reach?'#8ef0a3':'rgba(255,255,255,.3)'))+'" stroke-width=".6"/>';
+    html+='<text x="'+Tn.x+'" y="'+(Tn.y+1.1)+'" font-size="'+(cur?4:3.3)+'" text-anchor="middle">'+Tn.e+'</text>';
+    html+='<text x="'+Tn.x+'" y="'+(Tn.y+r+2.6)+'" font-size="2.4" fill="#fff" text-anchor="middle" style="font-weight:bold">'+t.towns[i]+'</text>';
+    html+='</g>';
+  }
+  svg.innerHTML=html;
+  svg.querySelectorAll('g[data-town]').forEach(g=>{
+    const i=Number(g.dataset.town);
+    if(adj.includes(i)) g.addEventListener('click',()=>travel(i));
+  });
+}
+document.getElementById('ovBtn').onclick=restart;
+document.getElementById('restartBtn').onclick=restart;
+document.getElementById('muteBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('caravanMuted',muted?'1':'0');}catch(e){} applyLang();};
+window.addEventListener('storage',(e)=>{if(e.key===LANG_KEY&&e.newValue&&T[e.newValue]){lang=e.newValue;applyLang();}});
+
+S=newState(); genOffer(); applyLang();
+window.__caravan={
+  get state(){return {coins:S.coins,day:S.day,town:S.town,cap:capTotal(),inv:{...S.inv},upgrades:{...S.upgrades},contract:S.contract,offer:S.offer,log:S.log.length};},
+  get ended(){return ended;}, buy, sell, travel, acceptOffer, deliverContract, buyUpgrade, restart,
+  prices:function(gid){return {buy:buyPrice(S.town,gid),sell:sellPrice(S.town,gid)};},
+  adj:()=>adjTowns(S.town), setCoins:function(n){S.coins=n;render();checkWin();}, setLang:function(l){if(T[l]){lang=l;applyLang();}},
+  TOWNS, EDGES, GOODS, GORDER, UPGRADES, GOAL
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><script src="../emoji-flags.js"></script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>🚀 Mars Colony Planner</title>
+<style>
+  :root{--bg:#161a36;--panel:#252b58;--panel2:#343d78;--text:#f3f5ff;--muted:#b9c1f0;--accent:#ffd93d;--ok:#8ef0a3;--bad:#ff7b7b;--warn:#ffb703;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0%,#2b2350,#12152c 72%);color:var(--text);
+    font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Segoe UI",sans-serif;user-select:none;-webkit-user-select:none;}
+  body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;}
+  header{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#0e1229;flex-wrap:wrap;}
+  header h1{font-size:clamp(17px,2.8vmin,26px);margin:0;flex:1;min-width:130px;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:17px;}
+  .pill{background:var(--panel);border-radius:999px;padding:5px 11px;font-weight:bold;font-size:clamp(12px,1.8vmin,15px);white-space:nowrap;}
+  button.pill{cursor:pointer;border:none;color:var(--text);font-family:inherit;min-height:34px;}
+  main{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 10px 18px;}
+  .wrap{width:min(96vw,940px);display:flex;flex-direction:column;gap:10px;}
+  .card{background:var(--panel);border-radius:16px;padding:12px 14px;box-shadow:0 6px 16px rgba(0,0,0,.25);}
+  .card h3{margin:0 0 8px;font-size:clamp(15px,2.2vmin,19px);color:var(--accent);}
+  .muted{color:var(--muted);font-size:clamp(12px,1.8vmin,15px);line-height:1.4;}
+  .intro p{margin:0 0 6px;font-size:clamp(13px,2vmin,17px);line-height:1.4;}
+  .budgetbar{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:clamp(13px,2vmin,16px);}
+  .barOuter{flex:1;height:16px;background:#11152e;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.4);}
+  .barFill{height:100%;background:linear-gradient(90deg,#8ef0a3,#ffd93d);border-radius:999px;transition:width .2s;}
+  .barFill.over{background:#ff6b6b;}
+  .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .item{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid transparent;border-radius:14px;padding:8px 10px;}
+  .item.sel{border-color:var(--accent);background:#2e376b;}
+  .item .ie{font-size:clamp(26px,4vmin,36px);line-height:1;flex:0 0 auto;}
+  .item .ib{flex:1;min-width:0;}
+  .item .inm{font-weight:bold;font-size:clamp(13px,2vmin,16px);}
+  .item .ids{font-size:clamp(10px,1.55vmin,13px);color:var(--muted);line-height:1.25;}
+  .item .isl{font-size:11px;color:var(--accent);font-weight:bold;}
+  .step{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+  .step button{width:34px;height:38px;border:none;border-radius:10px;background:var(--panel2);color:var(--accent);font-size:20px;font-weight:bold;cursor:pointer;font-family:inherit;touch-action:manipulation;}
+  .step button:disabled{opacity:.3;cursor:default;}
+  .step .cnt{min-width:22px;text-align:center;font-weight:bold;font-size:17px;}
+  .launchRow,.nextRow{display:flex;justify-content:center;padding:2px 0 6px;}
+  .bigbtn{font-family:inherit;font-weight:bold;font-size:clamp(19px,3vmin,26px);border:none;border-radius:999px;padding:13px 34px;cursor:pointer;
+    background:linear-gradient(180deg,#ffe56b,#ffb703);color:#2a1e00;box-shadow:0 6px 0 #b37a00,0 10px 18px rgba(0,0,0,.3);touch-action:manipulation;}
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 #b37a00;}
+  .bigbtn:disabled{opacity:.45;cursor:default;filter:grayscale(.4);}
+  .statusRow{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;}
+  .statcard{background:var(--panel);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;justify-content:center;}
+  .statcard .lbl{font-size:11px;color:var(--muted);font-weight:bold;text-transform:uppercase;letter-spacing:.04em;}
+  .forecast{flex-direction:row;align-items:center;gap:10px;}
+  .forecast .fe{font-size:clamp(26px,4vmin,36px);line-height:1;}
+  .forecast .ft{font-weight:bold;font-size:clamp(13px,2vmin,16px);line-height:1.25;}
+  .goal .gt{font-weight:bold;font-size:clamp(12px,1.9vmin,15px);line-height:1.3;}
+  .resGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;}
+  .res{background:var(--panel);border-radius:13px;padding:7px 6px;text-align:center;border:2px solid transparent;}
+  .res.low{border-color:var(--bad);}
+  .res .re{font-size:clamp(20px,3.2vmin,28px);line-height:1.1;}
+  .res .rn{font-size:clamp(10px,1.5vmin,12px);color:var(--muted);font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .res .rv{font-weight:bold;font-size:clamp(14px,2.2vmin,18px);}
+  .res .rnet{font-size:clamp(10px,1.5vmin,12px);font-weight:bold;}
+  .res .rnet.pos{color:var(--ok);} .res .rnet.neg{color:var(--bad);} .res .rnet.zero{color:var(--muted);}
+  .res .mini{height:6px;background:#11152e;border-radius:999px;overflow:hidden;margin-top:4px;}
+  .res .mini i{display:block;height:100%;background:var(--ok);border-radius:999px;}
+  .res.low .mini i{background:var(--bad);}
+  .modList{display:flex;flex-wrap:wrap;gap:6px;}
+  .modchip{background:var(--panel2);border-radius:10px;padding:5px 9px;font-weight:bold;font-size:clamp(12px,1.8vmin,15px);}
+  .buildGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+  .bbtn{font-family:inherit;background:var(--panel2);color:var(--text);border:2px solid transparent;border-radius:12px;padding:6px 4px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;min-height:64px;touch-action:manipulation;}
+  .bbtn:active{transform:translateY(1px);}
+  .bbtn .be{font-size:clamp(19px,3vmin,26px);line-height:1.05;}
+  .bbtn .bn{font-size:clamp(10px,1.5vmin,13px);font-weight:bold;text-align:center;line-height:1.15;}
+  .bbtn .bc{font-size:clamp(10px,1.5vmin,12px);color:var(--accent);font-weight:bold;}
+  .bbtn:disabled{opacity:.4;filter:grayscale(.4);cursor:default;}
+  .logList{max-height:128px;overflow:auto;display:flex;flex-direction:column;gap:3px;font-size:clamp(12px,1.8vmin,14px);line-height:1.3;}
+  .logList div{padding:3px 6px;border-radius:8px;background:rgba(0,0,0,.14);}
+  .logList div.bad{background:rgba(255,90,90,.18);}
+  .logList div.good{background:rgba(142,240,163,.14);}
+  #overlay{position:fixed;inset:0;background:rgba(8,10,26,.84);display:none;align-items:center;justify-content:center;padding:16px;z-index:30;}
+  #overlay.show{display:flex;}
+  .ocard{background:var(--panel);border-radius:20px;padding:18px 22px;text-align:center;max-width:min(92vw,470px);box-shadow:0 16px 40px rgba(0,0,0,.55);}
+  .ocard .oe{font-size:clamp(44px,8vmin,72px);line-height:1.1;}
+  .ocard h2{margin:6px 0 6px;font-size:clamp(20px,3.2vmin,28px);}
+  .ocard p{margin:0 0 12px;color:var(--muted);font-size:clamp(13px,2vmin,17px);line-height:1.35;}
+  .ocard .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+  .ocard button{font-family:inherit;font-weight:bold;font-size:clamp(14px,2.2vmin,18px);border:none;border-radius:999px;padding:10px 20px;cursor:pointer;
+    background:var(--panel2);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  .ocard button.primary{background:linear-gradient(180deg,#ffe56b,#ffb703);color:#2a1e00;box-shadow:0 4px 0 #b37a00;}
+  @media (max-width:700px){
+    .catalog{grid-template-columns:1fr;}
+    .resGrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;}
+    .res{padding:5px 2px;}
+    .res .rn{font-size:9px;}
+    .buildGrid{grid-template-columns:repeat(4,minmax(0,1fr));}
+    .statusRow{grid-template-columns:1fr;}
+    header{gap:6px;padding:6px 8px;}
+    .pill{padding:4px 9px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">⬅ Portal</a>
+  <h1 id="title">🚀 Mars Colony Planner</h1>
+  <span class="pill" id="cargoPill">📦 0/28</span>
+  <span class="pill" id="solPill" style="display:none">☀️ 1/20</span>
+  <span class="pill" id="popPill" style="display:none">👩‍🚀 4/4</span>
+  <span class="pill" id="morPill" style="display:none">😊 60</span>
+  <button type="button" class="pill" id="muteBtn">🔊</button>
+</header>
+<main>
+  <div class="wrap" id="packView">
+    <div class="card intro">
+      <p id="goalTxt"></p>
+      <p class="muted" id="packHint"></p>
+      <p class="muted" id="bestTxt"></p>
+    </div>
+    <div class="budgetbar">
+      <span id="cargoLbl"></span>
+      <div class="barOuter"><div class="barFill" id="cargoFill" style="width:0%"></div></div>
+      <span id="cargoUsed"></span>
+    </div>
+    <div class="catalog" id="catalog"></div>
+    <div class="launchRow"><button type="button" class="bigbtn" id="launchBtn"></button></div>
+  </div>
+
+  <div class="wrap" id="colonyView" style="display:none">
+    <div class="statusRow">
+      <div class="statcard forecast"><div class="fe" id="fcIcon">☀️</div><div><div class="lbl" id="fcLbl"></div><div class="ft" id="fcTxt"></div></div></div>
+      <div class="statcard goal"><div class="lbl" id="goalProgLbl"></div><div class="gt" id="goalProgTxt"></div></div>
+    </div>
+    <div class="resGrid" id="resGrid"></div>
+    <div class="card"><h3 id="modLbl"></h3><div class="modList" id="modList"></div></div>
+    <div class="card"><h3 id="buildLbl"></h3><div class="buildGrid" id="buildGrid"></div></div>
+    <div class="card"><h3 id="logLbl"></h3><div class="logList" id="logList"></div></div>
+    <div class="nextRow"><button type="button" class="bigbtn" id="nextSolBtn"></button></div>
+  </div>
+</main>
+<div id="overlay"><div class="ocard">
+  <div class="oe" id="ovEmoji">🚀</div>
+  <h2 id="ovTitle"></h2>
+  <p id="ovSub"></p>
+  <div class="row" id="ovRow"></div>
+</div></div>
+<script>
+'use strict';
+const BUDGET=28, MAX_SOL=20, START_POP=4, TARGET_POP=6;
+const ITEMS={
+  habitat:{e:'🏠',slots:4,type:'mod',name:'Habitat',desc:'+3 colonist homes'},
+  solar:{e:'☀️',slots:3,type:'mod',name:'Solar array',desc:'+4 power per sol'},
+  battery:{e:'🔋',slots:2,type:'mod',name:'Battery bank',desc:'+10 power storage'},
+  o2:{e:'💨',slots:3,type:'mod',name:'Oxygen maker',desc:'+4 oxygen per sol'},
+  water:{e:'💧',slots:3,type:'mod',name:'Water drill',desc:'+4 water per sol'},
+  farm:{e:'🌱',slots:4,type:'mod',name:'Greenhouse',desc:'+4 food per sol'},
+  workshop:{e:'🛠️',slots:3,type:'mod',name:'Workshop',desc:'+2 parts per sol'},
+  medbay:{e:'🏥',slots:2,type:'mod',name:'Med bay',desc:'+1 morale per sol'},
+  o2tank:{e:'🫧',slots:1,type:'sup',name:'Oxygen tank',desc:'+6 oxygen at landing'},
+  watertank:{e:'🚰',slots:1,type:'sup',name:'Water tank',desc:'+6 water at landing'},
+  foodcrate:{e:'🥫',slots:1,type:'sup',name:'Food crate',desc:'+6 food at landing'},
+  partscrate:{e:'⚙️',slots:1,type:'sup',name:'Parts crate',desc:'+4 parts at landing'}
+};
+const ORDER=['habitat','solar','battery','o2','water','farm','workshop','medbay','o2tank','watertank','foodcrate','partscrate'];
+const BUILD_COST={solar:3,battery:2,o2:3,water:3,farm:4,habitat:5,workshop:3,medbay:3};
+const BUILD_ORDER=['o2','water','farm','solar','battery','habitat','workshop','medbay'];
+const EVENTS={
+  clear:{e:'☀️',w:3}, dust:{e:'🌪️',w:2}, cold:{e:'❄️',w:2}, harvest:{e:'🌾',w:2},
+  meteor:{e:'☄️',w:1}, supply:{e:'📦',w:1}, message:{e:'📡',w:1}
+};
+const T={
+  en:{title:'🚀 Mars Colony Planner',goal:'Pack your rocket, land on Mars, and build a self-sustaining colony of 6+ colonists by Sol 20!',
+    packHint:'Choose what to bring. Every cargo slot counts — you need air, water, food, power, homes and spare parts to grow.',
+    cargo:'Cargo',launch:'🚀 Launch to Mars',over:'Too much cargo!',best:'Best colony so far: {pop} colonists',
+    sol:'Sol',pop:'Colonists',morale:'Morale',forecast:'Next sol forecast',nextSol:'Next sol ➡',build:'Build with parts',
+    log:'Colony log',modules:'Colony modules',pod:'Landing pod',goalShort:'Goal: 6+ colonists & self-sustaining by Sol 20',
+    oxygen:'Oxygen',water:'Water',food:'Food',energy:'Power',parts:'Parts',homes:'homes',perSol:'/sol',
+    notSelf:'Not self-sustaining yet',winTitle:'🎉 Mars is home!',winSub:'Your colony is self-sustaining with {pop} colonists and {morale}% morale!',
+    loseTitle:'😅 Colony needs help',loseO2:'The colony ran out of oxygen on Sol {sol}. Pack more oxygen or an Oxygen maker!',
+    loseWater:'The colony ran out of water on Sol {sol}. Pack a Water drill or water tanks!',
+    loseFood:'The colony ran out of food on Sol {sol}. Pack a Greenhouse or food crates!',
+    loseMorale:'The colonists lost hope on Sol {sol}. Keep everyone fed, powered and happy!',
+    loseEnd:'The colony survived 20 sols, but it was not self-sustaining yet. It needs 6+ colonists and enough air, water, food and power.',
+    retry:'Plan again',retrySame:'Try same cargo',newBest:'New best colony!',
+    events:{clear:'Clear skies — a calm sol',dust:'Dust storm — solar power halved',cold:'Cold snap — +2 power used',harvest:'Good harvest — +2 food',meteor:'Meteor bits — 2 parts damaged',supply:'Supply drop — +3 parts, +2 food',message:'Message from Earth — +5 morale'},
+    logs:{start:'Sol {sol}: {event}',grew:'👶 A new colonist joined the colony! Population {pop}.',built:'🔨 {name} built!',short:'⚠️ Shortage: {res}!',energyLow:'⚡ Power ran low — morale dropped.',win:'🎉 The colony is self-sustaining!',meteor:'☄️ Meteor damaged 2 parts.',supply:'📦 Supply drop: +3 parts, +2 food.',harvest:'🌾 Good harvest: +2 food.',message:'📡 Earth says hello: +5 morale.'},
+    res:{oxygen:'Oxygen',water:'Water',food:'Food',energy:'Power',parts:'Parts'},
+    items:{habitat:{name:'Habitat',desc:'+3 colonist homes'},solar:{name:'Solar array',desc:'+4 power per sol'},battery:{name:'Battery bank',desc:'+10 power storage'},o2:{name:'Oxygen maker',desc:'+4 oxygen per sol'},water:{name:'Water drill',desc:'+4 water per sol'},farm:{name:'Greenhouse',desc:'+4 food per sol'},workshop:{name:'Workshop',desc:'+2 parts per sol'},medbay:{name:'Med bay',desc:'+1 morale per sol'},o2tank:{name:'Oxygen tank',desc:'+6 oxygen at landing'},watertank:{name:'Water tank',desc:'+6 water at landing'},foodcrate:{name:'Food crate',desc:'+6 food at landing'},partscrate:{name:'Parts crate',desc:'+4 parts at landing'}},
+    mute:'Sound'},
+  bs:{title:'🚀 Planer kolonije na Marsu',goal:'Napuni raketu, sleti na Mars i izgradi samoodrživu koloniju od 6+ kolonista do Sola 20!',
+    packHint:'Izaberi šta nosiš. Svaki sanduk je važan — trebaju ti zrak, voda, hrana, struja, domovi i rezervni dijelovi za rast.',
+    cargo:'Teret',launch:'🚀 Poleti na Mars',over:'Previše tereta!',best:'Najbolja kolonija do sad: {pop} kolonista',
+    sol:'Sol',pop:'Kolonisti',morale:'Morala',forecast:'Prognoza za sljedeći sol',nextSol:'Sljedeći sol ➡',build:'Gradi od dijelova',
+    log:'Dnevnik kolonije',modules:'Moduli kolonije',pod:'Sletna kapsula',goalShort:'Cilj: 6+ kolonista i samoodrživost do Sola 20',
+    oxygen:'Kiseonik',water:'Voda',food:'Hrana',energy:'Struja',parts:'Dijelovi',homes:'domova',perSol:'/sol',
+    notSelf:'Još nije samoodrživo',winTitle:'🎉 Mars je naš dom!',winSub:'Tvoja kolonija je samoodrživa sa {pop} kolonista i {morale}% morala!',
+    loseTitle:'😅 Koloniji treba pomoć',loseO2:'Koloniji je nestalo kiseonika na Solu {sol}. Ponesi više kiseonika ili mašinu za kiseonik!',
+    loseWater:'Koloniji je nestalo vode na Solu {sol}. Ponesi bušilicu za vodu ili rezervoare!',
+    loseFood:'Koloniji je nestalo hrane na Solu {sol}. Ponesi staklenik ili kutije s hranom!',
+    loseMorale:'Kolonisti su izgubili nadu na Solu {sol}. Pobrini se da svi budu siti, napajani i sretni!',
+    loseEnd:'Kolonija je preživjela 20 solova, ali još nije samoodrživa. Treba joj 6+ kolonista i dovoljno zraka, vode, hrane i struje.',
+    retry:'Planiraj ponovo',retrySame:'Probaj s istim teretom',newBest:'Novi rekord kolonije!',
+    events:{clear:'Vedro — miran sol',dust:'Prašinasta oluja — solarna struja prepolovljena',cold:'Hladni talas — +2 struje se troši',harvest:'Dobra žetva — +2 hrane',meteor:'Meteorski komadi — 2 dijela oštećena',supply:'Kapsula s teretom — +3 dijela, +2 hrane',message:'Poruka sa Zemlje — +5 morala'},
+    logs:{start:'Sol {sol}: {event}',grew:'👶 Novi kolonista se pridružio koloniji! Populacija {pop}.',built:'🔨 {name} izgrađen!',short:'⚠️ Nedostatak: {res}!',energyLow:'⚡ Nestalo je struje — morala opala.',win:'🎉 Kolonija je samoodrživa!',meteor:'☄️ Meteor je oštetio 2 dijela.',supply:'📦 Teret iz orbite: +3 dijela, +2 hrane.',harvest:'🌾 Dobra žetva: +2 hrane.',message:'📡 Zemlja šalje pozdrav: +5 morala.'},
+    res:{oxygen:'Kiseonik',water:'Voda',food:'Hrana',energy:'Struja',parts:'Dijelovi'},
+    items:{habitat:{name:'Stambeni modul',desc:'+3 mjesta za koloniste'},solar:{name:'Solarni paneli',desc:'+4 struje po solu'},battery:{name:'Baterije',desc:'+10 skladišta struje'},o2:{name:'Mašina za kiseonik',desc:'+4 kiseonika po solu'},water:{name:'Bušilica za vodu',desc:'+4 vode po solu'},farm:{name:'Staklenik',desc:'+4 hrane po solu'},workshop:{name:'Radionica',desc:'+2 dijela po solu'},medbay:{name:'Ambulanta',desc:'+1 morala po solu'},o2tank:{name:'Rezervoar kiseonika',desc:'+6 kiseonika pri sletanju'},watertank:{name:'Rezervoar vode',desc:'+6 vode pri sletanju'},foodcrate:{name:'Kutija hrane',desc:'+6 hrane pri sletanju'},partscrate:{name:'Kutija dijelova',desc:'+4 dijela pri sletanju'}},
+    mute:'Zvuk'},
+  sv:{title:'🚀 Mars-koloniplanerare',goal:'Packa raketen, landa på Mars och bygg en självförsörjande koloni med 6+ kolonister till Sol 20!',
+    packHint:'Välj vad du tar med. Varje lastplats räknas — du behöver luft, vatten, mat, kraft, bostäder och reservdelar för att växa.',
+    cargo:'Last',launch:'🚀 Skjut mot Mars',over:'För mycket last!',best:'Bästa kolonin hittills: {pop} kolonister',
+    sol:'Sol',pop:'Kolonister',morale:'Morale',forecast:'Prognos nästa sol',nextSol:'Nästa sol ➡',build:'Bygg med delar',
+    log:'Kolonilogg',modules:'Kolonimoduler',pod:'Landningskapsel',goalShort:'Mål: 6+ kolonister och självförsörjning till Sol 20',
+    oxygen:'Syre',water:'Vatten',food:'Mat',energy:'Kraft',parts:'Delar',homes:'hem',perSol:'/sol',
+    notSelf:'Inte självförsörjande än',winTitle:'🎉 Mars är hemma!',winSub:'Din koloni är självförsörjande med {pop} kolonister och {morale}% morale!',
+    loseTitle:'😅 Kolonin behöver hjälp',loseO2:'Kolonin fick slut på syre på Sol {sol}. Packa mer syre eller en syremaskin!',
+    loseWater:'Kolonin fick slut på vatten på Sol {sol}. Packa en vattenborr eller vattentankar!',
+    loseFood:'Kolonin fick slut på mat på Sol {sol}. Packa ett växthus eller matlådor!',
+    loseMorale:'Kolonisterna tappade hoppet på Sol {sol}. Se till att alla är mätta, får kraft och är glada!',
+    loseEnd:'Kolonin klarade 20 solar, men var inte självförsörjande än. Den behöver 6+ kolonister och tillräckligt med luft, vatten, mat och kraft.',
+    retry:'Planera igen',retrySame:'Prova samma last',newBest:'Ny bästa koloni!',
+    events:{clear:'Klar himmel — en lugn sol',dust:'Dammstorm — solkraften halveras',cold:'Kallknäpp — +2 kraft används',harvest:'God skörd — +2 mat',meteor:'Meteorbiter — 2 delar skadade',supply:'Lastkapsel — +3 delar, +2 mat',message:'Meddelande från jorden — +5 morale'},
+    logs:{start:'Sol {sol}: {event}',grew:'👶 En ny kolonist anslöt sig! Befolkning {pop}.',built:'🔨 {name} byggd!',short:'⚠️ Brist: {res}!',energyLow:'⚡ Kraften tog slut — morale sjönk.',win:'🎉 Kolonin är självförsörjande!',meteor:'☄️ Meteoren skadade 2 delar.',supply:'📦 Lastkapsel: +3 delar, +2 mat.',harvest:'🌾 God skörd: +2 mat.',message:'📡 Jorden hälsar: +5 morale.'},
+    res:{oxygen:'Syre',water:'Vatten',food:'Mat',energy:'Kraft',parts:'Delar'},
+    items:{habitat:{name:'Bostadsmodul',desc:'+3 kolonisthem'},solar:{name:'Solpaneler',desc:'+4 kraft per sol'},battery:{name:'Batteribank',desc:'+10 kraftlagring'},o2:{name:'Syremaskin',desc:'+4 syre per sol'},water:{name:'Vattenborr',desc:'+4 vatten per sol'},farm:{name:'Växthus',desc:'+4 mat per sol'},workshop:{name:'Verkstad',desc:'+2 delar per sol'},medbay:{name:'Sjukstuga',desc:'+1 morale per sol'},o2tank:{name:'Syretank',desc:'+6 syre vid landning'},watertank:{name:'Vattentank',desc:'+6 vatten vid landning'},foodcrate:{name:'Matlåda',desc:'+6 mat vid landning'},partscrate:{name:'Delåda',desc:'+4 delar vid landning'}},
+    mute:'Ljud'}
+};
+const LANG_KEY='kidsPortal.lang';
+function readLang(){try{const s=localStorage.getItem(LANG_KEY);if(s==='bs'||s==='sv'||s==='en')return s;}catch(e){} return 'bs';}
+let lang=readLang(), AC=null, muted=false;
+try{muted=localStorage.getItem('marsMuted')==='1';}catch(e){}
+let phase='pack', cargo={}, S=null, ended=null, best=null;
+try{best=JSON.parse(localStorage.getItem('marsBest')||'null');}catch(e){}
+ORDER.forEach(id=>cargo[id]=0);
+
+function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
+function tone(f,d=.08,t='sine',g=.12,s=null){if(!AC||muted)return;const n=AC.currentTime,o=AC.createOscillator(),gg=AC.createGain();o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(s,n+d);gg.gain.setValueAtTime(.0001,n);gg.gain.exponentialRampToValueAtTime(g,n+.01);gg.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(gg);gg.connect(AC.destination);o.start(n);o.stop(n+d+.03);}
+function sfxClick(){initAudio();tone(420,.06,'triangle',.08,600);}
+function sfxBuild(){initAudio();tone(300,.08,'square',.07,220);}
+function sfxGood(){initAudio();[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.14),i*90));}
+function sfxBad(){initAudio();[300,240,180].forEach((f,i)=>setTimeout(()=>tone(f,.2,'sawtooth',.08),i*120));}
+
+function slotsUsed(){let u=0;for(const id of ORDER)u+=(cargo[id]||0)*ITEMS[id].slots;return u;}
+function itemName(id){return T[lang].items[id].name;}
+function resName(k){return T[lang].res[k==='o2'?'oxygen':k];}
+function itemDesc(id){return T[lang].items[id].desc;}
+function prodBase(st){
+  return {o2:st.mods.o2*4, water:st.mods.water*4, food:st.mods.farm*4, energy:st.mods.solar*4, parts:st.mods.workshop*2};
+}
+function consFor(pop){return {o2:pop, water:pop, food:pop, energy:Math.ceil(pop/2)};}
+function capsFor(st){return {o2:24, water:24, food:24, energy:6+st.mods.battery*10, parts:20};}
+function capPop(st){return 4+st.mods.habitat*3;}
+function rollEvent(){
+  const keys=Object.keys(EVENTS); let total=0; for(const k of keys)total+=EVENTS[k].w;
+  let r=Math.random()*total;
+  for(const k of keys){ r-=EVENTS[k].w; if(r<=0)return k; }
+  return 'clear';
+}
+function newColonyState(){
+  const mods={}, st={o2:8,water:8,food:8,energy:6,parts:2,morale:60};
+  for(const k of Object.keys(ITEMS)) if(ITEMS[k].type==='mod') mods[k]=0;
+  for(const id of ORDER){
+    const n=cargo[id]||0; if(!n) continue;
+    if(ITEMS[id].type==='mod') mods[id]+=n;
+    else if(id==='o2tank') st.o2+=6*n;
+    else if(id==='watertank') st.water+=6*n;
+    else if(id==='foodcrate') st.food+=6*n;
+    else if(id==='partscrate') st.parts+=4*n;
+  }
+  return {sol:1, pop:START_POP, cap:4+mods.habitat*3, mods, ...st, nextEvent:rollEvent(), event:'clear', log:[]};
+}
+
+/* ---------- rendering ---------- */
+const $=id=>document.getElementById(id);
+function renderHeader(){
+  const t=T[lang];
+  $('title').textContent=t.title; document.title=t.title;
+  $('muteBtn').textContent=muted?'🔇':'🔊'; $('muteBtn').title=t.mute; $('muteBtn').setAttribute('aria-label',t.mute);
+  if(phase==='pack'){
+    $('cargoPill').style.display=''; $('solPill').style.display='none'; $('popPill').style.display='none'; $('morPill').style.display='none';
+    $('cargoPill').textContent='📦 '+slotsUsed()+'/'+BUDGET;
+  } else {
+    $('cargoPill').style.display='none'; $('solPill').style.display=''; $('popPill').style.display=''; $('morPill').style.display='';
+    $('solPill').textContent='☀️ '+S.sol+'/'+MAX_SOL;
+    $('popPill').textContent='👩‍🚀 '+S.pop+'/'+S.cap;
+    $('morPill').textContent='😊 '+Math.round(S.morale);
+  }
+}
+function renderPack(){
+  phase='pack'; S=null; ended=null;
+  $('packView').style.display=''; $('colonyView').style.display='none'; $('overlay').classList.remove('show');
+  const t=T[lang];
+  $('goalTxt').textContent=t.goal; $('packHint').textContent=t.packHint;
+  $('bestTxt').textContent = best ? t.best.replace('{pop}',best.pop) : '';
+  $('bestTxt').style.display = best ? '' : 'none';
+  $('cargoLbl').textContent='📦 '+t.cargo;
+  $('launchBtn').textContent=t.launch;
+  const cat=$('catalog'); cat.innerHTML='';
+  for(const id of ORDER){
+    const it=ITEMS[id], n=cargo[id]||0;
+    const div=document.createElement('div'); div.className='item'+(n>0?' sel':'');
+    div.innerHTML='<div class="ie">'+it.e+'</div><div class="ib"><div class="inm">'+itemName(id)+'</div><div class="ids">'+itemDesc(id)+'</div><div class="isl">📦 '+it.slots+'</div></div>'+
+      '<div class="step"><button type="button" data-act="minus" '+(n<=0?'disabled':'')+'>−</button><span class="cnt">'+n+'</span><button type="button" data-act="plus">+</button></div>';
+    div.querySelector('[data-act=minus]').onclick=()=>pick(id,-1);
+    div.querySelector('[data-act=plus]').onclick=()=>pick(id,1);
+    cat.appendChild(div);
+  }
+  updateBudget();
+  renderHeader();
+}
+function pick(id,delta){
+  if(phase!=='pack')return;
+  const it=ITEMS[id]; const cur=cargo[id]||0;
+  let next=Math.max(0,Math.min(8,cur+delta));
+  if(delta>0){
+    const used=slotsUsed();
+    if(used+it.slots>BUDGET)return;
+  }
+  cargo[id]=next; sfxClick(); renderPack();
+}
+function updateBudget(){
+  const used=slotsUsed(); const pct=Math.min(100,used/BUDGET*100);
+  const fill=$('cargoFill'); fill.style.width=pct+'%'; fill.classList.toggle('over',used>BUDGET);
+  $('cargoUsed').textContent=used+'/'+BUDGET;
+  $('launchBtn').disabled=used<=0||used>BUDGET;
+  if(used>0&&used<=BUDGET&&$('cargoPill'))$('cargoPill').textContent='📦 '+used+'/'+BUDGET;
+}
+function launch(){
+  if(phase!=='pack'||slotsUsed()<=0||slotsUsed()>BUDGET)return false;
+  S=newColonyState(); phase='colony'; ended=null;
+  $('packView').style.display='none'; $('colonyView').style.display='';
+  $('overlay').classList.remove('show');
+  renderColony(); sfxGood();
+  return true;
+}
+function renderColony(){
+  if(!S)return;
+  const t=T[lang];
+  $('fcLbl').textContent=t.forecast;
+  $('fcIcon').textContent=EVENTS[S.nextEvent].e;
+  $('fcTxt').textContent=t.events[S.nextEvent];
+  $('goalProgLbl').textContent=t.goalShort;
+  const pb=prodBase(S), cons=consFor(S.pop);
+  const sust=pb.o2>=S.pop&&pb.water>=S.pop&&pb.food>=S.pop&&pb.energy>=cons.energy;
+  $('goalProgTxt').textContent=(S.pop>=TARGET_POP?'✅ ':'')+t.pop+' '+S.pop+'/'+TARGET_POP+' · '+(sust?'✅ ':'')+(sust?'Self-sustaining':t.notSelf);
+  // resources
+  const rg=$('resGrid'); rg.innerHTML='';
+  const caps=capsFor(S);
+  const defs=[['o2','💨',pb.o2,cons.o2],['water','💧',pb.water,cons.water],['food','🌱',pb.food,cons.food],['energy','⚡',pb.energy,cons.energy],['parts','⚙️',pb.parts,0]];
+  for(const [k,e,p,c] of defs){
+    const val=S[k], cap=caps[k]; const net=k==='parts'?p:(p-c);
+    const d=document.createElement('div'); d.className='res'+(val<=2?' low':'');
+    const netTxt=(net>0?'+':'')+net;
+    d.innerHTML='<div class="re">'+e+'</div><div class="rn">'+resName(k)+'</div><div class="rv">'+Math.round(val)+'<span style="font-size:.62em;color:#b9c1f0">/'+cap+'</span></div>'+
+      '<div class="rnet '+(net>0?'pos':(net<0?'neg':'zero'))+'">'+netTxt+t.perSol+'</div><div class="mini"><i style="width:'+Math.min(100,val/cap*100)+'%"></i></div>';
+    rg.appendChild(d);
+  }
+  // modules
+  $('modLbl').textContent=t.modules;
+  const ml=$('modList'); ml.innerHTML='';
+  const pod=document.createElement('span'); pod.className='modchip'; pod.textContent='🏕️ '+t.pod+' ×1'; ml.appendChild(pod);
+  for(const id of BUILD_ORDER){ if(S.mods[id]>0){ const sp=document.createElement('span'); sp.className='modchip'; sp.textContent=ITEMS[id].e+' '+itemName(id)+' ×'+S.mods[id]; ml.appendChild(sp); } }
+  // build buttons
+  $('buildLbl').textContent=t.build;
+  const bg=$('buildGrid'); bg.innerHTML='';
+  for(const id of BUILD_ORDER){
+    const b=document.createElement('button'); b.type='button'; b.className='bbtn'; b.disabled=S.parts<BUILD_COST[id]||ended!==null;
+    b.title=itemDesc(id);
+    b.innerHTML='<span class="be">'+ITEMS[id].e+'</span><span class="bn">'+itemName(id)+'</span><span class="bc">⚙️ '+BUILD_COST[id]+'</span>';
+    b.onclick=()=>build(id); bg.appendChild(b);
+  }
+  // log
+  $('logLbl').textContent=t.log;
+  const ll=$('logList'); ll.innerHTML='';
+  const logs=S.log.slice(-8).reverse();
+  for(const entry of logs){
+    let txt=T[lang].logs[entry.k]||entry.k;
+    if(entry.args) for(const [a,v] of Object.entries(entry.args)) txt=txt.replace('{'+a+'}',v);
+    const d=document.createElement('div'); if(entry.cls)d.className=entry.cls; d.textContent=txt; ll.appendChild(d);
+  }
+  $('nextSolBtn').textContent=t.nextSol;
+  $('nextSolBtn').disabled=ended!==null;
+  renderHeader();
+}
+function build(id){
+  if(phase!=='colony'||!S||ended)return false;
+  const cost=BUILD_COST[id]; if(S.parts<cost)return false;
+  S.parts-=cost; S.mods[id]++; if(id==='habitat')S.cap=capPop(S);
+  S.log.push({k:'built',args:{name:itemName(id)}});
+  sfxBuild(); renderColony(); return true;
+}
+function addLog(k,args,cls){ S.log.push({k,args,cls}); }
+function nextSol(){
+  if(phase!=='colony'||!S||ended)return false;
+  const t=T[lang];
+  const ev=S.nextEvent; S.event=ev; S.nextEvent=rollEvent();
+  const pb=prodBase(S);
+  const p={o2:pb.o2,water:pb.water,food:pb.food,energy:pb.energy,parts:pb.parts};
+  const cons=consFor(S.pop);
+  if(ev==='dust')p.energy=Math.floor(p.energy/2);
+  if(ev==='cold')cons.energy+=2;
+  if(ev==='harvest')p.food+=2;
+  addLog('start',{sol:S.sol,event:t.events[ev]});
+  const caps=capsFor(S);
+  for(const k of ['o2','water','food','energy']){ S[k]=Math.min(caps[k],S[k]+p[k]); }
+  S.parts=Math.min(caps.parts,S.parts+pb.parts);
+  const short=[];
+  for(const k of ['o2','water','food','energy']){
+    if(S[k]>=cons[k])S[k]-=cons[k]; else {S[k]=0;short.push(k);}
+  }
+  if(ev==='meteor'){ S.parts=Math.max(0,S.parts-2); addLog('meteor',null,'bad'); }
+  if(ev==='supply'){ S.parts=Math.min(caps.parts,S.parts+3); S.food=Math.min(caps.food,S.food+2); addLog('supply',null,'good'); }
+  if(ev==='harvest'){ addLog('harvest',null,'good'); }
+  if(ev==='message'){ S.morale=Math.min(100,S.morale+5); addLog('message',null,'good'); }
+  if(short.length){
+    S.morale=Math.max(0,S.morale-15*short.length);
+    for(const k of short){ addLog('short',{res:resName(k)},'bad'); }
+  } else { S.morale=Math.min(100,S.morale+2); }
+  if(short.includes('energy')){ S.morale=Math.max(0,S.morale-5); addLog('energyLow',null,'bad'); }
+  if(S.mods.medbay>0) S.morale=Math.min(100,S.morale+Math.min(2,S.mods.medbay));
+  // lose checks
+  if(S.o2<=0){ return endColony('lose','o2'); }
+  if(S.water<=0){ return endColony('lose','water'); }
+  if(S.food<=0){ return endColony('lose','food'); }
+  if(S.morale<=0){ return endColony('lose','morale'); }
+  // growth
+  const pbNow=prodBase(S);
+  if(S.sol>=2 && S.pop<S.cap && S.morale>=55 && pbNow.o2>=S.pop+1 && pbNow.water>=S.pop+1 && pbNow.food>=S.pop+1 && pbNow.energy>=Math.ceil((S.pop+1)/2)){
+    S.pop++; S.log.push({k:'grew',args:{pop:S.pop},cls:'good'});
+  }
+  // end of 20 sols
+  if(S.sol>=MAX_SOL){
+    const p3=prodBase(S), c3=consFor(S.pop);
+    const sust=p3.o2>=S.pop&&p3.water>=S.pop&&p3.food>=S.pop&&p3.energy>=c3.energy;
+    if(S.pop>=TARGET_POP && sust){ S.log.push({k:'win',cls:'good'}); return endColony('win'); }
+    return endColony('lose','end');
+  }
+  S.sol++;
+  renderColony(); sfxClick();
+  return true;
+}
+function endColony(result,reason){
+  ended={result,reason};
+  phase='end';
+  const t=T[lang];
+  if(result==='win'){
+    sfxGood();
+    if(!best || S.pop>best.pop){ best={pop:S.pop,morale:Math.round(S.morale)}; try{localStorage.setItem('marsBest',JSON.stringify(best));}catch(e){} }
+    $('ovEmoji').textContent='🎉';
+    $('ovTitle').textContent=t.winTitle;
+    $('ovSub').textContent=t.winSub.replace('{pop}',S.pop).replace('{morale}',Math.round(S.morale))+(best&&best.pop===S.pop?' '+t.newBest:'');
+    $('ovRow').innerHTML='';
+    const b1=document.createElement('button'); b1.className='primary'; b1.textContent=t.retry; b1.onclick=()=>{renderPack();}; $('ovRow').appendChild(b1);
+  } else {
+    sfxBad();
+    $('ovEmoji').textContent='😅';
+    $('ovTitle').textContent=t.loseTitle;
+    let msg=t.loseEnd;
+    if(reason==='o2')msg=t.loseO2.replace('{sol}',S.sol);
+    else if(reason==='water')msg=t.loseWater.replace('{sol}',S.sol);
+    else if(reason==='food')msg=t.loseFood.replace('{sol}',S.sol);
+    else if(reason==='morale')msg=t.loseMorale.replace('{sol}',S.sol);
+    $('ovSub').textContent=msg;
+    $('ovRow').innerHTML='';
+    const b1=document.createElement('button'); b1.className='primary'; b1.textContent=t.retry; b1.onclick=()=>{renderPack();};
+    const b2=document.createElement('button'); b2.textContent=t.retrySame; b2.onclick=()=>{const keep={...cargo};renderPack();cargo=keep;renderPack();launch();};
+    $('ovRow').appendChild(b1); $('ovRow').appendChild(b2);
+  }
+  $('overlay').classList.add('show');
+  renderColony();
+  return false;
+}
+function applyLang(){
+  renderHeader();
+  if(phase==='pack'){ renderPack(); return; }
+  renderColony();
+  if(ended){
+    const t=T[lang];
+    if(ended.result==='win'){
+      $('ovEmoji').textContent='🎉'; $('ovTitle').textContent=t.winTitle;
+      $('ovSub').textContent=t.winSub.replace('{pop}',S.pop).replace('{morale}',Math.round(S.morale));
+    } else {
+      $('ovEmoji').textContent='😅'; $('ovTitle').textContent=t.loseTitle;
+      let msg=t.loseEnd;
+      if(ended.reason==='o2')msg=t.loseO2.replace('{sol}',S.sol);
+      else if(ended.reason==='water')msg=t.loseWater.replace('{sol}',S.sol);
+      else if(ended.reason==='food')msg=t.loseFood.replace('{sol}',S.sol);
+      else if(ended.reason==='morale')msg=t.loseMorale.replace('{sol}',S.sol);
+      $('ovSub').textContent=msg;
+    }
+    const bs=$('ovRow').querySelectorAll('button');
+    if(bs.length){ bs[0].textContent=t.retry; if(bs.length>1)bs[1].textContent=t.retrySame; }
+  }
+}
+
+$('launchBtn').onclick=launch;
+$('nextSolBtn').onclick=nextSol;
+$('muteBtn').onclick=()=>{muted=!muted;try{localStorage.setItem('marsMuted',muted?'1':'0');}catch(e){} renderHeader();};
+window.addEventListener('storage',(e)=>{if(e.key===LANG_KEY&&e.newValue&&T[e.newValue]){lang=e.newValue;applyLang();}});
+
+renderPack();
+window.__mars={
+  get phase(){return phase;}, get cargo(){return {...cargo};}, slotsUsed, pick, launch, nextSol, build,
+  get state(){return S?{sol:S.sol,pop:S.pop,cap:S.cap,morale:S.morale,o2:S.o2,water:S.water,food:S.food,energy:S.energy,parts:S.parts,mods:{...S.mods},nextEvent:S.nextEvent,event:S.event,log:S.log.length}:null;},
+  get ended(){return ended;}, prod:()=>S?prodBase(S):null, cons:()=>S?consFor(S.pop):null,
+  reset:renderPack, clearCargo:function(){ORDER.forEach(id=>cargo[id]=0);renderPack();}, setLang:function(l){if(T[l]){lang=l;applyLang();}}, ITEMS, ORDER, BUILD_COST, BUDGET
+};
+</script>
+</body>
+</html>

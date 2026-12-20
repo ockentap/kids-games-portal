@@ -1,4 +1,4 @@
-# 🎮 Kids Games Portal — 99 educational games (ages ~4–10)
+# 🎮 Kids Games Portal — 103 educational games (ages ~4–10)
 
 Offline, single-file HTML games. **8 coding games are mandatory**, plus math, science, and general thinking.
 Each game lives in `games/NN-name.html` and is self-contained (no internet, no build step).
@@ -6,7 +6,7 @@ Each game lives in `games/NN-name.html` and is self-contained (no internet, no b
 Legend: ✅ implemented · ✅ implemented
 
 ## 📱 Phone & tablet support
-All 99 games are playable on phones and tablets as well as desktop/2.5K screens (verified at 320×568, 390×844, 844×390, 768×1024, 1024×768 and 2560×1440):
+All 103 games are playable on phones and tablets as well as desktop/2.5K screens (verified at 320×568, 390×844, 844×390, 768×1024, 1024×768 and 2560×1440):
 - **Responsive layout** — no horizontal scrolling or clipped controls; pages scroll vertically where content needs more room.
 - **Touch-friendly controls** — tap targets are enlarged (around 44px where space allows), with bigger back-link hit areas, wrapped headers, and larger buttons/selects/sliders.
 - **Touch gestures** — swipe in Maze Runner, drag-and-drop in Tangram and Sort It Out, tap tiles in Sliding Puzzle, tap dots in Connect the Dots, and one-finger look + pinch-to-zoom in Solar System Tour.
@@ -139,3 +139,7 @@ All 99 games are playable on phones and tablets as well as desktop/2.5K screens 
 97. ✅ **Word Match** (`games/97-word-match.html`) — two modes: **4 cards** (tap any of four pictures to hear its word in the dashboard language, the others vanish, a fresh set arrives after 2 seconds) or **All cards** (all 380 pictures at once; tap to hear the word and remove that card until the last one is tapped, then all come back). 380 everyday words with pre-recorded MP3 audio (1,140 clips, native Bosnian voice). *Word recognition · vocabulary · 3 languages.*
 98. ✅ **Prize Wheel** (`games/98-prize-wheel.html`) — spin the 20-prize wheel, tap **STOP** as fast as you can, and the wedge under the pointer is yours. A 20-prize tally above the wheel counts every win, tracks your fastest reaction, and spoken prize names follow the dashboard language (BS/SV/EN). *Reaction speed · timing · counting.*
 99. ✅ **Bug Buddies** (`games/99-bug-buddies.html`) — a gentle first real-time strategy game: grow an anthill, hatch worker ants, hoppers, bees and ladybugs, build berry bushes and pebble towers, tap the garden to send your soldiers, and defend the picnic from endless waves of grumpy critters that get harder and harder (higher unit caps, pause/mute). BS/SV/EN UI, pause and mute. *Planning · resource counting · strategy.*
+100. ✅ **Push the Crates** (`games/100-push-the-crates.html`) — 20-level Sokoban-style berry-crate puzzle with undo, restart, level select, saved stars and D-pad/swipe/arrow controls. *Planning ahead · spatial thinking · problem solving.*
+101. ✅ **Mars Colony Planner** (`games/101-mars-colony-planner.html`) — plan a 28-slot cargo load, land on Mars, follow sol forecasts, build modules from parts and grow a self-sustaining 6+ colonist colony by Sol 20. *Long-term planning · resources · cause and effect.*
+102. ✅ **Caravan Trader** (`games/102-caravan-trader.html`) — six-town trading route with shifting prices, cart capacity, delivery contracts, road events and four upgrades; reach 250 coins. *Money · planning · reading prices.*
+103. ✅ **Bridge Builder** (`games/103-bridge-builder.html`) — real spring-physics bridge builder across a canyon with wood and steel beams, five vehicles (car → train), stress colours, breaking beams, stars and 5 unlockable levels. *Physics · engineering · planning.*
