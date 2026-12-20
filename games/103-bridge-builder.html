@@ -102,7 +102,7 @@ const LEVELS=[
   {e:'🚂',weight:9.2,speed:62,budget:340}
 ];
 const T={
-  en:{title:'🌉 Bridge Builder',hint:'Drag between dots to build beams. Use wood or strong steel, then press Test to send the vehicle across!',
+  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Use wood or strong steel, then press Test to send the vehicle across!',
     wood:'Wood',steel:'Steel',erase:'Erase',undo:'Undo',clear:'Clear',test:'Test!',levels:'Levels',choose:'Choose a level',
     woodTip:'Wood 🪙10',steelTip:'Steel 🪙20',budget:'Budget',level:'Level',
     vehicles:['Car','Van','Bus','Truck','Train'],vehicleLbl:'Vehicle',weight:'weight',
@@ -110,7 +110,7 @@ const T={
     fail:'Bridge broke!',failSub:'{v} fell — add stronger beams or supports, then try again.',
     edit:'🔧 Edit bridge',retry:'🔁 Try again',next:'Next level',again:'Play again',locked:'Locked',mute:'Sound',
     full:'No space for more beams here',noMoney:'Not enough budget'},
-  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka da napraviš grede. Koristi drvo ili jako čelik, pa pritisni Test da vozilo pređe!',
+  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Koristi drvo ili čelik, pa pritisni Test da vozilo pređe!',
     wood:'Drvo',steel:'Čelik',erase:'Briši',undo:'Vrati',clear:'Očisti',test:'Test!',levels:'Nivoi',choose:'Izaberi nivo',
     woodTip:'Drvo 🪙10',steelTip:'Čelik 🪙20',budget:'Budžet',level:'Nivo',
     vehicles:['Auto','Kombi','Autobus','Kamion','Voz'],vehicleLbl:'Vozilo',weight:'težina',
@@ -118,7 +118,7 @@ const T={
     fail:'Most se slomio!',failSub:'{v} je pao — dodaj jače grede ili potpore, pa pokušaj ponovo.',
     edit:'🔧 Uredi most',retry:'🔁 Pokušaj ponovo',next:'Sljedeći nivo',again:'Igraj ponovo',locked:'Zaključano',mute:'Zvuk',
     full:'Nema mjesta za još greda',noMoney:'Nema dovoljno budžeta'},
-  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter för att bygga balkar. Använd trä eller starkt stål, tryck sedan Test för att skicka fordonet över!',
+  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Använd trä eller stål, tryck sedan Test för att skicka fordonet över!',
     wood:'Trä',steel:'Stål',erase:'Radera',undo:'Ångra',clear:'Rensa',test:'Test!',levels:'Nivåer',choose:'Välj nivå',
     woodTip:'Trä 🪙10',steelTip:'Stål 🪙20',budget:'Budget',level:'Nivå',
     vehicles:['Bil','Skåpbil','Buss','Lastbil','Tåg'],vehicleLbl:'Fordon',weight:'vikt',
@@ -136,7 +136,7 @@ let progress={unlocked:1,best:{}};
 try{const p=JSON.parse(localStorage.getItem(SAVE_KEY));if(p&&p.unlocked&&p.best)progress=p;}catch(e){}
 function saveProgress(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(progress));}catch(e){}}
 
-let levelIdx=0, nodes=[], beams=[], tool='wood', drag=null, state='build'; // build | sim | win | fail
+let levelIdx=0, nodes=[], beams=[], tool='wood', drag=null, selectedNode=null, state='build'; // build | sim | win | fail
 let cost=0, vehicle=null, simAcc=0, lastTs=0, result=null;
 
 function initAudio(){if(AC)return;const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
@@ -198,7 +198,7 @@ function undoBeam(){
 function clearBeams(){ if(state!=='build')return; beams=[]; cost=0; sfxClick(); updateHUD(); }
 function loadLevel(n){
   levelIdx=Math.max(0,Math.min(LEVELS.length-1,n));
-  beams=[]; cost=0; drag=null; result=null; vehicle=null; state='build';
+  beams=[]; cost=0; drag=null; selectedNode=null; result=null; vehicle=null; state='build';
   makeNodes(); hideOverlay(); document.getElementById('overlay').classList.remove('show');
   applyLang(); updateHUD();
 }
@@ -404,9 +404,13 @@ function draw(){
   for(let i=0;i<6;i++){ const y=548+i*14, off=Math.sin(perfNow/700+i)*14; ctx.beginPath(); ctx.moveTo(260+off+i*20,y); ctx.quadraticCurveTo(320+off+i*20,y-7,380+off+i*20,y); ctx.stroke(); }
   // grid dots (build mode)
   if(state==='build'){
-    for(const n of nodes){
+    for(let i=0;i<nodes.length;i++){
+      const n=nodes[i];
       if(n.fixed)continue;
-      ctx.fillStyle='rgba(255,255,255,.65)'; ctx.beginPath(); ctx.arc(n.bx,n.by,4,0,Math.PI*2); ctx.fill();
+      const sel=selectedNode===i;
+      ctx.fillStyle=sel?'#ffd93d':'rgba(255,255,255,.85)';
+      ctx.strokeStyle=sel?'#2a3160':'rgba(30,35,64,.55)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(n.bx,n.by,sel?8:5.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
     }
   }
   // beams
@@ -438,6 +442,11 @@ function draw(){
     ctx.strokeStyle=ok?'rgba(255,217,61,.9)':'rgba(255,255,255,.45)'; ctx.lineWidth=5; ctx.setLineDash([8,6]);
     ctx.beginPath(); ctx.moveTo(A.bx,A.by); ctx.lineTo(end.x||end.bx,end.y||end.by); ctx.stroke(); ctx.setLineDash([]);
     if(drag.to!==null){ ctx.strokeStyle=ok?'#ffd93d':'#ff7b7b'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(end.bx,end.by,10,0,Math.PI*2); ctx.stroke(); }
+  }
+  if(state==='build' && selectedNode!==null){
+    const n=nodes[selectedNode];
+    ctx.strokeStyle='rgba(255,217,61,.95)'; ctx.lineWidth=3; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.arc(n.bx,n.by,14,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
   }
   // vehicle
   if(vehicle){
@@ -475,11 +484,32 @@ function canvasPoint(e){
   return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
 }
 function nearestNode(p){
-  let best=-1,bd=30;
+  let best=-1,bd=60;
   for(let i=0;i<nodes.length;i++){ const n=nodes[i]; const d=Math.hypot(n.bx-p.x,n.by-p.y); if(d<bd){bd=d;best=i;} }
   return best;
 }
 const gameCanvas=document.getElementById('game');
+function finishDrag(e){
+  if(!drag)return;
+  const p=canvasPoint(e);
+  const ni=nearestNode(p);
+  const from=drag.from;
+  const to=(ni>=0&&ni!==from)?ni:drag.to;
+  const moved=Math.hypot((e.clientX||0)-drag.startX,(e.clientY||0)-drag.startY);
+  const pid=drag.pointerId;
+  drag=null;
+  try{ if(pid!==undefined) gameCanvas.releasePointerCapture(pid); }catch(err){}
+  if(to!==null && to!==from && to!==undefined){
+    if(addBeam(from,to,tool)) selectedNode=null;
+    else if(moved<12) selectedNode=(selectedNode===from?null:from);
+  } else if(moved<14){
+    // tap-to-connect fallback: tap one dot, then a second dot
+    if(selectedNode===from) selectedNode=null;
+    else if(selectedNode!==null){ if(addBeam(selectedNode,from,tool)) selectedNode=null; }
+    else selectedNode=from;
+  }
+  updateHUD();
+}
 gameCanvas.addEventListener('pointerdown',(e)=>{
   e.preventDefault(); initAudio();
   if(state!=='build')return;
@@ -488,24 +518,23 @@ gameCanvas.addEventListener('pointerdown',(e)=>{
     const bi=beamIndexAt(p.x,p.y); if(bi>=0) removeBeam(bi); return;
   }
   const ni=nearestNode(p);
-  if(ni>=0){ drag={from:ni,to:null,x:p.x,y:p.y}; }
+  if(ni>=0){
+    drag={from:ni,to:null,x:p.x,y:p.y,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY};
+    try{ gameCanvas.setPointerCapture(e.pointerId); }catch(err){}
+  }
 });
 gameCanvas.addEventListener('pointermove',(e)=>{
   if(!drag||state!=='build')return;
+  e.preventDefault();
   const p=canvasPoint(e); drag.x=p.x; drag.y=p.y;
   const ni=nearestNode(p); drag.to=(ni>=0&&ni!==drag.from)?ni:null;
 });
-gameCanvas.addEventListener('pointerup',(e)=>{
-  if(!drag)return;
-  const p=canvasPoint(e); const ni=nearestNode(p);
-  const from=drag.from; drag=null;
-  if(ni>=0&&ni!==from){ addBeam(from,ni,tool); }
-});
-gameCanvas.addEventListener('pointercancel',()=>{drag=null;});
-window.addEventListener('pointerup',()=>{ /* drag cleared in canvas handler */ });
+gameCanvas.addEventListener('pointerup',(e)=>{ e.preventDefault(); finishDrag(e); });
+gameCanvas.addEventListener('pointercancel',()=>{ drag=null; });
+window.addEventListener('pointerup',(e)=>{ if(drag) finishDrag(e); });
 
 /* ---------- UI buttons ---------- */
-function setTool(t){ if(state!=='build')return; tool=t; sfxClick(); updateHUD(); }
+function setTool(t){ if(state!=='build')return; tool=t; selectedNode=null; sfxClick(); updateHUD(); }
 document.getElementById('woodBtn').onclick=()=>setTool('wood');
 document.getElementById('steelBtn').onclick=()=>setTool('steel');
 document.getElementById('eraseBtn').onclick=()=>setTool('erase');
