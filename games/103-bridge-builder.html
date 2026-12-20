@@ -93,16 +93,16 @@
 const W=1000,H=640;
 const COLS=9,ROWS=5,STEPX=80,STEPY=60,ORIGIN_X=180,ORIGIN_Y=240;
 const CLIFF_Y=300, GAP_L=180, GAP_R=820;
-const MATERIALS={wood:{cost:10,k:120000,c:300,breakRatio:.06},steel:{cost:20,k:300000,c:650,breakRatio:.055}};
+const MATERIALS={wood:{cost:10,k:120000,c:300,breakRatio:.06,breakC:.045,weight:.28},steel:{cost:20,k:300000,c:650,breakRatio:.055,breakC:.04,weight:.45}};
 const LEVELS=[
-  {e:'🚗',weight:1.0,speed:88,budget:120},
-  {e:'🚐',weight:1.7,speed:82,budget:150},
-  {e:'🚌',weight:2.7,speed:76,budget:180},
-  {e:'🚚',weight:5.2,speed:70,budget:230},
-  {e:'🚂',weight:9.2,speed:62,budget:340}
+  {e:'🚗',weight:1.0,speed:88,budget:1200},
+  {e:'🚐',weight:1.7,speed:82,budget:1500},
+  {e:'🚌',weight:2.7,speed:76,budget:1800},
+  {e:'🚚',weight:5.2,speed:70,budget:2300},
+  {e:'🚂',weight:9.2,speed:62,budget:3400}
 ];
 const T={
-  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Longer beams cost more. Use wood or steel, then press Test!',
+  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Longer beams cost more. Heavy beams add weight — unsupported bridges sag and snap (green safe, red breaks)! Press Test!',
     wood:'Wood',steel:'Steel',erase:'Erase',undo:'Undo',clear:'Clear',test:'Test!',levels:'Levels',choose:'Choose a level',
     woodTip:'Wood 🪙10',steelTip:'Steel 🪙20',budget:'Budget',level:'Level',
     vehicles:['Car','Van','Bus','Truck','Train'],vehicleLbl:'Vehicle',weight:'weight',
@@ -110,7 +110,7 @@ const T={
     fail:'Bridge broke!',failSub:'{v} fell — add stronger beams or supports, then try again.',
     edit:'🔧 Edit bridge',retry:'🔁 Try again',next:'Next level',again:'Play again',locked:'Locked',mute:'Sound',
     full:'No space for more beams here',noMoney:'Not enough budget',tooFar:'Too long! Connect closer dots or drag across to auto-build a chain.',exists:'Those dots are already connected.',autoChain:'Built a chain of beams!'},
-  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Duže grede koštaju više. Koristi drvo ili čelik, pa pritisni Test!',
+  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Duže grede koštaju više. Teške grede dodaju težinu — most bez potpore se savija i puca (zeleno sigurno, crveno puca)! Pritisni Test!',
     wood:'Drvo',steel:'Čelik',erase:'Briši',undo:'Vrati',clear:'Očisti',test:'Test!',levels:'Nivoi',choose:'Izaberi nivo',
     woodTip:'Drvo 🪙10',steelTip:'Čelik 🪙20',budget:'Budžet',level:'Nivo',
     vehicles:['Auto','Kombi','Autobus','Kamion','Voz'],vehicleLbl:'Vozilo',weight:'težina',
@@ -118,7 +118,7 @@ const T={
     fail:'Most se slomio!',failSub:'{v} je pao — dodaj jače grede ili potpore, pa pokušaj ponovo.',
     edit:'🔧 Uredi most',retry:'🔁 Pokušaj ponovo',next:'Sljedeći nivo',again:'Igraj ponovo',locked:'Zaključano',mute:'Zvuk',
     full:'Nema mjesta za još greda',noMoney:'Nema dovoljno budžeta',tooFar:'Predugo! Poveži bliže tačke ili povuci preko da se lanac sam napravi.',exists:'Te tačke su već povezane.',autoChain:'Napravljen lanac greda!'},
-  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Längre balkar kostar mer. Använd trä eller stål, tryck sedan Test!',
+  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Längre balkar kostar mer. Tunga balkar väger — en bro utan stöd böjs och brister (grönt säkert, rött brister)! Tryck sedan Test!',
     wood:'Trä',steel:'Stål',erase:'Radera',undo:'Ångra',clear:'Rensa',test:'Test!',levels:'Nivåer',choose:'Välj nivå',
     woodTip:'Trä 🪙10',steelTip:'Stål 🪙20',budget:'Budget',level:'Nivå',
     vehicles:['Bil','Skåpbil','Buss','Lastbil','Tåg'],vehicleLbl:'Fordon',weight:'vikt',
@@ -280,7 +280,7 @@ function endTest(win){
   if(win){
     sfxWin();
     const ratio=cost/lvl.budget;
-    const stars=ratio<=.85?3:(ratio<=.98?2:1);
+    const stars=ratio<=.25?3:(ratio<=.6?2:1);
     const key=String(levelIdx+1);
     const prev=progress.best[key];
     if(!prev||cost<prev.cost)progress.best[key]={stars,cost};
@@ -327,7 +327,12 @@ function physicsStep(h){
       const fx=force*ux, fy=force*uy;
       if(!A.fixed){ A.fx+=fx; A.fy+=fy; }
       if(!B.fixed){ B.fx-=fx; B.fy-=fy; }
-      b.stress=Math.abs(ext)/m.breakRatio;
+      // beam self-weight pulls both endpoints down
+      const bw=(m.weight||0)*500*.5;
+      if(!A.fixed){ A.fy+=bw; }
+      if(!B.fixed){ B.fy+=bw; }
+      // tension vs compression (compression/buckling limit is lower)
+      b.stress = ext>=0 ? ext/m.breakRatio : (-ext)/m.breakC;
     }
     // vehicle load on supporting beam
     if(vehicle && vehicle.beam!==null){
