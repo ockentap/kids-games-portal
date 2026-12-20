@@ -272,7 +272,7 @@ function startSpin(){
   if(state!=='idle') return;
   initAudio(); if(AC&&AC.state==='suspended') AC.resume();
   resultEl.classList.remove('show'); resultEl.innerHTML=''; delete resultEl.dataset.idx;
-  state='spinning'; spinStart=performance.now(); lastFrame=0; spinVelocity=780;
+  state='spinning'; spinStart=performance.now(); lastFrame=0; spinVelocity=360;
   lastTickIdx=Math.floor(rotation/SEG); lastTickTime=0;
   actionBtn.classList.add('stop'); actionBtn.disabled=false; actionBtn.textContent=T[lang].stop;
   hintEl.textContent=T[lang].spinning;
@@ -284,8 +284,8 @@ function stopSpin(auto){
   chosen = mod(Math.round(-rotation/SEG), N);
   const targetMod = mod(-SEG*chosen,360);
   const delta = mod(targetMod - mod(rotation,360),360);
-  stopFrom=rotation; stopTo=rotation+720+delta; stopStart=performance.now();
-  stopDur=850+Math.random()*150;
+  stopFrom=rotation; stopTo=rotation+delta; stopStart=performance.now();
+  stopDur=420+Math.random()*100;
   state='stopping'; actionBtn.disabled=true; actionBtn.classList.remove('stop'); actionBtn.textContent='🎉';
   hintEl.textContent='';
 }
@@ -314,7 +314,7 @@ function frame(now){
   let dt=(now-lastFrame)/1000; lastFrame=now; if(dt>.06) dt=.06;
   if(state==='spinning'){
     const t=(now-spinStart)/1000;
-    spinVelocity=Math.min(1150,780+t*900);
+    spinVelocity=360; // one revolution per second
     rotation+=spinVelocity*dt;
     const ti=Math.floor(rotation/SEG);
     if(ti!==lastTickIdx){ lastTickIdx=ti; tickSound(); }

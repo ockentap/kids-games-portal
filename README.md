@@ -4,7 +4,7 @@
 
 ▶ **[Play now](https://ockentap.github.io/kids-games-portal/)**
 
-A collection of **98 small educational games** that each teach something while
+A collection of **99 small educational games** that each teach something while
 staying fun: coding, math, science, reading and language, pattern recognition,
 memory, and a big pile of silly arcade games for busy fingers. Every game is a
 single self-contained HTML file — no accounts, no ads, no tracking, no
@@ -23,7 +23,7 @@ downloads, no network calls once the page has loaded.
 | 🦁 Animals | 5 | Baby animals, animal homes, wild or farm, guess the animal, bug & bird spotter |
 | 🕹️ Arcade | 31 | Balloon Blast, Bubble Wrap, Frog Jump, Kite Flyer, Drum Kit, Block Buster, and more |
 
-All 98 games work with touch controls on phones and tablets as well as on
+All 99 games work with touch controls on phones and tablets as well as on
 desktop screens, and the learning goals for every game are listed in
 [GAMES.md](GAMES.md).
 
