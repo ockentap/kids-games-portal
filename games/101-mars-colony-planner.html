@@ -138,10 +138,10 @@
     </div>
     <div class="resGrid" id="resGrid"></div>
     <div class="card mapcard"><h3 id="mapLbl"></h3><canvas id="colonyMap" width="1000" height="360"></canvas><div class="mapLegend"><span><i class="dot" style="background:#5c8df6"></i><span id="legEarth"></span></span><span><i class="dot" style="background:#8ef0a3"></i><span id="legMars"></span></span></div></div>
-    <div class="card"><h3 id="modLbl"></h3><div class="modList" id="modList"></div></div>
     <div class="card"><h3 id="buildLbl"></h3><div id="buildArea"></div></div>
     <div class="card"><h3 id="logLbl"></h3><div class="logList" id="logList"></div></div>
     <div class="nextRow"><button type="button" class="bigbtn" id="nextSolBtn"></button></div>
+    <div class="card"><h3 id="modLbl"></h3><div class="modList" id="modList"></div></div>
   </div>
 </main>
 <div id="banner"></div>
@@ -172,11 +172,15 @@ const ITEMS={
   mwater:{e:'🧊',slots:0,max:0,type:'mars',name:'Ice collector',desc:'+2 water per sol'},
   mfarm:{e:'🍄',slots:0,max:0,type:'mars',name:'Mushroom farm',desc:'+2 food per sol'},
   mhome:{e:'🏕️',slots:0,max:0,type:'mars',name:'Dome shelter',desc:'+2 colonist homes'},
-  mbatt:{e:'🔌',slots:0,max:0,type:'mars',name:'Battery rack',desc:'+4 power storage'}
+  mbatt:{e:'🔌',slots:0,max:0,type:'mars',name:'Battery rack',desc:'+4 power storage'},
+  mparts:{e:'♻️',slots:0,max:0,type:'mars',name:'Scrap recycler',desc:'+1 part per sol'},
+  mmed:{e:'⛑️',slots:0,max:0,type:'mars',name:'First-aid tent',desc:'+1 morale per sol'},
+  mstore:{e:'📦',slots:0,max:0,type:'mars',name:'Storage cellar',desc:'+8 oxygen, water & food storage'},
+  mheater:{e:'🔥',slots:0,max:0,type:'mars',name:'Heater',desc:'Blocks 2 extra power loss in cold snaps'}
 };
 const ORDER=['habitat','solar','battery','o2','water','farm','workshop','medbay','o2tank','watertank','foodcrate','partscrate'];
-const MARS_BUILD={msolar:{cost:4},mo2:{cost:4},mwater:{cost:4},mfarm:{cost:4},mhome:{cost:6},mbatt:{cost:3}};
-const MARS_ORDER=['mo2','mwater','mfarm','msolar','mbatt','mhome'];
+const MARS_BUILD={msolar:{cost:4},mo2:{cost:4},mwater:{cost:4},mfarm:{cost:4},mhome:{cost:6},mbatt:{cost:3},mparts:{cost:5},mmed:{cost:4},mstore:{cost:4},mheater:{cost:4}};
+const MARS_ORDER=['mo2','mwater','mfarm','msolar','mbatt','mhome','mparts','mmed','mstore','mheater'];
 const EVENTS={clear:{e:'☀️',w:3},dust:{e:'🌪️',w:2},cold:{e:'❄️',w:2},harvest:{e:'🌾',w:2},meteor:{e:'☄️',w:1},supply:{e:'📦',w:1},message:{e:'📡',w:1}};
 const T={
   en:{title:'🚀 Mars Colony Planner',
@@ -199,7 +203,7 @@ const T={
     events:{clear:'Clear skies — a calm sol',dust:'Dust storm — solar power cut (worse after Sol 12)',cold:'Cold snap — extra power used',harvest:'Good harvest — +2 food',meteor:'Meteor bits — parts damaged',supply:'Supply drop — +3 parts, +2 food',message:'Message from Earth — +5 morale'},
     logs:{start:'Sol {sol}: {event}',grew:'👶 A new colonist joined the colony! Population {pop}.',built:'🔨 {name} built!',short:'⚠️ Shortage: {res}!',energyLow:'⚡ Power ran low — morale dropped.',meteor:'☄️ Meteor damaged {loss} parts.',supply:'📦 Supply drop: +3 parts, +2 food.',harvest:'🌾 Good harvest: +2 food.',message:'📡 Earth says hello: +5 morale.',milestone:'🎉 Sol {sol} survived — the colony keeps going!'},
     res:{oxygen:'Oxygen',water:'Water',food:'Food',energy:'Power',parts:'Parts'},
-    items:{habitat:{name:'Habitat',desc:'+3 colonist homes'},solar:{name:'Solar array',desc:'+4 power per sol'},battery:{name:'Battery bank',desc:'+10 power storage'},o2:{name:'Oxygen maker',desc:'+4 oxygen per sol'},water:{name:'Water drill',desc:'+4 water per sol'},farm:{name:'Greenhouse',desc:'+4 food per sol'},workshop:{name:'Workshop',desc:'+2 parts per sol · unlocks Mars builds'},medbay:{name:'Med bay',desc:'+2 morale per sol'},o2tank:{name:'Oxygen tank',desc:'+6 oxygen at landing'},watertank:{name:'Water tank',desc:'+6 water at landing'},foodcrate:{name:'Food crate',desc:'+6 food at landing'},partscrate:{name:'Parts crate',desc:'+4 parts at landing'},msolar:{name:'Dust solar panel',desc:'+2 power per sol'},mo2:{name:'Algae oxygen tank',desc:'+2 oxygen per sol'},mwater:{name:'Ice collector',desc:'+2 water per sol'},mfarm:{name:'Mushroom farm',desc:'+2 food per sol'},mhome:{name:'Dome shelter',desc:'+2 colonist homes'},mbatt:{name:'Battery rack',desc:'+4 power storage'}},
+    items:{habitat:{name:'Habitat',desc:'+3 colonist homes'},solar:{name:'Solar array',desc:'+4 power per sol'},battery:{name:'Battery bank',desc:'+10 power storage'},o2:{name:'Oxygen maker',desc:'+4 oxygen per sol'},water:{name:'Water drill',desc:'+4 water per sol'},farm:{name:'Greenhouse',desc:'+4 food per sol'},workshop:{name:'Workshop',desc:'+2 parts per sol · unlocks Mars builds'},medbay:{name:'Med bay',desc:'+2 morale per sol'},o2tank:{name:'Oxygen tank',desc:'+6 oxygen at landing'},watertank:{name:'Water tank',desc:'+6 water at landing'},foodcrate:{name:'Food crate',desc:'+6 food at landing'},partscrate:{name:'Parts crate',desc:'+4 parts at landing'},msolar:{name:'Dust solar panel',desc:'+2 power per sol'},mo2:{name:'Algae oxygen tank',desc:'+2 oxygen per sol'},mwater:{name:'Ice collector',desc:'+2 water per sol'},mfarm:{name:'Mushroom farm',desc:'+2 food per sol'},mhome:{name:'Dome shelter',desc:'+2 colonist homes'},mbatt:{name:'Battery rack',desc:'+4 power storage'},mparts:{name:'Scrap recycler',desc:'+1 part per sol'},mmed:{name:'First-aid tent',desc:'+1 morale per sol'},mstore:{name:'Storage cellar',desc:'+8 oxygen, water & food storage'},mheater:{name:'Heater',desc:'Blocks 2 extra power loss in cold snaps'}},
     mute:'Sound'},
   bs:{title:'🚀 Planer kolonije na Marsu',
     goal:'Napuni raketu, sleti na Mars i održi koloniju na životu što duže! Zemaljske mašine se ne mogu ponovo napraviti na Marsu — samo jednostavne marsovske građevine od dijelova (treba radionica).',
@@ -221,7 +225,7 @@ const T={
     events:{clear:'Vedro — miran sol',dust:'Prašinasta oluja — solarna struja smanjena (gore poslije Sola 12)',cold:'Hladni talas — troši se više struje',harvest:'Dobra žetva — +2 hrane',meteor:'Meteorski komadi — oštećeni dijelovi',supply:'Kapsula s teretom — +3 dijela, +2 hrane',message:'Poruka sa Zemlje — +5 morala'},
     logs:{start:'Sol {sol}: {event}',grew:'👶 Novi kolonista se pridružio koloniji! Populacija {pop}.',built:'🔨 {name} izgrađen!',short:'⚠️ Nedostatak: {res}!',energyLow:'⚡ Nestalo je struje — morala opala.',meteor:'☄️ Meteor je oštetio {loss} dijelova.',supply:'📦 Teret iz orbite: +3 dijela, +2 hrane.',harvest:'🌾 Dobra žetva: +2 hrane.',message:'📡 Zemlja šalje pozdrav: +5 morala.',milestone:'🎉 Sol {sol} preživljen — kolonija ide dalje!'},
     res:{oxygen:'Kiseonik',water:'Voda',food:'Hrana',energy:'Struja',parts:'Dijelovi'},
-    items:{habitat:{name:'Stambeni modul',desc:'+3 mjesta za koloniste'},solar:{name:'Solarni paneli',desc:'+4 struje po solu'},battery:{name:'Baterije',desc:'+10 skladišta struje'},o2:{name:'Mašina za kiseonik',desc:'+4 kiseonika po solu'},water:{name:'Bušilica za vodu',desc:'+4 vode po solu'},farm:{name:'Staklenik',desc:'+4 hrane po solu'},workshop:{name:'Radionica',desc:'+2 dijela po solu · otključava marsovske gradnje'},medbay:{name:'Ambulanta',desc:'+2 morala po solu'},o2tank:{name:'Rezervoar kiseonika',desc:'+6 kiseonika pri sletanju'},watertank:{name:'Rezervoar vode',desc:'+6 vode pri sletanju'},foodcrate:{name:'Kutija hrane',desc:'+6 hrane pri sletanju'},partscrate:{name:'Kutija dijelova',desc:'+4 dijela pri sletanju'},msolar:{name:'Prašinasti solarni panel',desc:'+2 struje po solu'},mo2:{name:'Alge — rezervoar kiseonika',desc:'+2 kiseonika po solu'},mwater:{name:'Sakupljač leda',desc:'+2 vode po solu'},mfarm:{name:'Farma gljiva',desc:'+2 hrane po solu'},mhome:{name:'Kupola sklonište',desc:'+2 mjesta za koloniste'},mbatt:{name:'Polica baterija',desc:'+4 skladišta struje'}},
+    items:{habitat:{name:'Stambeni modul',desc:'+3 mjesta za koloniste'},solar:{name:'Solarni paneli',desc:'+4 struje po solu'},battery:{name:'Baterije',desc:'+10 skladišta struje'},o2:{name:'Mašina za kiseonik',desc:'+4 kiseonika po solu'},water:{name:'Bušilica za vodu',desc:'+4 vode po solu'},farm:{name:'Staklenik',desc:'+4 hrane po solu'},workshop:{name:'Radionica',desc:'+2 dijela po solu · otključava marsovske gradnje'},medbay:{name:'Ambulanta',desc:'+2 morala po solu'},o2tank:{name:'Rezervoar kiseonika',desc:'+6 kiseonika pri sletanju'},watertank:{name:'Rezervoar vode',desc:'+6 vode pri sletanju'},foodcrate:{name:'Kutija hrane',desc:'+6 hrane pri sletanju'},partscrate:{name:'Kutija dijelova',desc:'+4 dijela pri sletanju'},msolar:{name:'Prašinasti solarni panel',desc:'+2 struje po solu'},mo2:{name:'Alge — rezervoar kiseonika',desc:'+2 kiseonika po solu'},mwater:{name:'Sakupljač leda',desc:'+2 vode po solu'},mfarm:{name:'Farma gljiva',desc:'+2 hrane po solu'},mhome:{name:'Kupola sklonište',desc:'+2 mjesta za koloniste'},mbatt:{name:'Polica baterija',desc:'+4 skladišta struje'},mparts:{name:'Reciklaža otpada',desc:'+1 dio po solu'},mmed:{name:'Šator prve pomoći',desc:'+1 morala po solu'},mstore:{name:'Skladište zaliha',desc:'+8 skladišta za kiseonik, vodu i hranu'},mheater:{name:'Grijač',desc:'Smanjuje gubitak struje u hladnom talasu za 2'}},
     mute:'Zvuk'},
   sv:{title:'🚀 Mars-koloniplanerare',
     goal:'Packa raketen, landa på Mars och håll kolonin vid liv så länge som möjligt! Jordmaskiner kan inte byggas om på Mars — bara enkla Marsbyggnader av delar (kräver en verkstad).',
@@ -243,7 +247,7 @@ const T={
     events:{clear:'Klar himmel — en lugn sol',dust:'Dammstorm — solkraften minskar (värre efter Sol 12)',cold:'Kallknäpp — mer kraft används',harvest:'God skörd — +2 mat',meteor:'Meteorbiter — delar skadade',supply:'Lastkapsel — +3 delar, +2 mat',message:'Meddelande från jorden — +5 morale'},
     logs:{start:'Sol {sol}: {event}',grew:'👶 En ny kolonist anslöt sig! Befolkning {pop}.',built:'🔨 {name} byggd!',short:'⚠️ Brist: {res}!',energyLow:'⚡ Kraften tog slut — morale sjönk.',meteor:'☄️ Meteoren skadade {loss} delar.',supply:'📦 Lastkapsel: +3 delar, +2 mat.',harvest:'🌾 God skörd: +2 mat.',message:'📡 Jorden hälsar: +5 morale.',milestone:'🎉 Sol {sol} överlevd — kolonin fortsätter!'},
     res:{oxygen:'Syre',water:'Vatten',food:'Mat',energy:'Kraft',parts:'Delar'},
-    items:{habitat:{name:'Bostadsmodul',desc:'+3 kolonisthem'},solar:{name:'Solpaneler',desc:'+4 kraft per sol'},battery:{name:'Batteribank',desc:'+10 kraftlagring'},o2:{name:'Syremaskin',desc:'+4 syre per sol'},water:{name:'Vattenborr',desc:'+4 vatten per sol'},farm:{name:'Växthus',desc:'+4 mat per sol'},workshop:{name:'Verkstad',desc:'+2 delar per sol · låser upp Marsbygge'},medbay:{name:'Sjukstuga',desc:'+2 morale per sol'},o2tank:{name:'Syretank',desc:'+6 syre vid landning'},watertank:{name:'Vattentank',desc:'+6 vatten vid landning'},foodcrate:{name:'Matlåda',desc:'+6 mat vid landning'},partscrate:{name:'Delåda',desc:'+4 delar vid landning'},msolar:{name:'Dammig solpanel',desc:'+2 kraft per sol'},mo2:{name:'Algtank för syre',desc:'+2 syre per sol'},mwater:{name:'Issamlare',desc:'+2 vatten per sol'},mfarm:{name:'Svampodling',desc:'+2 mat per sol'},mhome:{name:'Kupolskydd',desc:'+2 kolonisthem'},mbatt:{name:'Batterihylla',desc:'+4 kraftlagring'}},
+    items:{habitat:{name:'Bostadsmodul',desc:'+3 kolonisthem'},solar:{name:'Solpaneler',desc:'+4 kraft per sol'},battery:{name:'Batteribank',desc:'+10 kraftlagring'},o2:{name:'Syremaskin',desc:'+4 syre per sol'},water:{name:'Vattenborr',desc:'+4 vatten per sol'},farm:{name:'Växthus',desc:'+4 mat per sol'},workshop:{name:'Verkstad',desc:'+2 delar per sol · låser upp Marsbygge'},medbay:{name:'Sjukstuga',desc:'+2 morale per sol'},o2tank:{name:'Syretank',desc:'+6 syre vid landning'},watertank:{name:'Vattentank',desc:'+6 vatten vid landning'},foodcrate:{name:'Matlåda',desc:'+6 mat vid landning'},partscrate:{name:'Delåda',desc:'+4 delar vid landning'},msolar:{name:'Dammig solpanel',desc:'+2 kraft per sol'},mo2:{name:'Algtank för syre',desc:'+2 syre per sol'},mwater:{name:'Issamlare',desc:'+2 vatten per sol'},mfarm:{name:'Svampodling',desc:'+2 mat per sol'},mhome:{name:'Kupolskydd',desc:'+2 kolonisthem'},mbatt:{name:'Batterihylla',desc:'+4 kraftlagring'},mparts:{name:'Skrotåtervinning',desc:'+1 del per sol'},mmed:{name:'Första hjälpen-tält',desc:'+1 morale per sol'},mstore:{name:'Förrådskällare',desc:'+8 lagring för syre, vatten & mat'},mheater:{name:'Värmare',desc:'Minskar extra kraftförlust i köldknäpp med 2'}},
     mute:'Ljud'}
 };
 const LANG_KEY='kidsPortal.lang';
@@ -268,10 +272,10 @@ function itemDesc(id){return T[lang].items[id].desc;}
 function resName(k){return T[lang].res[k==='o2'?'oxygen':k];}
 function prodBase(st){
   const m=st.mods, b=st.mars;
-  return {o2:m.o2*4+b.mo2*2, water:m.water*4+b.mwater*2, food:m.farm*4+b.mfarm*2, energy:m.solar*4+b.msolar*2, parts:m.workshop*2};
+  return {o2:m.o2*4+b.mo2*2, water:m.water*4+b.mwater*2, food:m.farm*4+b.mfarm*2, energy:m.solar*4+b.msolar*2, parts:m.workshop*2+(b.mparts||0)*1};
 }
 function consFor(pop){return {o2:pop, water:pop, food:pop, energy:Math.ceil(pop/2)};}
-function capsFor(st){return {o2:24, water:24, food:24, energy:6+st.mods.battery*10+st.mars.mbatt*4, parts:20};}
+function capsFor(st){const s=24+(st.mars.mstore||0)*8; return {o2:s, water:s, food:s, energy:6+st.mods.battery*10+st.mars.mbatt*4, parts:20};}
 function capPop(st){return 4+st.mods.habitat*3+st.mars.mhome*2;}
 function rollEvent(){const keys=Object.keys(EVENTS); let total=0; for(const k of keys)total+=EVENTS[k].w; let r=Math.random()*total; for(const k of keys){r-=EVENTS[k].w; if(r<=0)return k;} return 'clear';}
 function newColonyState(){
@@ -362,7 +366,8 @@ const MAP_PLOTS=[
   {id:'mhome',x:160,y:110},{id:'habitat',x:260,y:165},{id:'medbay',x:225,y:295},
   {id:'solar',x:420,y:105},{id:'msolar',x:530,y:105},{id:'battery',x:420,y:205},{id:'mbatt',x:530,y:200},
   {id:'farm',x:640,y:150},{id:'mfarm',x:760,y:190},{id:'o2',x:320,y:250},{id:'mo2',x:650,y:275},
-  {id:'workshop',x:535,y:285},{id:'water',x:820,y:235},{id:'mwater',x:885,y:305}
+  {id:'workshop',x:535,y:285},{id:'water',x:820,y:235},{id:'mwater',x:885,y:305},
+  {id:'mparts',x:435,y:305},{id:'mmed',x:75,y:160},{id:'mstore',x:740,y:90},{id:'mheater',x:910,y:165}
 ];
 let mapDrawn=[];
 const EMOJI_MAP='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
@@ -500,7 +505,7 @@ function nextSol(){
   const p={o2:pb.o2,water:pb.water,food:pb.food,energy:pb.energy,parts:pb.parts};
   const cons=consFor(S.pop);
   if(ev==='dust') p.energy=Math.floor(pb.energy*(S.sol>=12?.35:.5));
-  if(ev==='cold') cons.energy+=2+Math.floor(S.sol/10);
+  if(ev==='cold'){ let extra=2+Math.floor(S.sol/10); extra=Math.max(0,extra-(S.mars.mheater||0)*2); cons.energy+=extra; }
   if(ev==='harvest') p.food+=2;
   addLog('start',{sol:S.sol,event:t.events[ev]});
   const caps=capsFor(S);
@@ -525,6 +530,7 @@ function nextSol(){
   S.morale=Math.max(0,S.morale-1);
   if(short.includes('energy')){ S.morale=Math.max(0,S.morale-5); addLog('energyLow',null,'bad'); }
   if(S.mods.medbay>0) S.morale=Math.min(100,S.morale+Math.min(4,S.mods.medbay*2));
+  if((S.mars.mmed||0)>0) S.morale=Math.min(100,S.morale+(S.mars.mmed||0)*1);
   if(S.o2<=0) return endColony('o2');
   if(S.water<=0) return endColony('water');
   if(S.food<=0) return endColony('food');
@@ -594,6 +600,7 @@ window.__mars={
   get ended(){return ended;}, prod:()=>S?prodBase(S):null, cons:()=>S?consFor(S.pop):null, get mapDrawn(){return mapDrawn.slice();},
   reset:renderPack, clearCargo:function(){ORDER.forEach(id=>cargo[id]=0);renderPack();},
   setStocks:function(o){if(!S)return;for(const k of ['o2','water','food','energy','parts'])if(typeof o[k]==='number')S[k]=o[k];if(typeof o.morale==='number')S.morale=o.morale;renderColony();},
+  forceEvent:function(ev){if(S&&EVENTS[ev]){S.nextEvent=ev;renderColony();}},
   setLang:function(l){if(T[l]){lang=l;applyLang();}}, ITEMS, ORDER, MARS_BUILD, MARS_ORDER, BUDGET
 };
 </script>
