@@ -132,6 +132,7 @@ function confetti(){const bits=['💛','✨','⭐','🌟','💖'];for(let i=0;i<
 function nextScenario(){
   if(!queue.length)queue=shuffle(SCENARIOS.slice());
   current=queue.pop();
+  current={...current,options:shuffle(current.options.slice())};
   locked=false;
   document.getElementById('msg').textContent='';
   document.getElementById('why').textContent='';
