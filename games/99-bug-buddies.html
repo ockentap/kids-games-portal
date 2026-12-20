@@ -62,7 +62,7 @@
   <h1 id="title">🐜 Bug Buddies</h1>
   <span class="pill">🍓 <span id="berries">20</span></span>
   <span class="pill">❤️ <span id="baseHp">100</span></span>
-  <span class="pill">🌊 <span id="waveLabel">0/5</span></span>
+  <span class="pill">🌊 <span id="waveLabel">0</span>/∞</span>
   <button type="button" class="pill" id="pauseBtn" title="Pause">⏸</button>
   <button type="button" class="pill" id="muteBtn" title="Sound">🔊</button>
 </header>
@@ -115,7 +115,6 @@ let lang=readLang();
 /* ====================== game constants ====================== */
 const W=1000, H=640;
 const BASE_X=112, BASE_Y=H/2;
-const MAX_WAVE=5;
 const UNIT_STATS={
   worker:{hp:16,speed:118,radius:13,dmg:0,range:0,cd:0},
   hopper:{hp:28,speed:108,radius:15,dmg:7,range:32,cd:.55},
@@ -129,20 +128,29 @@ const ENEMY_STATS={
   boss:{e:'🐌',hp:135,speed:38,dmg:10,radius:26,cd:1.0,size:58}
 };
 const SHOP=[
-  {id:'worker',e:'🐜',cost:6,max:12},
-  {id:'hopper',e:'🦗',cost:8,max:16},
-  {id:'bee',e:'🐝',cost:12,max:16},
-  {id:'ladybug',e:'🐞',cost:16,max:14},
-  {id:'bush',e:'🍓',cost:10,max:6},
-  {id:'tower',e:'🏰',cost:14,max:3}
+  {id:'worker',e:'🐜',cost:6,max:24},
+  {id:'hopper',e:'🦗',cost:8,max:36},
+  {id:'bee',e:'🐝',cost:12,max:36},
+  {id:'ladybug',e:'🐞',cost:16,max:30},
+  {id:'bush',e:'🍓',cost:10,max:8},
+  {id:'tower',e:'🏰',cost:14,max:4}
 ];
-const WAVES=[
-  [['frog',3]],
-  [['frog',4],['fly',1]],
-  [['frog',5],['fly',2],['snail',1]],
-  [['frog',7],['fly',2],['snail',2]],
-  [['frog',9],['fly',3],['snail',2],['boss',1]]
-];
+function waveComposition(n){
+  const list=[];
+  const frogs=Math.min(26,2+Math.floor(n*1.15));
+  const flies=n>=2?Math.min(14,Math.floor((n-1)*.8)+1):0;
+  const snails=n>=3?Math.min(10,Math.floor((n-2)*.65)+1):0;
+  const bosses=n>=5?Math.min(5,Math.floor((n-4)/2)+1):0;
+  for(let i=0;i<frogs;i++) list.push('frog');
+  for(let i=0;i<flies;i++) list.push('fly');
+  for(let i=0;i<snails;i++) list.push('snail');
+  for(let i=0;i<bosses;i++) list.push('boss');
+  return list;
+}
+function waveScale(n){
+  const k=Math.max(0,n-1);
+  return {hp:1+k*.085,dmg:1+k*.045,speed:1+Math.min(.5,k*.018)};
+}
 const FLOWERS=[[70,80],[210,60],[420,95],[610,55],[790,90],[930,120],[480,560],[740,580],[880,540],[300,590],[150,540],[560,470],[640,300],[820,380]];
 
 /* ====================== audio ====================== */
@@ -193,7 +201,7 @@ const berriesEl=document.getElementById('berries'), baseHpEl=document.getElement
 const hintEl=document.getElementById('hint'), shopEl=document.getElementById('shop'), bannerEl=document.getElementById('banner');
 const overlayEl=document.getElementById('overlay'), ovEmoji=document.getElementById('ovEmoji'), ovTitle=document.getElementById('ovTitle'), ovSub=document.getElementById('ovSub'), ovBtn=document.getElementById('ovBtn');
 const pauseBtn=document.getElementById('pauseBtn'), muteBtn=document.getElementById('muteBtn');
-function updateHUD(){ berriesEl.textContent=berries; baseHpEl.textContent=Math.max(0,Math.ceil(baseHp)); waveEl.textContent=Math.min(wave,MAX_WAVE)+'/'+MAX_WAVE; }
+function updateHUD(){ berriesEl.textContent=berries; baseHpEl.textContent=Math.max(0,Math.ceil(baseHp)); waveEl.textContent=wave; }
 function setHint(){ hintEl.textContent = state==='play' ? (T[lang].hint) : ''; }
 function unitCount(type){ let n=0; for(const u of units) if(u.type===type) n++; return n; }
 function canBuy(item){
@@ -232,14 +240,14 @@ function buy(id){
   return true;
 }
 function addBush(){
-  const spots=[[240,130],[370,210],[230,400],[365,480],[410,320],[300,560]];
+  const spots=[[240,130],[370,210],[230,400],[365,480],[410,320],[300,560],[450,130],[470,430],[180,560],[520,230]];
   for(const s of spots){
     if(!bushes.some(b=>Math.hypot(b.x-s[0],b.y-s[1])<50)){ bushes.push(makeBush(s[0],s[1])); return; }
   }
   bushes.push(makeBush(240+Math.random()*150, 140+Math.random()*360));
 }
 function addTower(){
-  const slots=[200,320,440];
+  const slots=[165,235,405,475];
   for(const y of slots){
     if(!towers.some(t=>t.y===y)){ towers.push({x:205,y,hp:120,maxHp:120,cd:0,range:245,dmg:7,radius:22}); return; }
   }
@@ -254,8 +262,8 @@ function spawnUnit(type){
 /* ====================== waves ====================== */
 function startWave(n){
   wave=n; waveActive=true; spawnQueue=[]; spawnTimer=0;
-  const comp=WAVES[n-1]||[];
-  comp.forEach(([type,count])=>{ for(let i=0;i<count;i++) spawnQueue.push(type); });
+  const comp=waveComposition(n);
+  comp.forEach(type=>{ spawnQueue.push(type); });
   // shuffle so mixes interleave, boss last
   spawnQueue.sort(()=>Math.random()-.5);
   const bi=spawnQueue.indexOf('boss');
@@ -265,15 +273,18 @@ function startWave(n){
 }
 function spawnEnemy(type){
   const st=ENEMY_STATS[type];
+  const mul=waveScale(wave);
+  const maxHp=Math.max(1,Math.round(st.hp*mul.hp));
   const ty=120+Math.random()*(H-240);
-  enemies.push({id:nextId++,type,x:W+34,y:ty,hp:st.hp,maxHp:st.hp,radius:st.radius,speed:st.speed,dmg:st.dmg,cd:.4,
+  enemies.push({id:nextId++,type,x:W+34,y:ty,hp:maxHp,maxHp,radius:st.radius,speed:st.speed*mul.speed,
+    dmg:Math.max(1,Math.round(st.dmg*mul.dmg*10)/10),cd:.4,
     targetX:BASE_X+52,targetY:BASE_Y+(Math.random()*70-35),anim:Math.random()*6,hit:0});
-  spawnTimer=type==='boss'?2.0:Math.max(.45,.72-wave*.04);
+  spawnTimer=type==='boss'?1.6:Math.max(.28,.66-wave*.015);
 }
 function endWave(){
   waveActive=false;
-  if(wave>=MAX_WAVE){ winGame(); return; }
-  waveTimer=4.5; showBanner(T[lang].waveClear); speak(T[lang].waveClear);
+  waveTimer=Math.max(2.2,4.5-wave*.08);
+  showBanner(T[lang].waveClear); speak(T[lang].waveClear);
 }
 
 /* ====================== combat helpers ====================== */
@@ -400,7 +411,7 @@ function update(dt){
   timeNow+=dt;
   if(!waveActive){
     waveTimer-=dt;
-    if(waveTimer<=0 && wave<MAX_WAVE){ startWave(wave+1); }
+    if(waveTimer<=0){ startWave(wave+1); }
   } else {
     if(spawnQueue.length){
       spawnTimer-=dt;
@@ -637,6 +648,7 @@ window.__bugBuddies={
   setBaseHp:function(n){ baseHp=n; updateHUD(); if(baseHp<=0 && state==='play'){ baseHp=0; loseGame(); } },
   setLang:function(l){ if(T[l]){ lang=l; applyLang(); } },
   skipWaveTimer:function(){ waveTimer=0; },
+  startWave:function(n){ if(state==='play' && n>=1) startWave(n); },
   killAllEnemies:function(){ for(const e of enemies.slice()) damageEnemy(e,9999); },
   T, W, H, BASE_X, BASE_Y, SHOP
 };
