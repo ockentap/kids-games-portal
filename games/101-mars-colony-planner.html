@@ -61,6 +61,9 @@
   .res .mini{height:6px;background:#11152e;border-radius:999px;overflow:hidden;margin-top:4px;}
   .res .mini i{display:block;height:100%;background:var(--ok);border-radius:999px;}
   .res.low .mini i{background:var(--bad);}
+  .mapcard canvas{display:block;width:100%;height:auto;border-radius:12px;background:#7c3520;}
+  .mapLegend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px;font-size:clamp(11px,1.7vmin,13px);color:var(--muted);font-weight:bold;}
+  .mapLegend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle;}
   .modList{display:flex;flex-wrap:wrap;gap:6px;}
   .modchip{background:var(--panel2);border-radius:10px;padding:5px 9px;font-weight:bold;font-size:clamp(12px,1.8vmin,15px);}
   .modchip.mars{background:#3c4d3a;}
@@ -134,6 +137,7 @@
       <div class="statcard goal"><div class="lbl" id="goalProgLbl"></div><div class="gt" id="goalProgTxt"></div></div>
     </div>
     <div class="resGrid" id="resGrid"></div>
+    <div class="card mapcard"><h3 id="mapLbl"></h3><canvas id="colonyMap" width="1000" height="360"></canvas><div class="mapLegend"><span><i class="dot" style="background:#5c8df6"></i><span id="legEarth"></span></span><span><i class="dot" style="background:#8ef0a3"></i><span id="legMars"></span></span></div></div>
     <div class="card"><h3 id="modLbl"></h3><div class="modList" id="modList"></div></div>
     <div class="card"><h3 id="buildLbl"></h3><div id="buildArea"></div></div>
     <div class="card"><h3 id="logLbl"></h3><div class="logList" id="logList"></div></div>
@@ -181,7 +185,7 @@ const T={
     cargo:'Cargo',launch:'🚀 Launch to Mars',over:'Too much cargo!',best:'Best colony: Sol {sol} · {pop} colonists',
     sol:'Sol',pop:'Colonists',morale:'Morale',forecast:'Next sol forecast',nextSol:'Next sol ➡',build:'Mars workshop builds (from parts)',
     buildLocked:'🔒 Bring an Earth Workshop in your cargo to build Mars structures!',
-    log:'Colony log',modules:'Colony modules',pod:'Landing pod',surviveLbl:'Endless survival',
+    log:'Colony log',modules:'Colony modules',pod:'Landing pod',surviveLbl:'Endless survival',mapLbl:'Colony map',legEarth:'Earth cargo modules',legMars:'Mars workshop builds',
     goalShort:'Sol {sol} · {pop} colonists · {sust}',
     oxygen:'Oxygen',water:'Water',food:'Food',energy:'Power',parts:'Parts',perSol:'/sol',
     sust:'Self-sustaining',notSelf:'Not self-sustaining yet',earthTag:'🌍 Earth-made — cannot be rebuilt',
@@ -203,7 +207,7 @@ const T={
     cargo:'Teret',launch:'🚀 Poleti na Mars',over:'Previše tereta!',best:'Najbolja kolonija: Sol {sol} · {pop} kolonista',
     sol:'Sol',pop:'Kolonisti',morale:'Morala',forecast:'Prognoza za sljedeći sol',nextSol:'Sljedeći sol ➡',build:'Marsovske gradnje (od dijelova)',
     buildLocked:'🔒 Ponesi zemaljsku radionicu u teretu da bi gradio marsovske građevine!',
-    log:'Dnevnik kolonije',modules:'Moduli kolonije',pod:'Sletna kapsula',surviveLbl:'Beskonačno preživljavanje',
+    log:'Dnevnik kolonije',modules:'Moduli kolonije',pod:'Sletna kapsula',surviveLbl:'Beskonačno preživljavanje',mapLbl:'Mapa kolonije',legEarth:'Zemaljski moduli',legMars:'Marsovske gradnje',
     goalShort:'Sol {sol} · {pop} kolonista · {sust}',
     oxygen:'Kiseonik',water:'Voda',food:'Hrana',energy:'Struja',parts:'Dijelovi',perSol:'/sol',
     sust:'Samoodrživa',notSelf:'Još nije samoodrživa',earthTag:'🌍 Zemaljsko — ne može se ponovo graditi',
@@ -225,7 +229,7 @@ const T={
     cargo:'Last',launch:'🚀 Skjut mot Mars',over:'För mycket last!',best:'Bästa kolonin: Sol {sol} · {pop} kolonister',
     sol:'Sol',pop:'Kolonister',morale:'Morale',forecast:'Prognos nästa sol',nextSol:'Nästa sol ➡',build:'Marsverkstadsbygge (av delar)',
     buildLocked:'🔒 Ta med en jordverkstad i lasten för att kunna bygga Marsstrukturer!',
-    log:'Kolonilogg',modules:'Kolonimoduler',pod:'Landningskapsel',surviveLbl:'Oändlig överlevnad',
+    log:'Kolonilogg',modules:'Kolonimoduler',pod:'Landningskapsel',surviveLbl:'Oändlig överlevnad',mapLbl:'Kolonikarta',legEarth:'Jordlastade moduler',legMars:'Marsverkstadsbygge',
     goalShort:'Sol {sol} · {pop} kolonister · {sust}',
     oxygen:'Syre',water:'Vatten',food:'Mat',energy:'Kraft',parts:'Delar',perSol:'/sol',
     sust:'Självförsörjande',notSelf:'Inte självförsörjande än',earthTag:'🌍 Jordtillverkat — kan inte byggas om',
@@ -354,6 +358,73 @@ function launch(){
   renderColony(); sfxGood();
   return true;
 }
+const MAP_PLOTS=[
+  {id:'mhome',x:160,y:110},{id:'habitat',x:260,y:165},{id:'medbay',x:225,y:295},
+  {id:'solar',x:420,y:105},{id:'msolar',x:530,y:105},{id:'battery',x:420,y:205},{id:'mbatt',x:530,y:200},
+  {id:'farm',x:640,y:150},{id:'mfarm',x:760,y:190},{id:'o2',x:320,y:250},{id:'mo2',x:650,y:275},
+  {id:'workshop',x:535,y:285},{id:'water',x:820,y:235},{id:'mwater',x:885,y:305}
+];
+let mapDrawn=[];
+const EMOJI_MAP='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
+function drawColonyMap(st){
+  const cv=document.getElementById('colonyMap'); if(!cv)return;
+  const c=cv.getContext('2d'), MW=cv.width, MH=cv.height;
+  mapDrawn=[];
+  // sky
+  const sky=c.createLinearGradient(0,0,0,MH*.55);
+  sky.addColorStop(0,'#241c46'); sky.addColorStop(.65,'#7c3a56'); sky.addColorStop(1,'#d4785a');
+  c.fillStyle=sky; c.fillRect(0,0,MW,MH*.55);
+  // stars + sun
+  c.fillStyle='rgba(255,255,255,.7)';
+  for(const [sx,sy] of [[60,40],[150,25],[260,55],[390,30],[520,45],[660,25],[790,50],[920,35],[950,90],[80,95]]){ c.beginPath(); c.arc(sx,sy,2,0,Math.PI*2); c.fill(); }
+  c.fillStyle='#ffd9a0'; c.beginPath(); c.arc(900,70,34,0,Math.PI*2); c.fill();
+  // hills
+  c.fillStyle='#6e2f35';
+  c.beginPath(); c.moveTo(0,MH*.52); c.quadraticCurveTo(180,MH*.38,340,MH*.5); c.quadraticCurveTo(520,MH*.36,700,MH*.5); c.quadraticCurveTo(860,MH*.4,1000,MH*.5); c.lineTo(1000,MH*.58); c.lineTo(0,MH*.58); c.closePath(); c.fill();
+  // ground
+  const gr=c.createLinearGradient(0,MH*.5,0,MH);
+  gr.addColorStop(0,'#c0633f'); gr.addColorStop(.5,'#a64d30'); gr.addColorStop(1,'#79321f');
+  c.fillStyle=gr; c.fillRect(0,MH*.5,MW,MH*.5);
+  // craters
+  c.fillStyle='rgba(90,35,22,.35)';
+  for(const [cx,cy,rx,ry] of [[140,330,70,18],[360,320,55,14],[600,335,80,18],[810,325,60,15],[930,160,55,14],[70,180,45,12]]){
+    c.beginPath(); c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); c.fill();
+  }
+  // paths from base
+  const baseX=100, baseY=255;
+  c.strokeStyle='rgba(255,230,200,.22)'; c.lineWidth=3; c.setLineDash([7,7]);
+  for(const pl of MAP_PLOTS){ c.beginPath(); c.moveTo(baseX,baseY); c.quadraticCurveTo((baseX+pl.x)/2,baseY-30,pl.x,pl.y); c.stroke(); }
+  c.setLineDash([]);
+  // landing pod base
+  c.fillStyle='rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(baseX,baseY+34,46,14,0,0,Math.PI*2); c.fill();
+  c.fillStyle='#d9dce8'; c.beginPath(); c.arc(baseX,baseY,38,0,Math.PI*2); c.fill();
+  c.strokeStyle='#5c8df6'; c.lineWidth=5; c.stroke();
+  c.font='44px '+EMOJI_MAP; c.textAlign='center'; c.textBaseline='middle'; c.fillText('🏕️',baseX,baseY+2);
+  c.fillStyle='#fff'; c.font='bold 18px "Comic Sans MS",sans-serif'; c.fillText('🚩',baseX+34,baseY-34);
+  // plots
+  for(const pl of MAP_PLOTS){
+    const isMars=ITEMS[pl.id].type==='mars';
+    const n=isMars?(st.mars[pl.id]||0):(st.mods[pl.id]||0);
+    const padColor=isMars?'rgba(142,240,163,.85)':'rgba(92,141,246,.9)';
+    const fillBg=isMars?'rgba(38,72,48,.82)':'rgba(28,48,92,.85)';
+    c.beginPath(); c.arc(pl.x,pl.y,33,0,Math.PI*2);
+    if(n>0){ c.fillStyle=fillBg; c.fill(); c.lineWidth=5; c.strokeStyle=padColor; c.stroke(); }
+    else { c.lineWidth=2; c.strokeStyle='rgba(255,255,255,.22)'; c.setLineDash([5,6]); c.stroke(); c.setLineDash([]); }
+    if(n>0){
+      mapDrawn.push(pl.id+':'+n);
+      c.font='40px '+EMOJI_MAP; c.fillStyle='#fff'; c.fillText(ITEMS[pl.id].e,pl.x,pl.y+2);
+      if(n>1){
+        const txt='×'+n;
+        c.font='bold 21px "Comic Sans MS",sans-serif';
+        const tw=c.measureText(txt).width+12;
+        c.fillStyle='rgba(15,18,48,.88)'; c.beginPath();
+        if(c.roundRect) c.roundRect(pl.x+12,pl.y+12,tw,24,8); else c.rect(pl.x+12,pl.y+12,tw,24);
+        c.fill();
+        c.fillStyle=padColor; c.fillText(txt,pl.x+12+tw/2,pl.y+25);
+      }
+    }
+  }
+}
 function renderColony(){
   if(!S)return;
   const t=T[lang];
@@ -364,6 +435,7 @@ function renderColony(){
   const sust=pb.o2>=S.pop&&pb.water>=S.pop&&pb.food>=S.pop&&pb.energy>=cons.energy;
   $('goalProgLbl').textContent=t.surviveLbl;
   $('goalProgTxt').textContent=t.goalShort.replace('{sol}',S.sol).replace('{pop}',S.pop+'/'+S.cap).replace('{sust}',(sust?'✅ ':'')+(sust?t.sust:t.notSelf));
+  $('mapLbl').textContent=t.mapLbl; $('legEarth').textContent=t.legEarth; $('legMars').textContent=t.legMars; drawColonyMap(S);
   const rg=$('resGrid'); rg.innerHTML='';
   const caps=capsFor(S);
   const defs=[['o2','💨',pb.o2,cons.o2],['water','💧',pb.water,cons.water],['food','🌱',pb.food,cons.food],['energy','⚡',pb.energy,cons.energy],['parts','⚙️',pb.parts,0]];
@@ -519,7 +591,7 @@ renderPack();
 window.__mars={
   get phase(){return phase;}, get cargo(){return {...cargo};}, slotsUsed, pick, launch, nextSol, build,
   get state(){return S?{sol:S.sol,pop:S.pop,cap:S.cap,morale:S.morale,o2:S.o2,water:S.water,food:S.food,energy:S.energy,parts:S.parts,mods:{...S.mods},mars:{...S.mars},nextEvent:S.nextEvent,event:S.event,log:S.log.length}:null;},
-  get ended(){return ended;}, prod:()=>S?prodBase(S):null, cons:()=>S?consFor(S.pop):null,
+  get ended(){return ended;}, prod:()=>S?prodBase(S):null, cons:()=>S?consFor(S.pop):null, get mapDrawn(){return mapDrawn.slice();},
   reset:renderPack, clearCargo:function(){ORDER.forEach(id=>cargo[id]=0);renderPack();},
   setStocks:function(o){if(!S)return;for(const k of ['o2','water','food','energy','parts'])if(typeof o[k]==='number')S[k]=o[k];if(typeof o.morale==='number')S.morale=o.morale;renderColony();},
   setLang:function(l){if(T[l]){lang=l;applyLang();}}, ITEMS, ORDER, MARS_BUILD, MARS_ORDER, BUDGET

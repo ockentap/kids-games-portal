@@ -102,30 +102,30 @@ const LEVELS=[
   {e:'🚂',weight:9.2,speed:62,budget:340}
 ];
 const T={
-  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Use wood or strong steel, then press Test to send the vehicle across!',
+  en:{title:'🌉 Bridge Builder',hint:'Drag between dots (or tap two dots) to build beams. Longer beams cost more. Use wood or steel, then press Test!',
     wood:'Wood',steel:'Steel',erase:'Erase',undo:'Undo',clear:'Clear',test:'Test!',levels:'Levels',choose:'Choose a level',
     woodTip:'Wood 🪙10',steelTip:'Steel 🪙20',budget:'Budget',level:'Level',
     vehicles:['Car','Van','Bus','Truck','Train'],vehicleLbl:'Vehicle',weight:'weight',
     win:'The bridge holds!',winSub:'{v} crossed safely! Spent {cost} of {budget} coins.',
     fail:'Bridge broke!',failSub:'{v} fell — add stronger beams or supports, then try again.',
     edit:'🔧 Edit bridge',retry:'🔁 Try again',next:'Next level',again:'Play again',locked:'Locked',mute:'Sound',
-    full:'No space for more beams here',noMoney:'Not enough budget'},
-  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Koristi drvo ili čelik, pa pritisni Test da vozilo pređe!',
+    full:'No space for more beams here',noMoney:'Not enough budget',tooFar:'Too long! Connect closer dots or drag across to auto-build a chain.',exists:'Those dots are already connected.',autoChain:'Built a chain of beams!'},
+  bs:{title:'🌉 Graditelj mosta',hint:'Povuci između tačaka (ili dodirni dvije tačke) da napraviš grede. Duže grede koštaju više. Koristi drvo ili čelik, pa pritisni Test!',
     wood:'Drvo',steel:'Čelik',erase:'Briši',undo:'Vrati',clear:'Očisti',test:'Test!',levels:'Nivoi',choose:'Izaberi nivo',
     woodTip:'Drvo 🪙10',steelTip:'Čelik 🪙20',budget:'Budžet',level:'Nivo',
     vehicles:['Auto','Kombi','Autobus','Kamion','Voz'],vehicleLbl:'Vozilo',weight:'težina',
     win:'Most drži!',winSub:'{v} je sigurno prešao! Potrošeno {cost} od {budget} novčića.',
     fail:'Most se slomio!',failSub:'{v} je pao — dodaj jače grede ili potpore, pa pokušaj ponovo.',
     edit:'🔧 Uredi most',retry:'🔁 Pokušaj ponovo',next:'Sljedeći nivo',again:'Igraj ponovo',locked:'Zaključano',mute:'Zvuk',
-    full:'Nema mjesta za još greda',noMoney:'Nema dovoljno budžeta'},
-  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Använd trä eller stål, tryck sedan Test för att skicka fordonet över!',
+    full:'Nema mjesta za još greda',noMoney:'Nema dovoljno budžeta',tooFar:'Predugo! Poveži bliže tačke ili povuci preko da se lanac sam napravi.',exists:'Te tačke su već povezane.',autoChain:'Napravljen lanac greda!'},
+  sv:{title:'🌉 Brobyggaren',hint:'Dra mellan punkter (eller tryck på två punkter) för att bygga balkar. Längre balkar kostar mer. Använd trä eller stål, tryck sedan Test!',
     wood:'Trä',steel:'Stål',erase:'Radera',undo:'Ångra',clear:'Rensa',test:'Test!',levels:'Nivåer',choose:'Välj nivå',
     woodTip:'Trä 🪙10',steelTip:'Stål 🪙20',budget:'Budget',level:'Nivå',
     vehicles:['Bil','Skåpbil','Buss','Lastbil','Tåg'],vehicleLbl:'Fordon',weight:'vikt',
     win:'Bron håller!',winSub:'{v} kom över! Använde {cost} av {budget} mynt.',
     fail:'Bron brast!',failSub:'{v} föll — lägg till starkare balkar eller stöd och försök igen.',
     edit:'🔧 Ändra bron',retry:'🔁 Försök igen',next:'Nästa nivå',again:'Spela igen',locked:'Låst',mute:'Ljud',
-    full:'Inget plats för fler balkar',noMoney:'Inte nog med budget'}
+    full:'Inget plats för fler balkar',noMoney:'Inte nog med budget',tooFar:'För långt! Koppla närmare punkter eller dra över för att bygga en kedja.',exists:'De punkterna är redan kopplade.',autoChain:'Byggde en kedja av balkar!'}
 };
 const LANG_KEY='kidsPortal.lang';
 function readLang(){try{const s=localStorage.getItem(LANG_KEY);if(s==='bs'||s==='sv'||s==='en')return s;}catch(e){} return 'bs';}
@@ -161,7 +161,7 @@ function resetNodes(){
 }
 function distNode(n,x,y){return Math.hypot(n.x-x,n.y-y);}
 function beamIndexAt(x,y){
-  let best=-1,bd=18;
+  let best=-1,bd=30;
   for(let i=0;i<beams.length;i++){
     const b=beams[i], A=nodes[b.a], B=nodes[b.b];
     const dx=B.x-A.x, dy=B.y-A.y, l2=dx*dx+dy*dy||1;
@@ -171,11 +171,15 @@ function beamIndexAt(x,y){
   }
   return best;
 }
+function beamCost(mat,len){
+  const base=MATERIALS[mat]?MATERIALS[mat].cost:10;
+  return Math.max(base,Math.round(base*len/80));
+}
 function canAdd(a,b){
   if(a===b)return null;
   const A=nodes[a],B=nodes[b];
   const len=Math.hypot(A.bx-B.bx,A.by-B.by);
-  if(len>105||len<50)return null;
+  if(len>260||len<50)return null;
   if(beams.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a)))return null;
   return len;
 }
@@ -183,9 +187,10 @@ function addBeam(a,b,mat){
   if(state!=='build')return false;
   const len=canAdd(a,b); if(len===null)return false;
   const m=MATERIALS[mat]||MATERIALS.wood; const lvl=LEVELS[levelIdx];
-  if(cost+m.cost>lvl.budget)return false;
-  beams.push({a,b,mat:mat in MATERIALS?mat:'wood',rest:len,cost:m.cost,broken:false,stress:0,breakFrames:0});
-  cost+=m.cost; sfxBuild(); updateHUD(); return true;
+  const bc=beamCost(mat in MATERIALS?mat:'wood',len);
+  if(cost+bc>lvl.budget)return false;
+  beams.push({a,b,mat:mat in MATERIALS?mat:'wood',rest:len,cost:bc,broken:false,stress:0,breakFrames:0});
+  cost+=bc; sfxBuild(); updateHUD(); return true;
 }
 function removeBeam(i){
   if(state!=='build'||i<0||i>=beams.length)return;
@@ -438,7 +443,7 @@ function draw(){
   if(drag && state==='build'){
     const A=nodes[drag.from];
     const end=drag.to!==null?nodes[drag.to]:{x:drag.x,y:drag.y};
-    const ok=drag.to!==null&&canAdd(drag.from,drag.to)!==null&&cost+MATERIALS[tool].cost<=LEVELS[levelIdx].budget;
+    const ok=drag.to!==null&&canAdd(drag.from,drag.to)!==null&&cost+beamCost(tool,canAdd(drag.from,drag.to)||80)<=LEVELS[levelIdx].budget;
     ctx.strokeStyle=ok?'rgba(255,217,61,.9)':'rgba(255,255,255,.45)'; ctx.lineWidth=5; ctx.setLineDash([8,6]);
     ctx.beginPath(); ctx.moveTo(A.bx,A.by); ctx.lineTo(end.x||end.bx,end.y||end.by); ctx.stroke(); ctx.setLineDash([]);
     if(drag.to!==null){ ctx.strokeStyle=ok?'#ffd93d':'#ff7b7b'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(end.bx,end.by,10,0,Math.PI*2); ctx.stroke(); }
@@ -484,9 +489,37 @@ function canvasPoint(e){
   return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H};
 }
 function nearestNode(p){
-  let best=-1,bd=60;
+  let best=-1,bd=1e9;
   for(let i=0;i<nodes.length;i++){ const n=nodes[i]; const d=Math.hypot(n.bx-p.x,n.by-p.y); if(d<bd){bd=d;best=i;} }
   return best;
+}
+let hintTimer=null;
+function flashHint(text){
+  const el=document.getElementById('hint'); if(!el)return;
+  el.textContent=text; clearTimeout(hintTimer);
+  hintTimer=setTimeout(()=>{ el.textContent=T[lang].hint; },2400);
+}
+function tryBuildPath(a,b,mat){
+  const A=nodes[a], B=nodes[b];
+  const steps=Math.max(Math.abs(B.c-A.c),Math.abs(B.r-A.r));
+  if(steps<1)return false;
+  const seq=[];
+  for(let i=0;i<=steps;i++){
+    const c=Math.round(A.c+(B.c-A.c)*i/steps), r=Math.round(A.r+(B.r-A.r)*i/steps);
+    seq.push(nodeIndex(c,r));
+  }
+  let total=0; const todo=[];
+  for(let i=0;i<seq.length-1;i++){
+    const x=seq[i], y=seq[i+1];
+    if(x===y)continue;
+    if(beams.some(bb=>(bb.a===x&&bb.b===y)||(bb.a===y&&bb.b===x)))continue;
+    const len=canAdd(x,y); if(len===null)return false;
+    total+=beamCost(mat,len); todo.push([x,y,len]);
+  }
+  if(!todo.length)return false;
+  if(cost+total>LEVELS[levelIdx].budget)return false;
+  for(const [x,y] of todo) addBeam(x,y,mat);
+  return true;
 }
 const gameCanvas=document.getElementById('game');
 function finishDrag(e){
@@ -500,12 +533,22 @@ function finishDrag(e){
   drag=null;
   try{ if(pid!==undefined) gameCanvas.releasePointerCapture(pid); }catch(err){}
   if(to!==null && to!==from && to!==undefined){
-    if(addBeam(from,to,tool)) selectedNode=null;
-    else if(moved<12) selectedNode=(selectedNode===from?null:from);
+    if(addBeam(from,to,tool)){ selectedNode=null; }
+    else if(tryBuildPath(from,to,tool)){ selectedNode=null; flashHint(T[lang].autoChain); }
+    else {
+      const exists=beams.some(bb=>(bb.a===from&&bb.b===to)||(bb.a===to&&bb.b===from));
+      if(exists) flashHint(T[lang].exists);
+      else if(moved<12) selectedNode=(selectedNode===from?null:from);
+      else flashHint(T[lang].noMoney);
+    }
   } else if(moved<14){
     // tap-to-connect fallback: tap one dot, then a second dot
     if(selectedNode===from) selectedNode=null;
-    else if(selectedNode!==null){ if(addBeam(selectedNode,from,tool)) selectedNode=null; }
+    else if(selectedNode!==null){
+      if(addBeam(selectedNode,from,tool)){ selectedNode=null; }
+      else if(tryBuildPath(selectedNode,from,tool)){ selectedNode=null; flashHint(T[lang].autoChain); }
+      else { const exists=beams.some(bb=>(bb.a===selectedNode&&bb.b===from)||(bb.a===from&&bb.b===selectedNode)); flashHint(exists?T[lang].exists:T[lang].noMoney); }
+    }
     else selectedNode=from;
   }
   updateHUD();
@@ -532,6 +575,29 @@ gameCanvas.addEventListener('pointermove',(e)=>{
 gameCanvas.addEventListener('pointerup',(e)=>{ e.preventDefault(); finishDrag(e); });
 gameCanvas.addEventListener('pointercancel',()=>{ drag=null; });
 window.addEventListener('pointerup',(e)=>{ if(drag) finishDrag(e); });
+// Fallback for browsers without Pointer Events (older tablets / WebViews)
+if(!window.PointerEvent){
+  const synth=(e)=>{ const t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e; return {clientX:t.clientX,clientY:t.clientY,preventDefault:()=>e.preventDefault()}; };
+  gameCanvas.addEventListener('mousedown',(e)=>{ if(e.button!==0)return; startFallback(synth(e)); });
+  function startFallback(e){
+    e.preventDefault(); initAudio(); if(state!=='build')return;
+    const p=canvasPoint(e);
+    if(tool==='erase'){ const bi=beamIndexAt(p.x,p.y); if(bi>=0)removeBeam(bi); return; }
+    const ni=nearestNode(p);
+    if(ni>=0) drag={from:ni,to:null,x:p.x,y:p.y,pointerId:'fb',startX:e.clientX,startY:e.clientY};
+  }
+  function moveFallback(e){
+    if(!drag||state!=='build')return; e.preventDefault();
+    const p=canvasPoint(e); drag.x=p.x; drag.y=p.y;
+    const ni=nearestNode(p); drag.to=(ni>=0&&ni!==drag.from)?ni:null;
+  }
+  gameCanvas.addEventListener('mousemove',moveFallback);
+  window.addEventListener('mouseup',(e)=>{ if(drag) finishDrag(synth(e)); });
+  gameCanvas.addEventListener('touchstart',(e)=>{ startFallback(synth(e)); },{passive:false});
+  gameCanvas.addEventListener('touchmove',(e)=>{ moveFallback(synth(e)); },{passive:false});
+  gameCanvas.addEventListener('touchend',(e)=>{ if(drag) finishDrag(synth(e)); },{passive:false});
+  gameCanvas.addEventListener('touchcancel',()=>{ drag=null; });
+}
 
 /* ---------- UI buttons ---------- */
 function setTool(t){ if(state!=='build')return; tool=t; selectedNode=null; sfxClick(); updateHUD(); }
