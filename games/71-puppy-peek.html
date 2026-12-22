@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -105,7 +106,7 @@ function draw(){
   for(const sp of spots){
     ctx.fillStyle='#8a5a2b'; ctx.beginPath(); ctx.roundRect(sp.x-sp.w/2, sp.y-sp.h/2, sp.w, sp.h, 16); ctx.fill();
     ctx.strokeStyle='#5d3a1a'; ctx.lineWidth=3; ctx.stroke();
-    ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.ellipse(sp.x, sp.y-sp.h*.28, sp.w*.3, sp.h*.1, 0,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.14)'; ctx.beginPath(); ctx.ellipse(sp.x, sp.y-sp.h*.28, sp.w*.3, sp.h*.1, 0,0,Math.PI*2); ctx.fill();
   }
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(20,30,20,.8)'; ctx.fillText('Pet the puppy 🐶', W/2, H*0.12); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#1a2a1a'; ctx.fillText(msg,W/2,H*0.22); ctx.restore(); }

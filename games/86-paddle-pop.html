@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -81,10 +82,10 @@ function draw(){
   ctx.fillStyle='rgba(255,217,61,.25)'; ctx.fillRect(W/2-W*0.15, H*0.14-8, W*0.30, 10);
   ctx.fillStyle='#ffd93d'; ctx.font='bold '+Math.round(Math.min(W,H)*0.045)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillText('GOAL', W/2, H*0.14+34);
   // puck
-  ctx.fillStyle='#1b1b28'; ctx.beginPath(); ctx.arc(pkx,pky,pr,0,7); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=3; ctx.stroke();
+  ctx.fillStyle='#1b1b28'; ctx.beginPath(); ctx.arc(pkx,pky,pr,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=3; ctx.stroke();
   // mallet
-  ctx.fillStyle='#ff5d73'; ctx.beginPath(); ctx.arc(px,py,mr,0,7); ctx.fill(); ctx.strokeStyle='#ffd1dc'; ctx.lineWidth=5; ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(px-mr*.3,py-mr*.3,mr*.22,0,7); ctx.fill();
+  ctx.fillStyle='#ff5d73'; ctx.beginPath(); ctx.arc(px,py,mr,0,Math.PI*2); ctx.fill(); ctx.strokeStyle='#ffd1dc'; ctx.lineWidth=5; ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.45)'; ctx.beginPath(); ctx.arc(px-mr*.3,py-mr*.3,mr*.22,0,Math.PI*2); ctx.fill();
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(passed+'/'+LEVELS[lvl].goal, W/2, H*0.075); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.055)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(msg,W/2,H*0.22); ctx.restore(); }
 }

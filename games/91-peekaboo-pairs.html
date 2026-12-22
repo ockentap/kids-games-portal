@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -92,8 +93,8 @@ function draw(){
     ctx.fillStyle = c.matched? 'rgba(255,217,61,.22)' : (c.up? '#2f4c7a' : '#1d2b4f');
     ctx.beginPath(); ctx.roundRect(c.x-csize*0.45, c.y-csize*0.45, csize*0.9, csize*0.9, 16); ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=3; ctx.stroke();
-    if(c.up||c.matched) txt(c.em, c.x, c.y, csize*0.62);
-    else txt('?', c.x, c.y, csize*0.5, .45);
+    if(c.up||c.matched||state==='show') txt(c.em, c.x, c.y, csize*0.62);
+    else { ctx.fillStyle='rgba(255,255,255,.55)'; txt('?', c.x, c.y, csize*0.5, .7); }
   }
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(matchedPairs+'/'+pairs, W/2, H*0.07); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.055)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(msg,W/2,H*0.2); ctx.restore(); }

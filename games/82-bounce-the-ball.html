@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -78,7 +79,7 @@ function draw(){
   ctx.fillStyle='#4dd6ff'; ctx.beginPath(); ctx.roundRect(px-pw/2, py, pw, 18, 9); ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.25)'; ctx.beginPath(); ctx.roundRect(px-pw/2+8, py+3, pw-16, 5, 3); ctx.fill();
   const gr=ctx.createRadialGradient(bx-br*.3,by-br*.3,1,bx,by,br); gr.addColorStop(0,'#fff'); gr.addColorStop(.4,'#ffd93d'); gr.addColorStop(1,'#e08b00');
-  ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(bx,by,br,0,7); ctx.fill();
+  ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(bx,by,br,0,Math.PI*2); ctx.fill();
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(passed+'/'+LEVELS[lvl].goal, W/2, H*0.12); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.055)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(msg,W/2,H*0.22); ctx.restore(); }
 }

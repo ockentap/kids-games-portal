@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -82,8 +83,8 @@ function update(dt){
 }
 function draw(){
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#9fe1ff'); g.addColorStop(.65,'#c9f0ff'); g.addColorStop(.65,'#7ecb7f'); g.addColorStop(1,'#4f9a54'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='#3a9fd8'; ctx.beginPath(); ctx.ellipse(pond.x,pond.y,pond.r,pond.r*0.82,0,0,7); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(pond.x,pond.y,pond.r,pond.r*0.82,0,0,7); ctx.stroke();
+  ctx.fillStyle='#3a9fd8'; ctx.beginPath(); ctx.ellipse(pond.x,pond.y,pond.r,pond.r*0.82,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(pond.x,pond.y,pond.r,pond.r*0.82,0,0,Math.PI*2); ctx.stroke();
   txt('💧', pond.x, pond.y, pond.r*0.5, .5);
   for(const d of ducks) txt('🐥', d.x, d.y, ds);
   txt('🦆', mx, my, ds*1.15);

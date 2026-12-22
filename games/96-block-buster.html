@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -275,7 +276,7 @@ function draw(){
   if(effects.shield){ ctx.strokeStyle='rgba(120,220,255,.9)'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(10,H*0.985); ctx.lineTo(W-10,H*0.985); ctx.stroke(); }
   for(const pu of powerups){ const p=POWERS[pu.key]; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(pu.x, pu.y, pu.r, 0, 7); ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.8)'; ctx.lineWidth=2; ctx.stroke(); txt(p.em, pu.x, pu.y, pu.r*1.05); }
   for(const bo of bolts){ ctx.fillStyle='#ffd93d'; ctx.beginPath(); ctx.roundRect(bo.x-2.5, bo.y-9, 5, 16, 2); ctx.fill(); }
-  for(const b of balls){ const rg=ctx.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,1,b.x,b.y,b.r); rg.addColorStop(0,'#fff'); rg.addColorStop(.5, effects.fire?'#ff7a45':'#9fe8ff'); rg.addColorStop(1, effects.fire?'#e0301e':'#4da6ff'); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill(); }
+  for(const b of balls){ const rg=ctx.createRadialGradient(b.x-b.r*.3,b.y-b.r*.3,1,b.x,b.y,b.r); rg.addColorStop(0,'#fff'); rg.addColorStop(.5, effects.fire?'#ff7a45':'#9fe8ff'); rg.addColorStop(1, effects.fire?'#e0301e':'#4da6ff'); ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill(); }
   const ks=Object.keys(effects); if(ks.length){ let x=W/2-(ks.length-1)*13; for(const k of ks){ const p=POWERS[k]; ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(x, H*0.105, 12, 0, 7); ctx.fill(); txt(p.em, x, H*0.105, 15); x+=26; } }
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.04)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText('⭐ '+score, W/2, H*0.065); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(msg,W/2,H*0.23); ctx.restore(); }

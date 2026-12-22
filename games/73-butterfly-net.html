@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -48,9 +49,29 @@ function setLevel(txt){ $('levelPill').textContent=txt; }
 
 const cv=$('cv'), ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function fit(){ W=innerWidth; H=innerHeight; DPR=Math.min(2,devicePixelRatio||1); cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); if(!nx){nx=W/2;ny=H*.55;tx=nx;ty=ny;} }
+let bgCv=null,bgW=0,bgH=0,bgDPR=0,bfSprite=null,bfSpriteKey='',bfSpriteSide=0;
+function fit(){ W=innerWidth; H=innerHeight; DPR=Math.min(1.5,devicePixelRatio||1); cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR); ctx.setTransform(DPR,0,0,DPR,0,0); if(!nx){nx=W/2;ny=H*.55;tx=nx;ty=ny;} bgCv=null; bfSprite=null; }
 addEventListener('resize', fit);
-function emoji(ch,x,y,size,alpha){ ctx.save(); ctx.globalAlpha=alpha==null?1:alpha; ctx.font=size+'px serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(ch,x,y); ctx.restore(); }
+function emojiOn(c,ch,x,y,size,alpha){ c.save(); c.globalAlpha=alpha==null?1:alpha; c.font=size+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(ch,x,y); c.restore(); }
+function emoji(ch,x,y,size,alpha){ emojiOn(ctx,ch,x,y,size,alpha); }
+function buildBg(){
+  bgCv=document.createElement('canvas'); bgCv.width=cv.width; bgCv.height=cv.height;
+  const b=bgCv.getContext('2d'); b.setTransform(DPR,0,0,DPR,0,0);
+  const g=b.createLinearGradient(0,0,0,H); g.addColorStop(0,'#c8f0ff'); g.addColorStop(.55,'#a8e6a0'); g.addColorStop(1,'#3f8a45'); b.fillStyle=g; b.fillRect(0,0,W,H);
+  for(let i=0;i<9;i++){ const fx=W*(0.08+i*0.11), fy=H*(0.86+0.05*Math.sin(i*2.3)); emojiOn(b, i%2?'🌼':'🌸', fx, fy, Math.min(W,H)*0.06, .8); }
+  bgW=W; bgH=H; bgDPR=DPR;
+}
+function getBfSprite(){
+  const size=Math.max(36,Math.min(W,H)*0.075);
+  const px=Math.ceil(size*DPR);
+  const key=px+'|'+DPR;
+  if(bfSprite && bfSpriteKey===key) return bfSprite;
+  const side=Math.ceil(px*1.4);
+  const c=document.createElement('canvas'); c.width=side; c.height=side;
+  const x=c.getContext('2d'); x.setTransform(DPR,0,0,DPR,0,0);
+  emojiOn(x,'🦋', side/(2*DPR), side/(2*DPR), size, 1);
+  bfSprite=c; bfSpriteKey=key; bfSpriteSide=side/DPR; return c;
+}
 const LEVELS=[]; for(let i=0;i<7;i++) LEVELS.push({n:2+i, sp:42+i*15, goal:4});
 let lvl=0,caught=0,bfs=[],parts=[],state='play',nx=0,ny=0,tx=0,ty=0,msg='',msgT=0,netR=70;
 function flash(t_,sec){ msg=t_; msgT=sec||1.2; }
@@ -82,12 +103,13 @@ function update(dt){
   if(msgT>0) msgT-=dt;
 }
 function draw(){
-  const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#c8f0ff'); g.addColorStop(.55,'#a8e6a0'); g.addColorStop(1,'#3f8a45'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  for(let i=0;i<9;i++){ const fx=W*(0.08+i*0.11), fy=H*(0.86+0.05*Math.sin(i*2.3)); emoji(i%2?'🌼':'🌸', fx, fy, Math.min(W,H)*0.06, .8); }
-  for(const f of bfs){ if(!f.alive) continue; ctx.save(); ctx.translate(f.x,f.y); ctx.scale(Math.cos(f.fl)*0.35+0.65,1); emoji('🦋',0,0,Math.max(36,Math.min(W,H)*0.075)); ctx.restore(); }
-  for(const p of parts){ ctx.fillStyle='rgba(255,255,255,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,7); ctx.fill(); }
+  if(!bgCv||bgW!==W||bgH!==H||bgDPR!==DPR) buildBg();
+  ctx.drawImage(bgCv,0,0,W,H);
+  const spr=getBfSprite(), bsz=bfSpriteSide;
+  for(const f of bfs){ if(!f.alive) continue; ctx.save(); ctx.translate(f.x,f.y); ctx.scale(Math.cos(f.fl)*0.35+0.65,1); ctx.drawImage(spr,-bsz/2,-bsz/2,bsz,bsz); ctx.restore(); }
+  for(const p of parts){ ctx.fillStyle='rgba(255,255,255,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); }
   // net
-  ctx.save(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(nx,ny,netR,0,7); ctx.stroke();
+  ctx.save(); ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=5; ctx.beginPath(); ctx.arc(nx,ny,netR,0,Math.PI*2); ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=2; for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(nx+netR*i/2.5, ny-netR*0.6); ctx.lineTo(nx+netR*i/2.5, ny+netR*0.6); ctx.stroke(); }
   ctx.strokeStyle='#8a5a1b'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(nx+netR*.7, ny+netR*.7); ctx.lineTo(nx+netR*1.15, ny+netR*1.15); ctx.stroke(); ctx.restore();
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(20,40,20,.8)'; ctx.fillText(caught+'/'+LEVELS[lvl].goal, W/2, H*0.12); ctx.restore();

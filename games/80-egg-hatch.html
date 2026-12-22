@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -87,7 +88,7 @@ function draw(){
     if(!e.done && e===eggs[active]){
       const t2=Date.now()/1000; const wob=Math.sin(t2*22)*0.14;
       ctx.save(); ctx.translate(e.x,e.y); ctx.rotate(wob); ctx.scale(1.06,1.06); txt('🥚',0,0,eggPx); ctx.restore();
-      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(e.x,e.y,eggPx*0.56,0,7); ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(e.x,e.y,eggPx*0.56,0,Math.PI*2); ctx.stroke();
     } else if(e.done){ txt(e.em, e.x, e.y, eggPx); }
     else { const s=e.wob>0?1+Math.sin(e.wob*30)*.08:1; ctx.save(); ctx.translate(e.x,e.y); ctx.scale(s,s); txt('🥚',0,0,eggPx,0.85); ctx.restore(); }
   }

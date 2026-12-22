@@ -45,6 +45,7 @@ button,a,select,input{touch-action:manipulation;}
   .controls button,.topbar button,.sideBtns button,button.act{min-height:44px;}
 }
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <header><a class="back" href="../index.html">⬅ Portal</a><h1>🔳 Sliding Puzzle</h1><span class="pill">⭐ <span id="stars">0</span></span></header>
@@ -85,9 +86,9 @@ function makeArt(em,theme){
   g.addColorStop(0,theme[0]);g.addColorStop(1,theme[1]);
   x.fillStyle=g;x.fillRect(0,0,600,600);
   x.fillStyle='rgba(255,255,255,.30)';
-  x.beginPath();x.arc(105,105,52,0,7);x.fill();
-  x.beginPath();x.ellipse(445,115,78,38,0,0,7);x.fill();
-  x.beginPath();x.ellipse(370,120,48,30,0,0,7);x.fill();
+  x.beginPath();x.arc(105,105,52,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(445,115,78,38,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(370,120,48,30,0,0,Math.PI*2);x.fill();
   x.fillStyle='rgba(0,0,0,.12)';
   x.beginPath();x.moveTo(0,600);x.quadraticCurveTo(150,430,330,550);x.quadraticCurveTo(470,650,600,500);x.lineTo(600,600);x.closePath();x.fill();
   x.fillStyle='rgba(255,255,255,.38)';

@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -106,7 +107,7 @@ function draw(){
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#5f7ea8'); g.addColorStop(.7,'#48607f'); g.addColorStop(.7,'#3f7a44'); g.addColorStop(1,'#2c5b32'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   const wob = wet>0 ? Math.sin(wet*40)*0.12 : 0;
   ctx.save(); ctx.translate(bx, by); ctx.rotate(wob); txt('🐻',0,0,bearPx); ctx.restore();
-  for(const p of parts){ ctx.fillStyle='rgba(200,230,255,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,7); ctx.fill(); }
+  for(const p of parts){ ctx.fillStyle='rgba(200,230,255,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fill(); }
   for(const d of drops){ txt(d.kind, d.x, d.y, d.size); }
   drawUmbrella(ux);
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='#fff'; ctx.fillText(caught+'/'+LEVELS[lvl].goal, W/2, H*0.12); ctx.restore();

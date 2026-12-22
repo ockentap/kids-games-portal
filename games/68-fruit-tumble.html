@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -83,11 +84,11 @@ function draw(){
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
   // canopy
   ctx.fillStyle='#2f7d3b';
-  for(const [fx,fy,rr] of [[.18,.1,.16],[.42,.06,.19],[.68,.09,.17],[.88,.14,.13]]){ ctx.beginPath(); ctx.arc(W*fx,H*fy,Math.min(W,H)*rr,0,7); ctx.fill(); }
+  for(const [fx,fy,rr] of [[.18,.1,.16],[.42,.06,.19],[.68,.09,.17],[.88,.14,.13]]){ ctx.beginPath(); ctx.arc(W*fx,H*fy,Math.min(W,H)*rr,0,Math.PI*2); ctx.fill(); }
   ctx.fillStyle='#6b4a22'; ctx.fillRect(W*.47,H*.12,W*.06,H*.06);
   emoji(LEVELS[lvl].fruit, W*.5, H*.1, Math.min(W,H)*.075, .85);
   for(const f of fruits) emoji(f.emoji,f.x,f.y,f.size);
-  for(const p of parts){ ctx.fillStyle='rgba(255,255,255,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,7); ctx.fill(); }
+  for(const p of parts){ ctx.fillStyle='rgba(255,255,255,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); }
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(10,20,30,.75)'; ctx.fillText(caught+'/'+LEVELS[lvl].goal, W/2, H*0.9); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.fillStyle='#1a2a1a'; ctx.fillText(msg,W/2,H*0.22); ctx.restore(); }
 }

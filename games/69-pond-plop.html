@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -88,7 +89,7 @@ function draw(){
   const wg=ctx.createLinearGradient(0,waterY,0,H); wg.addColorStop(0,'#57b5e8'); wg.addColorStop(1,'#1d5f96'); ctx.fillStyle=wg; ctx.fillRect(0,waterY,W,H-waterY);
   ctx.strokeStyle='rgba(255,255,255,.5)'; ctx.lineWidth=2; ctx.beginPath(); for(let x=0;x<=W;x+=12){ const y=waterY+Math.sin(x*.05+Date.now()*.002)*4; x?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke();
   for(const f of fish){ emoji(f.emoji, f.cx, f.cy, Math.max(42, Math.min(W,H)*0.09)); }
-  for(const r of rings){ ctx.strokeStyle='rgba(255,255,255,'+(r.life/0.5)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,7); ctx.stroke(); }
+  for(const r of rings){ ctx.strokeStyle='rgba(255,255,255,'+(r.life/0.5)+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke(); }
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(10,30,50,.8)'; ctx.fillText(caught+'/'+LEVELS[lvl].goal, W/2, H*0.12); ctx.restore();
   if(msgT>0){ ctx.save(); ctx.textAlign='center'; ctx.font='bold '+Math.round(Math.min(W,H)*0.05)+'px "Comic Sans MS", sans-serif'; ctx.fillStyle='#fff'; ctx.fillText(msg,W/2,H*0.22); ctx.restore(); }
 }

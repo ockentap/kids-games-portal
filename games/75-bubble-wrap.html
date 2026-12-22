@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -79,17 +80,17 @@ function draw(){
   for(const b of bubbles){
     const c='hsl('+b.hue+' 80% 70%)';
     if(b.popped){
-      ctx.fillStyle='rgba(255,255,255,.08)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.08)'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke();
     } else {
       const gr=ctx.createRadialGradient(b.x-b.r*.35,b.y-b.r*.35,1,b.x,b.y,b.r);
       gr.addColorStop(0,'rgba(255,255,255,.95)'); gr.addColorStop(.35,c); gr.addColorStop(1,'rgba(80,60,160,.9)');
-      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,7); ctx.stroke();
-      ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(b.x-b.r*.33,b.y-b.r*.33,b.r*.2,0,7); ctx.fill();
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(b.x-b.r*.33,b.y-b.r*.33,b.r*.2,0,Math.PI*2); ctx.fill();
     }
   }
-  for(const r of rings){ ctx.strokeStyle='rgba(255,255,255,'+(r.life/r.max)+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,7); ctx.stroke(); }
+  for(const r of rings){ ctx.strokeStyle='rgba(255,255,255,'+(r.life/r.max)+')'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(r.x,r.y,r.r,0,Math.PI*2); ctx.stroke(); }
   ctx.save(); ctx.font='bold '+Math.round(Math.min(W,H)*0.045)+'px "Comic Sans MS", sans-serif'; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText('🫧 pop them all!', W/2, H*0.075); ctx.restore();
 }
 let last=0;

@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -93,10 +94,10 @@ function update(dt){
 function draw(){
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#87d7f7'); g.addColorStop(.5,'#8fd98f'); g.addColorStop(1,'#2f7d3b');
   ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(255,235,120,.85)'; ctx.beginPath(); ctx.arc(W*0.86,H*0.14,Math.min(W,H)*0.07,0,7); ctx.fill();
+  ctx.fillStyle='rgba(255,235,120,.85)'; ctx.beginPath(); ctx.arc(W*0.86,H*0.14,Math.min(W,H)*0.07,0,Math.PI*2); ctx.fill();
   for(const h of holes){
-    ctx.fillStyle='#5a3d22'; ctx.beginPath(); ctx.ellipse(h.x,h.y+hr*.2,hr*1.25,hr*.6,0,0,7); ctx.fill();
-    ctx.fillStyle='#2a1b0d'; ctx.beginPath(); ctx.ellipse(h.x,h.y+hr*.2,hr*1.0,hr*.45,0,0,7); ctx.fill();
+    ctx.fillStyle='#5a3d22'; ctx.beginPath(); ctx.ellipse(h.x,h.y+hr*.2,hr*1.25,hr*.6,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#2a1b0d'; ctx.beginPath(); ctx.ellipse(h.x,h.y+hr*.2,hr*1.0,hr*.45,0,0,Math.PI*2); ctx.fill();
   }
   for(const h of holes){
     if(h.state!==1) continue;

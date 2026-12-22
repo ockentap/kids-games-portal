@@ -20,6 +20,7 @@
   @keyframes fall{to{transform:translateY(105vh) rotate(320deg);opacity:.2;}}
   
 </style>
+<script src="../canvas-compat.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -85,9 +86,9 @@ function update(dt){
 }
 function draw(){
   const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,'#101538'); g.addColorStop(.75,'#1e2a5c'); g.addColorStop(.75,'#2f6b3b'); g.addColorStop(1,'#24522c'); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  for(const s of [[.15,.18],[.4,.3],[.75,.22],[.88,.45],[.25,.5]]){ ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(W*s[0],H*s[1],2,0,7); ctx.fill(); }
+  for(const s of [[.15,.18],[.4,.3],[.75,.22],[.88,.45],[.25,.5]]){ ctx.fillStyle='rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(W*s[0],H*s[1],2,0,Math.PI*2); ctx.fill(); }
   emoji('🌳', W*.86, H*.62, Math.min(W,H)*.22, .5);
-  for(const p of parts){ ctx.fillStyle='rgba(255,250,200,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,7); ctx.fill(); }
+  for(const p of parts){ ctx.fillStyle='rgba(255,250,200,'+(p.life/p.max)+')'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); }
   // basket
   ctx.fillStyle='#b97a2e'; ctx.beginPath(); ctx.moveTo(bx-bw*.5, by); ctx.lineTo(bx+bw*.5, by); ctx.lineTo(bx+bw*.38, by+bw*.30); ctx.lineTo(bx-bw*.38, by+bw*.30); ctx.closePath(); ctx.fill();
   ctx.strokeStyle='#7d4f16'; ctx.lineWidth=4; ctx.stroke();
