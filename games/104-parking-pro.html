@@ -52,17 +52,23 @@
     cursor:pointer;background:var(--panel2);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.32);touch-action:manipulation;white-space:nowrap;}
   .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.32);}
   .btn.primary{background:linear-gradient(180deg,#ffe56b,#ffb703);color:#2a1e00;box-shadow:0 4px 0 #b37a00;}
-  #controls{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(97vw,1040px,calc((100vh - 185px) * 1.6));min-width:280px;padding:2px 2px 12px;margin:0 auto;}
-  .pad{display:flex;gap:10px;}
+  #controls{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;width:min(97vw,1040px,calc((100vh - 185px) * 1.6));min-width:0;padding:2px 2px 12px;margin:0 auto;}
+  .pad{display:flex;gap:clamp(6px,1.6vw,10px);}
+  #utils{display:flex;gap:clamp(4px,1.2vw,8px);align-items:center;justify-content:center;}
   .ctl{font-family:inherit;font-weight:bold;border:none;cursor:pointer;touch-action:none;color:#fff;background:var(--panel2);
-    width:clamp(62px,10.5vmin,86px);height:clamp(62px,10.5vmin,86px);border-radius:22px;font-size:clamp(24px,4.6vmin,34px);
-    box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;}
+    width:clamp(46px,15vmin,86px);height:clamp(46px,15vmin,86px);border-radius:clamp(16px,4.5vmin,22px);font-size:clamp(20px,5.6vmin,34px);
+    box-shadow:0 5px 0 rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;flex:none;}
   .ctl:active,.ctl.down{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.38);filter:brightness(1.12);}
   .ctl.gas{background:linear-gradient(180deg,#6ee78a,#22a355);color:#06210f;}
   .ctl.brk{background:linear-gradient(180deg,#ff8b7b,#d64545);color:#2a0505;}
-  .ctl.small{width:clamp(48px,7.4vmin,62px);height:clamp(48px,7.4vmin,62px);border-radius:16px;font-size:clamp(18px,3.2vmin,24px);background:rgba(255,255,255,.12);}
-  .midbtns{display:flex;flex-direction:column;gap:8px;align-items:center;}
-  #speedBox{display:none;}
+  .ctl.small{width:clamp(34px,10vmin,56px);height:clamp(34px,10vmin,56px);border-radius:clamp(10px,2.8vmin,16px);font-size:clamp(15px,4.2vmin,23px);background:rgba(255,255,255,.12);}
+  .ctl.on{outline:3px solid var(--accent);outline-offset:-2px;}
+  .ctl.off{opacity:.4;}
+  @media (max-width:660px){
+    #controls{flex-wrap:wrap;row-gap:6px;}
+    #utils{order:3;width:100%;}
+    .ctl.small{width:clamp(38px,11vmin,52px);height:clamp(38px,11vmin,52px);}
+  }
   #levelsModal{position:fixed;inset:0;background:rgba(8,10,26,.88);display:none;align-items:center;justify-content:center;padding:12px;z-index:30;}
   #levelsModal.show{display:flex;}
   .lbox{background:var(--panel);border-radius:18px;padding:12px 14px;max-width:min(96vw,560px);width:100%;max-height:88vh;overflow:auto;}
@@ -122,12 +128,10 @@
       <button class="ctl" id="bLeft" aria-label="Steer left">◀</button>
       <button class="ctl" id="bRight" aria-label="Steer right">▶</button>
     </div>
-    <div class="midbtns">
-      <div id="speedBox">—</div>
-      <div class="pad" style="gap:8px">
-        <button class="ctl small" id="bReset" title="Reset car">↺</button>
-        <button class="ctl small" id="bView" title="Overview">👁</button>
-      </div>
+    <div id="utils">
+      <button class="ctl small" id="bReset" title="Reset car">↺</button>
+      <button class="ctl small" id="bView" title="Overview">👁</button>
+      <button class="ctl small on" id="bSensor" title="Parking radar">📡</button>
     </div>
     <div class="pad">
       <button class="ctl brk" id="bBrk" aria-label="Brake / reverse">▼</button>
@@ -152,7 +156,7 @@ const T={
   subP:'Smooth as butter — not a single bump!', subG:'Great job! A little cleaner and faster next time.', subO:'You parked it! Try for more stars.',
   time:'Time', damage:'Bumps', par:'Par', bonus:'Bonus',
   chkInside:'Inside', chkAligned:'Straight', chkStopped:'Stopped',
-  reset:'Reset car', view:'Overview', sound:'Sound',
+  reset:'Reset car', view:'Overview', sound:'Sound', sensor:'Parking radar',
   hints:{perp:'Drive into the glowing green bay — line up straight inside it, then stop!',
    parallel:'Pull up beside the bay, then reverse (▼) into the gap while steering. Straighten up and stop!',
    angle:'Swing into the angled green bay, straighten up and stop!',
@@ -173,7 +177,7 @@ const T={
   subP:'Glatko kao maslac — nijedan sudar!', subG:'Bravo! Još malo čistije i brže sljedeći put.', subO:'Parkirao si! Pokušaj zaraditi još zvjezdica.',
   time:'Vrijeme', damage:'Sudari', par:'Cilj', bonus:'Bonus',
   chkInside:'Unutra', chkAligned:'Pravo', chkStopped:'Stani',
-  reset:'Vrati auto', view:'Pregled', sound:'Zvuk',
+  reset:'Vrati auto', view:'Pregled', sound:'Zvuk', sensor:'Parking senzor',
   hints:{perp:'Uvezi u zelenu garažu koja svijetli — poravnaj se pravo unutra, pa stani!',
    parallel:'Stani pored mjesta, pa rikverc (▼) u prazninu uz skretanje. Poravnaj se i stani!',
    angle:'Ukrivaj u koso zeleno mjesto, poravnaj se i stani!',
@@ -194,7 +198,7 @@ const T={
   subP:'Mjukt som smör — inte en enda smäll!', subG:'Bra jobbat! Lite renare och snabbare nästa gång.', subO:'Du parkerade! Försök få fler stjärnor.',
   time:'Tid', damage:'Smällar', par:'Par', bonus:'Bonus',
   chkInside:'Inne', chkAligned:'Rak', chkStopped:'Stopp',
-  reset:'Nollställ bilen', view:'Översikt', sound:'Ljud',
+  reset:'Nollställ bilen', view:'Översikt', sound:'Ljud', sensor:'Parkeringsradar',
   hints:{perp:'Kör in i den gröna rutan som lyser — stå rakt inne i den och stanna!',
    parallel:'Ställ dig bredvid rutan och backa (▼) in i luckan medan du svänger. Räta upp och stanna!',
    angle:'Sväng in i den sneda gröna rutan, räta upp och stanna!',
@@ -1378,6 +1382,7 @@ const stageEl=document.getElementById('stage');
 let cssW=800, cssH=500, dpr=1, vigGrd=null;
 let rainDrops=[], snowFlakes=[];
 let noiseBuf=null;
+let sensorOn=true; try{ sensorOn=localStorage.getItem('parkSensor')!=='0'; }catch(e){}
 const SAVE_KEY='parkingProSave_v1';
 let save={stars:{},best:{},unlocked:1};
 try{
@@ -1683,7 +1688,7 @@ function updateSensors(dt){
   }
   G.sensorF=minF; G.sensorR=minR; G.sensF=sF; G.sensR=sR;
   const minAll=Math.min(minF,minR);
-  if(minAll<36){
+  if(sensorOn && minAll<36){
     G.beepT-=dt;
     if(G.beepT<=0){
       G.beepT=clamp(mapRange(minAll,6,36,0.09,0.56),0.08,0.6);
@@ -1959,7 +1964,7 @@ function render(){
   drawHoldRing(g,ox,oy,z);
 }
 function drawSensors(g){
-  if(G.state!=='play' || !G.sensF) return;
+  if(!sensorOn || G.state!=='play' || !G.sensF) return;
   const c=G.carDef, ca=Math.cos(G.a), sa=Math.sin(G.a), rxv=-sa, ryv=ca;
   const blink=Math.floor(performance.now()*0.008)%2===0;
   const drawSide=function(arr,dir){
@@ -2205,11 +2210,6 @@ function updateHud(force){
   setChk('chkInside', !!ps.inside, t0.chkInside);
   setChk('chkAligned', !!ps.aligned && !!ps.inside, t0.chkAligned);
   setChk('chkStopped', !!ps.stopped && !!ps.inside && !!ps.aligned, t0.chkStopped);
-  if(G.state==='play'){
-    const bar=function(d){ if(d>=40) return '▯▯▯▯▯'; const n=clamp(Math.ceil((40-d)/8),0,5); return '▮'.repeat(n)+'▯'.repeat(5-n); };
-    const sb='▲ '+bar(G.sensorF)+' ▼ '+bar(G.sensorR);
-    if(el('speedBox').textContent!==sb) el('speedBox').textContent=sb;
-  } else if(el('speedBox').textContent!=='') el('speedBox').textContent='';
 }
 function showMenu(){
   const t0=t();
@@ -2289,6 +2289,7 @@ function applyLang(){
   el('btnSound').title=t0.sound;
   el('bReset').title=t0.reset;
   el('bView').title=t0.view;
+  updateSensorBtn();
   lastChk={};
   updateHint();
   updateTotalStars();
@@ -2341,6 +2342,19 @@ el('btnSound').onclick=function(){
   if(!muted){ initAudio(); }
   applyLang();
 };
+function updateSensorBtn(){
+  const b=el('bSensor'); if(!b) return;
+  b.classList.toggle('on', sensorOn);
+  b.classList.toggle('off', !sensorOn);
+  b.title=t().sensor+(sensorOn?' · ON':' · OFF');
+  b.setAttribute('aria-label', b.title);
+}
+el('bSensor').onclick=function(){
+  sensorOn=!sensorOn;
+  try{ localStorage.setItem('parkSensor', sensorOn?'1':'0'); }catch(e){}
+  updateSensorBtn();
+  initAudio(); sfx('click');
+};
 el('bReset').onclick=resetCar;
 el('bView').onclick=function(){ if(G.state==='play'){ G.overview=!G.overview; el('bView').style.outline=G.overview?'3px solid var(--accent)':''; } };
 window.addEventListener('resize', function(){ clearTimeout(window.__rt); window.__rt=setTimeout(resize, 30); });
@@ -2383,6 +2397,7 @@ window.__park={
 
 // ---------- boot ----------
 el('lvlChip').style.cssText='max-width:46vw;overflow:hidden;text-overflow:ellipsis;';
+updateSensorBtn();
 resize();
 loadLevel(Math.min(save.unlocked-1, LEVELS.length-1), false);
 applyLang();
