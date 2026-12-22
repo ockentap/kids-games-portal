@@ -1,7 +1,7 @@
 {
   "name": "Kids Games Portal",
   "short_name": "Kids Games",
-  "description": "103 offline educational games for ages 4-10",
+  "description": "104 offline educational games for ages 4-10",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
