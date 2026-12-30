@@ -166,7 +166,7 @@ function speakFallback(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-/* Pre-recorded Arabic phrase clips (female voice): ../audio/phrases_ar/<id>.mp3 */
+/* Real recorded female-voice phrase clips: ../audio/phrases_voice/<id>.mp3 */
 const phraseClips={}; let lastPhraseAudio=null, phraseLog=[];
 function playPhrase(id){
   if(!soundOn||!PHRASES[id]) return false;
@@ -174,7 +174,7 @@ function playPhrase(id){
     if(lastPhraseAudio){ try{lastPhraseAudio.pause();}catch(e){} }
     const key=lang+'_'+id;
     let a=phraseClips[key];
-    if(!a){ a=new Audio('../audio/phrases_ar/'+id+'.mp3?v=1'); a.preload='auto'; phraseClips[key]=a; }
+    if(!a){ a=new Audio('../audio/phrases_voice/'+id+'.mp3?v=1'); a.preload='auto'; phraseClips[key]=a; }
     a.currentTime=0; lastPhraseAudio=a;
     phraseLog.push({lang:lang,id:id,url:a.src}); if(phraseLog.length>60) phraseLog.shift();
     const pr=a.play();
@@ -182,7 +182,7 @@ function playPhrase(id){
     return true;
   }catch(e){ speakFallback(PHRASES[id].tr); return false; }
 }
-function preloadPhrases(){ if(!soundOn) return; Object.keys(PHRASES).forEach(id=>{ const key=lang+'_'+id; if(!phraseClips[key]){ const a=new Audio('../audio/phrases_ar/'+id+'.mp3?v=1'); a.preload='auto'; phraseClips[key]=a; } }); }
+function preloadPhrases(){ if(!soundOn) return; Object.keys(PHRASES).forEach(id=>{ const key=lang+'_'+id; if(!phraseClips[key]){ const a=new Audio('../audio/phrases_voice/'+id+'.mp3?v=1'); a.preload='auto'; phraseClips[key]=a; } }); }
 function stopAudio(){ try{ if(lastPhraseAudio) lastPhraseAudio.pause(); }catch(e){} try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){} }
 
 /* ---------- helpers ---------- */
