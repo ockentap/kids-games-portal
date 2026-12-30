@@ -104,6 +104,7 @@ const T={
   good:'Yes! {n} {m} — {w}! 🎉', bad:'Not that one. Count again!',
   doneTitle:'You did it! 🎉', doneScore:'You counted {a} of {b} right on the first try!',
   playAgain:'🔁 Play again', changeLevel:'📋 Levels', total:'Total',
+  task:'Round {n}', tapBundlesOnly:'Tap each bundle of ten!',
   hintBundles:'Every full bundle has 10!', listenAgain:'🔊 Say it again'},
  bs:{title:'Brojimo zajedno', pick:'Izaberi nivo', pickSub:'Dodirni svaku stvar i prebroj je — zatim reci koliko ih ima!',
   d1s:'Počni ovdje — broji do 10', d2s:'Broji od 10 do 20', d3s:'Desetice i jedinice', d4s:'Veliki brojevi: desetice i jedinice',
@@ -112,6 +113,7 @@ const T={
   good:'Da! {n} {m} — {w}! 🎉', bad:'Nije taj broj. Prebroj ponovo!',
   doneTitle:'Bravo! 🎉', doneScore:'Tačno riješeno {a} od {b} iz prvog pokušaja!',
   playAgain:'🔁 Igraj ponovo', changeLevel:'📋 Nivoi', total:'Ukupno',
+  task:'Runda {n}', tapBundlesOnly:'Dodirni svaku deseticu!',
   hintBundles:'Svaka puna grupa ima 10!', listenAgain:'🔊 Ponovi'},
  sv:{title:'Räkna med mig', pick:'Välj en nivå', pickSub:'Tryck på varje sak och räkna — säg sedan hur många!',
   d1s:'Börja här — räkna till 10', d2s:'Räkna från 10 till 20', d3s:'Tiotal och ental', d4s:'Stora tal: tiotal och ental',
@@ -120,6 +122,7 @@ const T={
   good:'Ja! {n} {m} — {w}! 🎉', bad:'Inte den siffran. Räkna igen!',
   doneTitle:'Du klarade det! 🎉', doneScore:'Du fick {a} av {b} rätt på första försöket!',
   playAgain:'🔁 Spela igen', changeLevel:'📋 Nivåer', total:'Totalt',
+  task:'Omgång {n}', tapBundlesOnly:'Tryck på varje grupp av tio!',
   hintBundles:'Varje full grupp har 10!', listenAgain:'🔊 Säg igen'}
 };
 function t(){ return T[lang]||T.en; }
@@ -238,7 +241,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---------- state ---------- */
 let screen='home';
-let diff=null, rounds=[], roundIdx=0, target=0, obj=null, elements=[], doneCount=0, answered=false, missed=false, stars=0, phase='count', lastVal=0, advanceTimer=null;
+let diff=null, seq=[], roundIdx=0, target=0, obj=null, elements=[], doneCount=0, answered=false, missed=false, stars=0, phase='count', lastVal=0, advanceTimer=null;
 let best={}; try{ best=JSON.parse(localStorage.getItem('countWithMeBest')||'{}')||{}; }catch(e){ best={}; }
 
 function setHeader(){
@@ -251,19 +254,22 @@ function render(){
   setHeader();
   const main=document.getElementById('main'); main.innerHTML='';
   if(screen==='home') renderHome(main);
-  else if(screen==='play') renderPlay(main);
-  else if(screen==='done') renderDone(main);
+  else renderPlay(main);
   window.scrollTo(0,0);
 }
 
-function makeTargets(d){
-  let pool;
-  if(d.id==='1-10') pool=[1,2,3,4,5,6,7,8,9,10];
-  else if(d.id==='10-20') pool=[11,12,13,14,15,16,17,18,19,20];
-  else if(d.id==='20-50'){ pool=[]; for(let n=21;n<=49;n++) if(n%10!==0) pool.push(n); }
-  else { pool=[]; for(let n=51;n<=99;n++) if(n%10!==0) pool.push(n); }
-  const picked=sample(pool, d.rounds).sort((a,b)=>a-b);
-  return picked;
+function makeSequence(d){
+  const arr=[];
+  if(d.id==='1-10'){ for(let n=1;n<=10;n++) arr.push(n); }
+  else if(d.id==='10-20'){ for(let n=10;n<=20;n++) arr.push(n); }
+  else if(d.id==='20-50'){ for(let n=20;n<=50;n++) arr.push(n); }
+  else { for(let n=50;n<=100;n++) arr.push(n); }
+  return arr;
+}
+function countPrompt(){
+  const L=t();
+  if(diff.mode==='ones') return L.tapItems.replace('{x}',eachW(obj));
+  return (target%10===0)?L.tapBundlesOnly:L.tapBundles;
 }
 
 function renderHome(main){
@@ -280,8 +286,9 @@ function renderHome(main){
 }
 
 function startGame(diffId){
+  clearTimeout(advanceTimer); advanceTimer=null;
   diff=DIFFS.find(d=>d.id===diffId)||DIFFS[0];
-  rounds=makeTargets(diff);
+  seq=makeSequence(diff);
   roundIdx=0; stars=0;
   document.getElementById('stars').textContent=stars;
   screen='play';
@@ -291,7 +298,7 @@ function startGame(diffId){
 function startRound(){
   clearTimeout(advanceTimer); advanceTimer=null;
   answered=false; missed=false; phase='count'; doneCount=0; lastVal=0;
-  target=rounds[roundIdx];
+  target=seq[roundIdx % seq.length];
   obj=OBJECTS[Math.floor(Math.random()*OBJECTS.length)];
   render();
   preloadForLevel(diff);
@@ -302,16 +309,13 @@ function startRound(){
 
 function renderPlay(main){
   const L=t();
-  const manyWord=many(obj);
-  const isBundles=diff.mode==='bundles';
-  const promptText=isBundles?L.tapBundles:L.tapItems.replace('{x}',eachW(obj));
   main.innerHTML=
     '<div class="toprow">'+
       '<span class="lvlname">'+esc(diff.id.replace('-',' – '))+'</span>'+
-      '<div class="chips">'+rounds.map((_,i)=>'<span class="rchip'+(i<roundIdx?' done':'')+(i===roundIdx?' cur':'')+'">'+(i<roundIdx?'✓':(i+1))+'</span>').join('')+'</div>'+
+      '<span class="pill" id="roundChip">'+esc(L.task.replace('{n}',roundIdx+1))+'</span>'+
       '<button class="btn" id="bBackLevels">'+esc(L.changeLevel)+'</button>'+
     '</div>'+
-    '<div class="prompt" id="prompt">'+esc(promptText)+'</div>'+
+    '<div class="prompt" id="prompt">'+esc(countPrompt())+'</div>'+
     '<div class="scene" id="scene"></div>'+
     '<div class="counter" id="counter"><span class="big" id="cBig">0</span><span class="word" id="cWord"></span><button class="btn hide" id="bSay" style="padding:8px 12px">🔊</button></div>'+
     '<div class="answers hide" id="answers"></div>'+
@@ -420,10 +424,10 @@ function makeOptions(){
   const pool=[target+10,target-10,target+1,target-1,parseInt(swaps,10),target+20,target-20];
   for(const v of shuffle(pool)){
     if(cand.size>=4) break;
-    if(v>=1 && v<=100 && !cand.has(v)) cand.add(v);
+    if(v>=diff.min && v<=diff.max && !cand.has(v)) cand.add(v);
   }
-  let n=target+1;
-  while(cand.size<4){ if(n<=100 && !cand.has(n)) cand.add(n); n++; }
+  let n=diff.min;
+  while(cand.size<4 && n<=diff.max){ if(!cand.has(n)) cand.add(n); n++; }
   return shuffle([...cand]);
 }
 function choose(v, btn){
@@ -432,7 +436,7 @@ function choose(v, btn){
   const L=t();
   if(v===target){
     answered=true;
-    if(!missed){ stars++; }
+    if(!missed){ stars++; best[diff.id]=Math.max(best[diff.id]||0, stars); try{ localStorage.setItem('countWithMeBest', JSON.stringify(best)); }catch(e){} }
     document.getElementById('stars').textContent=stars;
     btn.classList.add('right');
     document.querySelectorAll('#answers .opt').forEach(b=>b.disabled=true);
@@ -456,8 +460,7 @@ function resetCount(){
   answered=false; phase='count'; doneCount=0; lastVal=0;
   elements.forEach(el=>{ el.done=false; el.value=(el.kind==='bundle')?el.value:null; el.el.classList.remove('done','bounce'); const b=el.el.querySelector('.badge'); if(b) b.textContent=''; });
   if(diff.mode==='bundles'){ let g=0, o=0; const tens=Math.floor(target/10); elements.forEach(el=>{ if(el.kind==='bundle'){ el.value=(++g)*10; } else { el.value=tens*10+(++o); } }); }
-  const L=t();
-  document.getElementById('prompt').textContent=diff.mode==='bundles'?L.tapBundles:L.tapItems.replace('{x}',eachW(obj));
+  document.getElementById('prompt').textContent=countPrompt();
   const ans=document.getElementById('answers'); ans.classList.add('hide'); ans.innerHTML='';
   document.getElementById('fb').textContent='';
   updateCounter();
@@ -465,29 +468,7 @@ function resetCount(){
 }
 function nextRound(){
   roundIdx++;
-  if(roundIdx>=rounds.length){ screen='done'; render(); return; }
   startRound();
-}
-function renderDone(main){
-  const L=t();
-  if(!diff) { screen='home'; render(); return; }
-  best[diff.id]=Math.max(best[diff.id]||0, stars);
-  try{ localStorage.setItem('countWithMeBest', JSON.stringify(best)); }catch(e){}
-  const pct=stars/rounds.length;
-  const medal=pct>=.9?'🏆':pct>=.6?'🌟':'💪';
-  main.innerHTML=
-    '<div class="panel"><div style="font-size:clamp(46px,13vw,76px)">'+medal+'</div>'+
-      '<h2>'+esc(L.doneTitle)+'</h2>'+
-      '<p class="sub">'+esc(L.doneScore.replace('{a}',stars).replace('{b}',rounds.length))+'</p>'+
-      '<div style="font-size:clamp(26px,7vw,36px);margin:8px 0">'+'⭐'.repeat(stars)+'<span style="opacity:.25">'+'⭐'.repeat(rounds.length-stars)+'</span></div>'+
-      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">'+
-        '<button class="btn accent" id="bAgain">'+esc(L.playAgain)+'</button>'+
-        '<button class="btn" id="bLevels">'+esc(L.changeLevel)+'</button>'+
-      '</div>'+
-    '</div>';
-  if(pct>=.6){ sfx.ok(); confetti(); }
-  document.getElementById('bAgain').onclick=()=>{ clearTimeout(advanceTimer); sfx.pop(1); startGame(diff.id); };
-  document.getElementById('bLevels').onclick=()=>{ clearTimeout(advanceTimer); sfx.pop(1); screen='home'; render(); };
 }
 
 /* ---------- header controls ---------- */
@@ -498,9 +479,10 @@ document.getElementById('btnLang').onclick=()=>{
   sfx.pop(1);
   if(screen==='play'&&diff&&target){ // re-render texts without losing counting progress
     const L=t();
-    document.getElementById('prompt').textContent=(phase==='answer')?L.howMany.replace('{m}',many(obj)):(diff.mode==='bundles'?L.tapBundles:L.tapItems.replace('{x}',eachW(obj)));
+    document.getElementById('prompt').textContent=(phase==='answer')?L.howMany.replace('{m}',many(obj)):countPrompt();
     document.getElementById('cWord').textContent=lastVal?numWord(lastVal):'';
     document.querySelector('.lvlname').textContent=diff.id.replace('-',' – ');
+    const rc=document.getElementById('roundChip'); if(rc) rc.textContent=L.task.replace('{n}',roundIdx+1);
     document.getElementById('bRecount').textContent=L.countAgain;
     document.getElementById('bBackLevels').textContent=L.changeLevel;
     setHeader();
@@ -524,7 +506,8 @@ window.__count={
   get options(){return [...document.querySelectorAll('#answers .opt')].map(b=>+b.dataset.v);},
   get prompt(){return document.getElementById('prompt')?document.getElementById('prompt').textContent:'';},
   numWord, get lastPlayed(){return lastPlayed;}, get audioLog(){return audioLog.slice();},
-  start(diffId){ startGame(diffId); return {target, rounds:rounds.slice()}; },
+  start(diffId){ startGame(diffId); return {target, seq:seq.slice()}; },
+  get seq(){ return seq.slice(); },
   tap(i){ tapElement(i); return {doneCount,target,phase}; },
   tapAll(){ for(let i=0;i<elements.length;i++) if(!elements[i].done) tapElement(i); return {doneCount,target,phase}; },
   answer(v){ const b=[...document.querySelectorAll('#answers .opt')].find(b=>+b.dataset.v===v); if(b&&!b.disabled){ b.click(); return true;} return false; },
