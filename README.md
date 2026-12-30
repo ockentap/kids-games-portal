@@ -4,7 +4,7 @@
 
 ▶ **[Play now](https://ockentap.github.io/kids-games-portal/)**
 
-A collection of **105 small educational games** that each teach something while
+A collection of **107 small educational games** that each teach something while
 staying fun: coding, math, science, reading and language, pattern recognition,
 memory, and a big pile of silly arcade games for busy fingers. Every game is a
 single self-contained HTML file — no accounts, no ads, no tracking, no
@@ -15,15 +15,15 @@ downloads, no network calls once the page has loaded.
 | Category | Games | Examples |
 |---|---|---|
 | 🧩 Coding | 9 | Scratch-style blocks, tiny command languages, loops, conditionals, debugging, functions, variables |
-| ➕ Math | 8 | Fast arithmetic, fractions, geometry, clocks, money, patterns, counting, balance scale |
-| 🔬 Science | 9 | Plant growth, solar system, animal classification, states of matter, weather, human body, magnets, recycling, light & shadows |
-| 🧠 Thinking | 6 | Logic puzzles, mazes, sliding puzzle, tangram, picture sudoku, tower planning |
+| ➕ Math | 10 | Fast arithmetic, fractions, geometry, clocks, money, patterns, counting, balance scale |
+| 🔬 Science | 10 | Plant growth, solar system, animal classification, states of matter, weather, human body, magnets, recycling, light & shadows |
+| 🧠 Thinking | 9 | Logic puzzles, mazes, sliding puzzle, tangram, picture sudoku, tower planning |
 | 🔁 Patterns | 10 | Colour/rhythm/sound patterns, symmetry, memory, connect-the-dots, drawing, xylophone, animal echo |
-| 👀 Recognition | 18 | Spot the difference, sorting, feelings, letters & sounds, opposites, Swedish words/numbers/typing, flags, landmarks, calm-down corner |
+| 👀 Recognition | 20 | Spot the difference, sorting, feelings, letters & sounds, opposites, Swedish words/numbers/typing, flags, landmarks, calm-down corner |
 | 🦁 Animals | 5 | Baby animals, animal homes, wild or farm, guess the animal, bug & bird spotter |
-| 🕹️ Arcade | 32 | Balloon Blast, Bubble Wrap, Frog Jump, Kite Flyer, Drum Kit, Block Buster, and more |
+| 🕹️ Arcade | 34 | Balloon Blast, Bubble Wrap, Frog Jump, Kite Flyer, Drum Kit, Block Buster, and more |
 
-All 105 games work with touch controls on phones and tablets as well as on
+All 107 games work with touch controls on phones and tablets as well as on
 desktop screens, and the learning goals for every game are listed in
 [GAMES.md](GAMES.md).
 

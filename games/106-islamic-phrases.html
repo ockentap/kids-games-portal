@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🕌 Islamic Phrases</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--panel2:#363f7a;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;--bad:#ff8b7b;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:radial-gradient(circle at 50% 0%,#2b3270 0%,var(--bg) 62%);color:var(--text);font-family:"Comic Sans MS","Comic Sans","Segoe UI",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#151a33;flex-wrap:wrap;}
+  header h1{font-size:clamp(17px,3vmin,26px);margin:0;flex:1;min-width:120px;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:17px;}
+  .pill{background:var(--panel);border:2px solid transparent;border-radius:999px;padding:6px 13px;font-weight:bold;font-family:inherit;color:var(--text);font-size:15px;}
+  button.pill{cursor:pointer;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;width:100%;}
+  .panel{background:var(--panel);border-radius:22px;padding:18px;width:min(94vw,560px);box-shadow:0 10px 26px rgba(0,0,0,.3);text-align:center;}
+  h2{margin:0 0 6px;font-size:clamp(20px,4.6vw,28px);}
+  p.sub{margin:0 0 4px;color:#dfe4ff;font-size:clamp(14px,3.4vw,17px);}
+  .bigbtn{display:flex;align-items:center;gap:12px;width:min(94vw,480px);text-align:left;background:var(--panel2);border:none;border-radius:20px;padding:16px 18px;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.3);}
+  .bigbtn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3);}
+  .bigbtn .ic{font-size:clamp(30px,7vw,42px);line-height:1;}
+  .bigbtn b{display:block;font-size:clamp(18px,4.4vw,23px);}
+  .bigbtn span.sm{display:block;font-size:clamp(12px,3vw,15px);color:#cfd6ff;margin-top:2px;}
+  .arabic{font-family:"Noto Naskh Arabic","Amiri","Geeza Pro","Segoe UI",serif;font-size:clamp(34px,9vw,52px);line-height:1.5;color:var(--accent);direction:rtl;margin:4px 0 0;}
+  .translit{font-size:clamp(24px,6vw,34px);font-weight:bold;margin:2px 0 4px;}
+  .meaning{font-size:clamp(16px,4vw,20px);color:#dfe4ff;margin-bottom:8px;}
+  .whenlabel{font-size:14px;font-weight:bold;color:var(--accent);text-transform:uppercase;letter-spacing:.04em;margin-top:8px;}
+  .whenlist{list-style:none;margin:6px 0 0;padding:0;text-align:left;display:flex;flex-direction:column;gap:6px;}
+  .whenlist li{background:#20264d;border-radius:12px;padding:8px 12px;font-size:clamp(13px,3.4vw,16px);line-height:1.3;}
+  .row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px;}
+  .btn{font-family:inherit;font-weight:bold;font-size:clamp(15px,3.8vw,18px);border:none;border-radius:14px;padding:11px 18px;cursor:pointer;background:var(--panel2);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .btn.accent{background:var(--accent);color:#233;}
+  .btn:disabled{opacity:.45;cursor:default;}
+  .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
+  .dot{width:10px;height:10px;border-radius:50%;background:#4a5494;}
+  .dot.on{background:var(--accent);}
+  .scenario{font-size:clamp(40px,12vw,72px);line-height:1.1;margin:2px 0 6px;}
+  .qtext{font-size:clamp(16px,4.2vw,21px);font-weight:bold;line-height:1.35;}
+  .progress{font-size:14px;color:#cfd6ff;font-weight:bold;}
+  .answers{display:flex;flex-direction:column;gap:9px;width:min(94vw,480px);margin-top:4px;}
+  .opt{font-family:inherit;font-weight:bold;font-size:clamp(16px,4.4vw,20px);border:none;border-radius:16px;padding:13px 12px;cursor:pointer;background:var(--panel2);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .08s,background .15s;}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .opt.right{background:#2f5d3a;box-shadow:0 5px 0 #1d3d26;}
+  .opt.wrong{background:#5d2f3a;animation:shake .35s;}
+  .opt:disabled{opacity:.55;cursor:default;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .fb{font-size:clamp(14px,3.6vw,17px);font-weight:bold;min-height:24px;margin-top:4px;}
+  .fb.good{color:var(--ok);} .fb.bad{color:var(--bad);}
+  .learned{animation:bounceIn .35s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes bounceIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.6s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(300deg);opacity:.2;}}
+  @media (max-width:560px){
+    header{gap:7px;padding:8px 10px;}
+    .pill{padding:5px 10px;font-size:14px;}
+    main{padding:10px;gap:10px;}
+  }
+</style>
+<style>@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">⬅ Portal</a>
+  <h1 id="hdrTitle">🕌 Islamic Phrases</h1>
+  <span class="pill">⭐ <span id="stars">0</span></span>
+  <button class="pill" id="btnLang" title="Language">🌐 BS</button>
+  <button class="pill" id="btnSound" title="Sound">🔊</button>
+</header>
+<main id="main"></main>
+<script>
+'use strict';
+const LANG_KEY='kidsPortal.lang';
+const LANGS=['bs','sv','en'];
+function readLang(){try{const s=localStorage.getItem(LANG_KEY);if(LANGS.includes(s))return s;}catch(e){} return 'bs';}
+let lang=readLang();
+let soundOn=true; try{soundOn=localStorage.getItem('islamPhrasesSound')!=='0';}catch(e){}
+let screen='home', stars=0;
+
+const T={
+ en:{title:'Islamic Phrases', sub:'Learn what to say — and when to say it!',
+  learnBtn:'Learn the phrases', learnSub:'See each phrase, its meaning and when we say it',
+  quizBtn:'Quiz: What do I say?', quizSub:'Read the situation and pick the right phrase',
+  learnTitle:'📖 Learn the phrases', quizTitle:'🎯 What do I say?',
+  meaning:'Meaning', whenSay:'When do we say it?', listen:'🔊 Listen', prev:'◀ Back', next:'Next ▶',
+  question:'Question {a} of {b}', correct:'Correct! 🎉', wrong:'Not quite — try again!',
+  doneTitle:'Great job! 🎉', doneScore:'You got {a} of {b} right on the first try!',
+  playAgain:'🔁 Play again', backHome:'🏠 Home', toQuiz:'🎯 Start quiz', toLearn:'📖 Learn first',
+  soundOn:'Sound on', soundOff:'Sound off', langName:'EN', speakNote:'Tap to hear'},
+ bs:{title:'Islamske fraze', sub:'Nauči šta reći — i kada to reći!',
+  learnBtn:'Nauči fraze', learnSub:'Pogledaj svaku frazu, njeno značenje i kada se kaže',
+  quizBtn:'Kviz: Šta kažem?', quizSub:'Pročitaj situaciju i izaberi pravu frazu',
+  learnTitle:'📖 Nauči fraze', quizTitle:'🎯 Šta kažem?',
+  meaning:'Značenje', whenSay:'Kada to kažemo?', listen:'🔊 Poslušaj', prev:'◀ Nazad', next:'Dalje ▶',
+  question:'Pitanje {a} od {b}', correct:'Tačno! 🎉', wrong:'Nije baš — pokušaj ponovo!',
+  doneTitle:'Bravo! 🎉', doneScore:'Prvi put si tačno odgovorio/la na {a} od {b}!',
+  playAgain:'🔁 Igraj ponovo', backHome:'🏠 Početak', toQuiz:'🎯 Započni kviz', toLearn:'📖 Prvo nauči',
+  soundOn:'Zvuk uključen', soundOff:'Zvuk isključen', langName:'BS', speakNote:'Dodirni da čuješ'},
+ sv:{title:'Islamiska fraser', sub:'Lär dig vad du säger — och när du säger det!',
+  learnBtn:'Lär dig fraserna', learnSub:'Se varje fras, dess betydelse och när vi säger den',
+  quizBtn:'Frågesport: Vad säger jag?', quizSub:'Läs situationen och välj rätt fras',
+  learnTitle:'📖 Lär dig fraserna', quizTitle:'🎯 Vad säger jag?',
+  meaning:'Betydelse', whenSay:'När säger vi det?', listen:'🔊 Lyssna', prev:'◀ Tillbaka', next:'Nästa ▶',
+  question:'Fråga {a} av {b}', correct:'Rätt! 🎉', wrong:'Inte riktigt — försök igen!',
+  doneTitle:'Bra jobbat! 🎉', doneScore:'Du hade rätt på {a} av {b} på första försöket!',
+  playAgain:'🔁 Spela igen', backHome:'🏠 Start', toQuiz:'🎯 Starta frågesport', toLearn:'📖 Lär dig först',
+  soundOn:'Ljud på', soundOff:'Ljud av', langName:'SV', speakNote:'Tryck för att höra'}
+};
+function t(){ return T[lang]||T.en; }
+
+const PHRASES=[
+ {id:'bismillah', emoji:'🍽️', ar:'بِسْمِ ٱللَّهِ', tr:'Bismillah',
+  meaning:{en:'In the name of Allah', bs:'U ime Allaha', sv:'I Guds namn'},
+  when:{en:['Before eating or drinking 🍽️','Before reading the Quran 📖','Before entering the house 🏠','Before starting anything good ✨'],
+        bs:['Prije jela ili pića 🍽️','Prije učenja Kur\'ana 📖','Prije ulaska u kuću 🏠','Prije početka svakog dobrog posla ✨'],
+        sv:['Innan du äter eller dricker 🍽️','Innan du läser Koranen 📖','Innan du går in i huset 🏠','Innan du börjar med något gott ✨']}},
+ {id:'alhamdulillah', emoji:'😊', ar:'ٱلْحَمْدُ لِلَّهِ', tr:'Alhamdulillah',
+  meaning:{en:'All praise is for Allah', bs:'Sva hvala pripada Allahu', sv:'Allt lov tillhör Gud'},
+  when:{en:['After eating or drinking 😋','When someone asks how you are 🙂','When something good happens 🎁','After you sneeze 🤧'],
+        bs:['Poslije jela ili pića 😋','Kada te neko pita kako si 🙂','Kada se desi nešto lijepo 🎁','Poslije kihanja 🤧'],
+        sv:['Efter att du ätit eller druckit 😋','När någon frågar hur du mår 🙂','När något bra händer 🎁','Efter att du nyst 🤧']}},
+ {id:'allahuakbar', emoji:'🕌', ar:'ٱللَّهُ أَكْبَرُ', tr:'Allahu Akbar',
+  meaning:{en:'Allah is the Greatest', bs:'Allah je najveći', sv:'Gud är störst'},
+  when:{en:['When you start your prayer 🕌','In the call to prayer (adhan) 📣','During Eid celebration 🎉','When you see something amazing 🏔️'],
+        bs:['Kada počinješ namaz 🕌','U ezanu (pozivu na namaz) 📣','Na Bajram 🎉','Kada vidiš nešto zadivljujuće 🏔️'],
+        sv:['När du börjar din bön 🕌','I böneutropet (adhan) 📣','Under Eid-firandet 🎉','När du ser något fantastiskt 🏔️']}},
+ {id:'subhanallah', emoji:'🌈', ar:'سُبْحَانَ ٱللَّهِ', tr:'SubhanAllah',
+  meaning:{en:'Glory be to Allah', bs:'Slava Allahu', sv:'Ära vare Gud'},
+  when:{en:['When you see a beautiful rainbow 🌈','When you look at the stars 🌟','When you see a lovely flower 🌸','When you are amazed by nature 🌊'],
+        bs:['Kada vidiš prelijepu dugu 🌈','Kada gledaš zvijezde 🌟','Kada vidiš lijep cvijet 🌸','Kada se diviš prirodi 🌊'],
+        sv:['När du ser en vacker regnbåge 🌈','När du tittar på stjärnorna 🌟','När du ser en vacker blomma 🌸','När du förundras över naturen 🌊']}},
+ {id:'mashaallah', emoji:'🎨', ar:'مَاشَاءَ ٱللَّهُ', tr:'Masha\'Allah',
+  meaning:{en:'What Allah has willed', bs:'Šta je Allah htio', sv:'Det Gud har velat'},
+  when:{en:['When you see something nice in someone else 🎨','When a friend shows you their drawing 🖼️','When someone does something well 🏆'],
+        bs:['Kada vidiš nešto lijepo kod drugoga 🎨','Kada ti prijatelj pokaže svoj crtež 🖼️','Kada neko nešto dobro uradi 🏆'],
+        sv:['När du ser något fint hos någon annan 🎨','När en vän visar sin teckning 🖼️','När någon gör något bra 🏆']}},
+ {id:'inshaallah', emoji:'🗓️', ar:'إِنْ شَاءَ ٱللَّهُ', tr:'Insha\'Allah',
+  meaning:{en:'If Allah wills', bs:'Ako Allah da', sv:'Om Gud vill'},
+  when:{en:['When you talk about tomorrow or the future 🗓️','When you make a plan 📝','“Tomorrow we\'ll go to the park, Insha\'Allah!” 🛝'],
+        bs:['Kada govoriš o sutrašnjici ili budućnosti 🗓️','Kada praviš planove 📝','„Sutra idemo u park, ako Allah da!” 🛝'],
+        sv:['När du pratar om i morgon eller framtiden 🗓️','När du planerar något 📝','”I morgon går vi till parken, om Gud vill!” 🛝']}},
+ {id:'assalamualaikum', emoji:'👋', ar:'ٱلسَّلَامُ عَلَيْكُمْ', tr:'Assalamu Alaikum',
+  meaning:{en:'Peace be upon you', bs:'Mir s tobom', sv:'Fred vare med dig'},
+  when:{en:['When you meet someone 👋','When you enter the classroom 🏫','When you greet a friend or neighbour 🚪'],
+        bs:['Kada sretneš nekoga 👋','Kada ulaziš u učionicu 🏫','Kada pozdravljaš prijatelja ili komšiju 🚪'],
+        sv:['När du möter någon 👋','När du kommer in i klassrummet 🏫','När du hälsar på en vän eller granne 🚪']}},
+ {id:'waalaikumassalam', emoji:'🤝', ar:'وَعَلَيْكُمُ ٱلسَّلَامُ', tr:'Wa Alaikum Assalam',
+  meaning:{en:'And peace be upon you too', bs:'I mir s tobom', sv:'Och fred vare med dig'},
+  when:{en:['When someone greets you with Assalamu Alaikum 👋','When you answer a greeting at the door 🚪'],
+        bs:['Kada te neko pozdravi sa „Esselamu alejkum” 👋','Kada uzvraćaš pozdrav na vratima 🚪'],
+        sv:['När någon hälsar dig med Assalamu Alaikum 👋','När du besvarar en hälsning vid dörren 🚪']}},
+ {id:'astaghfirullah', emoji:'🙏', ar:'أَسْتَغْفِرُ ٱللَّهَ', tr:'Astaghfirullah',
+  meaning:{en:'I ask Allah for forgiveness', bs:'Tražim oprost od Allaha', sv:'Jag ber Gud om förlåtelse'},
+  when:{en:['When you do something wrong 🧸','When you make a mistake 😔','When you feel sorry for a bad choice 🙏'],
+        bs:['Kada uradiš nešto loše 🧸','Kada napraviš grešku 😔','Kada zažališ zbog loše odluke 🙏'],
+        sv:['När du gör något fel 🧸','När du råkar göra ett misstag 😔','När du ångrar ett dåligt val 🙏']}},
+ {id:'yarhamukallah', emoji:'🤧', ar:'يَرْحَمُكَ ٱللَّهُ', tr:'Yarhamukallah',
+  meaning:{en:'May Allah have mercy on you', bs:'Neka ti Allah bude milostiv', sv:'Må Gud vara dig nådig'},
+  when:{en:['When someone sneezes and says Alhamdulillah 🤧','When you hear a friend sneeze 🤧'],
+        bs:['Kada neko kihne i kaže Elhamdulillah 🤧','Kada čuješ prijatelja da kihne 🤧'],
+        sv:['När någon nyser och säger Alhamdulillah 🤧','När du hör en vän nysa 🤧']}},
+ {id:'jazakallahu', emoji:'🎁', ar:'جَزَاكَ ٱللَّهُ خَيْرًا', tr:'Jazakallahu Khairan',
+  meaning:{en:'May Allah reward you with goodness', bs:'Neka te Allah nagradi dobrom', sv:'Må Gud belöna dig med gott'},
+  when:{en:['When someone helps you 👟','When someone gives you something 🍪','To say a beautiful thank you 🎁'],
+        bs:['Kada ti neko pomogne 👟','Kada ti neko nešto pokloni 🍪','Kao lijepa zahvala 🎁'],
+        sv:['När någon hjälper dig 👟','När någon ger dig något 🍪','Som ett fint tack 🎁']}}
+];
+function phraseById(id){ return PHRASES.find(p=>p.id===id); }
+
+const SCENARIOS=[
+ {e:'🍽️', ans:'bismillah', text:{en:'You sit down to eat your lunch. What do you say?', bs:'Sjedaš za stol da jedeš ručak. Šta kažeš?', sv:'Du sätter dig för att äta lunch. Vad säger du?'}},
+ {e:'🥛', ans:'bismillah', text:{en:'You are about to drink a glass of water. What do you say?', bs:'Spremaš se da popiješ čašu vode. Šta kažeš?', sv:'Du ska just dricka ett glas vatten. Vad säger du?'}},
+ {e:'📖', ans:'bismillah', text:{en:'You open the Quran to read. What do you say?', bs:'Otvaraš Kur\'an da čitaš. Šta kažeš?', sv:'Du öppnar Koranen för att läsa. Vad säger du?'}},
+ {e:'🏠', ans:'bismillah', text:{en:'You are about to walk into your house. What do you say?', bs:'Spremaš se da uđeš u svoju kuću. Šta kažeš?', sv:'Du ska precis gå in i huset. Vad säger du?'}},
+
+ {e:'😋', ans:'alhamdulillah', text:{en:'You finished your meal and feel full. What do you say?', bs:'Završio si obrok i sit si. Šta kažeš?', sv:'Du har ätit klart och är mätt. Vad säger du?'}},
+ {e:'🙂', ans:'alhamdulillah', text:{en:'A friend asks: “How are you?” What do you say?', bs:'Prijatelj pita: „Kako si?” Šta kažeš?', sv:'En vän frågar: ”Hur mår du?” Vad säger du?'}},
+ {e:'🤧', ans:'alhamdulillah', text:{en:'You sneeze. What do you say?', bs:'Kihneš. Šta kažeš?', sv:'Du nyser. Vad säger du?'}},
+ {e:'🎁', ans:'alhamdulillah', text:{en:'You got a present you love. What do you say?', bs:'Dobio si poklon koji voliš. Šta kažeš?', sv:'Du fick en present du älskar. Vad säger du?'}},
+
+ {e:'🕌', ans:'allahuakbar', text:{en:'You are about to start your prayer. What do you say?', bs:'Spremaš se da počneš namaz. Šta kažeš?', sv:'Du ska just börja din bön. Vad säger du?'}},
+ {e:'🎉', ans:'allahuakbar', text:{en:'It is Eid, the big celebration. What do you say?', bs:'Bajram je, veliki praznik. Šta kažeš?', sv:'Det är Eid, den stora högtiden. Vad säger du?'}},
+ {e:'🏔️', ans:'allahuakbar', text:{en:'You see a huge mountain. What do you say?', bs:'Vidiš ogromnu planinu. Šta kažeš?', sv:'Du ser ett enormt berg. Vad säger du?'}},
+
+ {e:'🌈', ans:'subhanallah', text:{en:'You see a beautiful rainbow in the sky. What do you say?', bs:'Vidiš prelijepu dugu na nebu. Šta kažeš?', sv:'Du ser en vacker regnbåge på himlen. Vad säger du?'}},
+ {e:'🌟', ans:'subhanallah', text:{en:'You look up at the starry night sky. What do you say?', bs:'Gledaš u zvjezdano noćno nebo. Šta kažeš?', sv:'Du tittar upp på den stjärnklara natthimlen. Vad säger du?'}},
+ {e:'🌸', ans:'subhanallah', text:{en:'You find a lovely little flower. What do you say?', bs:'Nađeš prelijep mali cvijet. Šta kažeš?', sv:'Du hittar en vacker liten blomma. Vad säger du?'}},
+
+ {e:'🎨', ans:'mashaallah', text:{en:'Your friend shows you a drawing they made. What do you say?', bs:'Prijatelj ti pokazuje crtež koji je nacrtao. Šta kažeš?', sv:'Din vän visar en teckning som hen har gjort. Vad säger du?'}},
+ {e:'🚲', ans:'mashaallah', text:{en:'Your brother got a brand-new bike. What do you say?', bs:'Tvoj brat je dobio potpuno novi bicikl. Šta kažeš?', sv:'Din bror fick en alldeles ny cykel. Vad säger du?'}},
+ {e:'🏆', ans:'mashaallah', text:{en:'Your friend wins the race. What do you say?', bs:'Tvoj prijatelj pobjeđuje na trci. Šta kažeš?', sv:'Din vän vinner loppet. Vad säger du?'}},
+
+ {e:'🛝', ans:'inshaallah', text:{en:'You say: “Tomorrow we will go to the park!” What do you add?', bs:'Kažeš: „Sutra idemo u park!” Šta dodaš?', sv:'Du säger: ”I morgon går vi till parken!” Vad lägger du till?'}},
+ {e:'👵', ans:'inshaallah', text:{en:'Mum says: “We will visit Grandma next week.” What does she add?', bs:'Mama kaže: „Sljedeće sedmice idemo baki.” Šta doda?', sv:'Mamma säger: ”Nästa vecka besöker vi mormor.” Vad lägger hon till?'}},
+ {e:'📚', ans:'inshaallah', text:{en:'You plan to finish your homework after playing. What do you say?', bs:'Planiraš završiti domaći poslije igre. Šta kažeš?', sv:'Du planerar att göra klart läxan efter att du lekt. Vad säger du?'}},
+
+ {e:'🚪', ans:'assalamualaikum', text:{en:'You meet your neighbour at the door. What do you say?', bs:'Sretneš komšiju na vratima. Šta kažeš?', sv:'Du möter din granne vid dörren. Vad säger du?'}},
+ {e:'🏫', ans:'assalamualaikum', text:{en:'You arrive at the classroom in the morning. What do you say?', bs:'Ujutro dolaziš u učionicu. Šta kažeš?', sv:'Du kommer till klassrummet på morgonen. Vad säger du?'}},
+
+ {e:'👋', ans:'waalaikumassalam', text:{en:'Your friend says to you: “Assalamu Alaikum!” What do you answer?', bs:'Prijatelj ti kaže: „Esselamu alejkum!” Šta odgovoriš?', sv:'Din vän säger till dig: ”Assalamu Alaikum!” Vad svarar du?'}},
+ {e:'🚪', ans:'waalaikumassalam', text:{en:'Auntie greets you at the door: “Assalamu Alaikum!” What do you answer?', bs:'Teta te pozdravi na vratima: „Esselamu alejkum!” Šta odgovoriš?', sv:'Auntie hälsar vid dörren: ”Assalamu Alaikum!” Vad svarar du?'}},
+
+ {e:'🧸', ans:'astaghfirullah', text:{en:'You accidentally break your brother\'s toy. What do you say?', bs:'Slučajno slomiš bratovu igračku. Šta kažeš?', sv:'Du råkar ha sönder din brors leksak. Vad säger du?'}},
+ {e:'😔', ans:'astaghfirullah', text:{en:'You say something unkind to a friend. What do you say now?', bs:'Kažeš nešto ružno prijatelju. Šta sada kažeš?', sv:'Du säger något elakt till en vän. Vad säger du nu?'}},
+ {e:'🧹', ans:'astaghfirullah', text:{en:'You forgot to do your chores. What do you say?', bs:'Zaboravio si završiti svoje obaveze. Šta kažeš?', sv:'Du glömde att göra dina sysslor. Vad säger du?'}},
+
+ {e:'🤧', ans:'yarhamukallah', text:{en:'Your friend sneezes and says “Alhamdulillah”. What do you say?', bs:'Prijatelj kihne i kaže „Elhamdulillah”. Šta kažeš?', sv:'Din vän nyser och säger ”Alhamdulillah”. Vad säger du?'}},
+ {e:'🤧', ans:'yarhamukallah', text:{en:'Your little brother sneezes and says “Alhamdulillah”. What do you say?', bs:'Mlađi brat kihne i kaže „Elhamdulillah”. Šta kažeš?', sv:'Din lillebror nyser och säger ”Alhamdulillah”. Vad säger du?'}},
+
+ {e:'👟', ans:'jazakallahu', text:{en:'Your teacher helps you tie your shoes. What do you say?', bs:'Učiteljica ti pomogne zavezati patike. Šta kažeš?', sv:'Din lärare hjälper dig knyta skorna. Vad säger du?'}},
+ {e:'🍪', ans:'jazakallahu', text:{en:'Your friend shares their cookies with you. What do you say?', bs:'Prijatelj podijeli keks sa tobom. Šta kažeš?', sv:'Din vän delar sina kakor med dig. Vad säger du?'}},
+ {e:'🔧', ans:'jazakallahu', text:{en:'Dad helps you fix your bike. What do you say?', bs:'Tata ti pomogne popraviti bicikl. Šta kažeš?', sv:'Pappa hjälper dig laga cykeln. Vad säger du?'}}
+];
+
+/* ---------- audio ---------- */
+let AC=null;
+function initAudio(){ if(AC) return; try{ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){} }
+window.addEventListener('pointerdown', initAudio);
+function tone(f,d=.1,t='sine',g=.14,s=null){
+  if(!soundOn||!AC) return;
+  try{
+    const n=AC.currentTime, o=AC.createOscillator(), gg=AC.createGain();
+    o.type=t; o.frequency.setValueAtTime(f,n); if(s) o.frequency.exponentialRampToValueAtTime(s,n+d);
+    gg.gain.setValueAtTime(.0001,n); gg.gain.exponentialRampToValueAtTime(g,n+.01); gg.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(gg); gg.connect(AC.destination); o.start(n); o.stop(n+d+.03);
+  }catch(e){}
+}
+const sfx={ click(){tone(520,.06,'triangle',.1);}, ok(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.16),i*90));}, bad(){tone(210,.15,'sawtooth',.08,150);} };
+function speak(text){
+  if(!soundOn) return;
+  try{
+    if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang = lang==='bs'?'bs-BA':(lang==='sv'?'sv-SE':'en-US');
+    u.rate=.85; u.pitch=1.05;
+    const prefs=lang==='bs'?['bs-ba','hr','sr']:lang==='sv'?['sv-se','sv']:['en-us','en-gb','en'];
+    const voices=speechSynthesis.getVoices()||[];
+    for(const p of prefs){ const v=voices.find(v=>{const vl=(v.lang||'').toLowerCase().replace('_','-'); return vl===p||vl.split('-')[0]===p.split('-')[0];}); if(v){u.voice=v;break;} }
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function confetti(){
+  const bits=['⭐','✨','🎉','💛','🌟','🕌']; initAudio();
+  for(let i=0;i<18;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=bits[Math.floor(Math.random()*bits.length)]; s.style.left=(5+Math.random()*90)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2100); }
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- screens ---------- */
+let learnIdx=0;
+let quiz={list:[], idx:0, firstTry:0, answered:false};
+let lastResult={a:0,b:0};
+
+function setHeader(){
+  t_;
+  document.getElementById('hdrTitle').textContent='🕌 '+t().title;
+  document.getElementById('btnLang').textContent='🌐 '+t().langName;
+  document.getElementById('btnSound').textContent=soundOn?'🔊':'🔇';
+  document.title='🕌 '+t().title;
+}
+function render(){
+  setHeader();
+  const main=document.getElementById('main');
+  main.innerHTML='';
+  if(screen==='home') renderHome(main);
+  else if(screen==='learn') renderLearn(main);
+  else if(screen==='quiz') renderQuiz(main);
+  else if(screen==='done') renderDone(main);
+  main.scrollTop=0;
+}
+function renderHome(main){
+  const L=t();
+  main.innerHTML=
+    '<div class="panel learned"><div style="font-size:clamp(44px,13vw,72px)">🕌</div><h2>'+esc(L.title)+'</h2><p class="sub">'+esc(L.sub)+'</p></div>'+
+    '<button class="bigbtn" id="bLearn"><span class="ic">📖</span><span><b>'+esc(L.learnBtn)+'</b><span class="sm">'+esc(L.learnSub)+'</span></span></button>'+
+    '<button class="bigbtn" id="bQuiz"><span class="ic">🎯</span><span><b>'+esc(L.quizBtn)+'</b><span class="sm">'+esc(L.quizSub)+'</span></span></button>';
+  document.getElementById('bLearn').onclick=()=>{ sfx.click(); screen='learn'; learnIdx=0; render(); };
+  document.getElementById('bQuiz').onclick=()=>{ sfx.click(); startQuiz(); };
+}
+function renderLearn(main){
+  const L=t(), p=PHRASES[learnIdx], when=p.when[lang]||p.when.en;
+  main.innerHTML=
+    '<div class="panel learned" id="card">'+
+      '<div class="progress">'+(learnIdx+1)+' / '+PHRASES.length+'</div>'+
+      '<div class="arabic">'+p.ar+'</div>'+
+      '<div class="translit">'+p.emoji+' '+esc(p.tr)+'</div>'+
+      '<div class="meaning"><b>'+esc(L.meaning)+':</b> '+esc(p.meaning[lang]||p.meaning.en)+'</div>'+
+      '<div class="whenlabel">'+esc(L.whenSay)+'</div>'+
+      '<ul class="whenlist">'+when.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul>'+
+      '<div class="row"><button class="btn" id="bListen">'+esc(L.listen)+'</button></div>'+
+      '<div class="row"><button class="btn" id="bPrev" '+(learnIdx===0?'disabled':'')+'>'+esc(L.prev)+'</button>'+
+      '<button class="btn accent" id="bNext">'+esc(L.next)+'</button></div>'+
+      '<div class="dots">'+PHRASES.map((_,i)=>'<span class="dot'+(i===learnIdx?' on':'')+'"></span>').join('')+'</div>'+
+      '<div class="row"><button class="btn" id="bToQuiz">'+esc(L.toQuiz)+'</button></div>'+
+    '</div>';
+  document.getElementById('bListen').onclick=()=>{ initAudio(); speak(p.tr); };
+  document.getElementById('bPrev').onclick=()=>{ if(learnIdx>0){ learnIdx--; sfx.click(); render(); } };
+  document.getElementById('bNext').onclick=()=>{ if(learnIdx<PHRASES.length-1){ learnIdx++; sfx.click(); render(); } else { startQuiz(); } };
+  document.getElementById('bToQuiz').onclick=()=>{ sfx.click(); startQuiz(); };
+}
+function startQuiz(){
+  const ids=shuffle(PHRASES.map(p=>p.id)).slice(0,8);
+  const list=[];
+  for(const id of ids){
+    const pool=SCENARIOS.filter(s=>s.ans===id);
+    const sc=pool[Math.floor(Math.random()*pool.length)];
+    const others=shuffle(PHRASES.map(p=>p.id).filter(x=>x!==id)).slice(0,2);
+    const options=shuffle([id].concat(others));
+    list.push({sc, id, options});
+  }
+  quiz={list, idx:0, firstTry:0, answered:false};
+  screen='quiz'; render();
+}
+function renderQuiz(main){
+  const L=t();
+  if(quiz.idx>=quiz.list.length){ lastResult={a:quiz.firstTry,b:quiz.list.length}; screen='done'; render(); return; }
+  const q=quiz.list[quiz.idx];
+  const sc=q.sc;
+  main.innerHTML=
+    '<div class="panel" id="qcard">'+
+      '<div class="progress">'+esc(L.question.replace('{a}',quiz.idx+1).replace('{b}',quiz.list.length))+'</div>'+
+      '<div class="scenario">'+sc.e+'</div>'+
+      '<div class="qtext">'+esc(sc.text[lang]||sc.text.en)+'</div>'+
+    '</div>'+
+    '<div class="answers" id="answers">'+
+      q.options.map(id=>'<button class="opt" data-id="'+id+'">'+esc(phraseById(id).tr)+'</button>').join('')+
+    '</div>'+
+    '<div class="fb" id="fb"></div>'+
+    '<div class="row" id="nextRow" style="display:none"><button class="btn accent" id="bNextQ">'+esc(L.next)+'</button></div>';
+  quiz.answered=false; quiz.missed=false;
+  document.querySelectorAll('#answers .opt').forEach(btn=>{
+    btn.onclick=()=>{
+      if(quiz.answered) return;
+      initAudio();
+      const id=btn.dataset.id;
+      if(id===q.id){
+        quiz.answered=true;
+        if(!quiz.missed){ quiz.firstTry++; stars++; document.getElementById('stars').textContent=stars; }
+        btn.classList.add('right');
+        document.querySelectorAll('#answers .opt').forEach(b=>b.disabled=true);
+        document.getElementById('fb').className='fb good';
+        document.getElementById('fb').textContent=L.correct+' — '+phraseById(q.id).tr+': '+((phraseById(q.id).meaning[lang]||phraseById(q.id).meaning.en));
+        sfx.ok(); confetti(); speak(phraseById(q.id).tr);
+        document.getElementById('nextRow').style.display='flex';
+        document.getElementById('bNextQ').onclick=()=>{ sfx.click(); quiz.idx++; render(); };
+      }else{
+        quiz.missed=true;
+        btn.classList.add('wrong'); btn.disabled=true;
+        document.getElementById('fb').className='fb bad';
+        document.getElementById('fb').textContent=L.wrong;
+        sfx.bad();
+        setTimeout(()=>btn.classList.remove('wrong'),400);
+      }
+    };
+  });
+}
+function renderDone(main){
+  const L=t();
+  const pct=lastResult.b?lastResult.a/lastResult.b:0;
+  const medal=pct>=.9?'🏆':pct>=.6?'🌟':'💪';
+  main.innerHTML=
+    '<div class="panel learned">'+
+      '<div style="font-size:clamp(48px,14vw,80px)">'+medal+'</div>'+
+      '<h2>'+esc(L.doneTitle)+'</h2>'+
+      '<p class="sub">'+esc(L.doneScore.replace('{a}',lastResult.a).replace('{b}',lastResult.b))+'</p>'+
+      '<div class="row"><button class="btn accent" id="bAgain">'+esc(L.playAgain)+'</button></div>'+
+      '<div class="row"><button class="btn" id="bLearn2">'+esc(L.toLearn)+'</button><button class="btn" id="bHome2">'+esc(L.backHome)+'</button></div>'+
+    '</div>';
+  if(pct>=.6){ sfx.ok(); confetti(); }
+  document.getElementById('bAgain').onclick=()=>{ sfx.click(); startQuiz(); };
+  document.getElementById('bLearn2').onclick=()=>{ sfx.click(); screen='learn'; learnIdx=0; render(); };
+  document.getElementById('bHome2').onclick=()=>{ sfx.click(); screen='home'; render(); };
+}
+
+/* ---------- header controls ---------- */
+document.getElementById('btnLang').onclick=()=>{
+  const i=LANGS.indexOf(lang); lang=LANGS[(i+1)%LANGS.length];
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  sfx.click(); render();
+};
+document.getElementById('btnSound').onclick=()=>{
+  soundOn=!soundOn;
+  try{ localStorage.setItem('islamPhrasesSound', soundOn?'1':'0'); }catch(e){}
+  if(!soundOn && 'speechSynthesis' in window){ try{speechSynthesis.cancel();}catch(e){} }
+  setHeader();
+};
+window.addEventListener('storage',e=>{ if(e.key===LANG_KEY && LANGS.includes(e.newValue) && e.newValue!==lang){ lang=e.newValue; render(); } });
+function t_(){ /* reserved */ }
+
+/* test hook */
+window.__islamic={
+  get lang(){return lang;}, get screen(){return screen;}, setLang(l){ if(LANDS_ok(l)){ lang=l; render(); } },
+  phrases:PHRASES, scenarios:SCENARIOS,
+  learn(i){ screen='learn'; learnIdx=i||0; render(); },
+  startQuiz, goHome(){ screen='home'; render(); },
+  quizState(){ return {idx:quiz.idx, total:quiz.list.length, firstTry:quiz.firstTry, answered:quiz.answered, current:quiz.list[quiz.idx]?{id:quiz.list[quiz.idx].id, options:quiz.list[quiz.idx].options, text:quiz.list[quiz.idx].sc.text[lang]}:null}; },
+  answer(id){ const b=document.querySelector('#answers .opt[data-id="'+id+'"]'); if(b && !b.disabled){ b.click(); return true; } return false; },
+  next(){ const b=document.getElementById('bNextQ'); if(b && document.getElementById('nextRow').style.display!=='none'){ b.click(); return true; } return false; }
+};
+function LANDS_ok(l){ return LANGS.includes(l); }
+
+/* boot */
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+</body>
+</html>

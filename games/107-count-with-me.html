@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head><meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="theme-color" content="#0f1230"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>🍎 Count with Me</title>
+<style>
+  :root{--bg:#1e2340;--panel:#2a3160;--panel2:#363f7a;--text:#f3f5ff;--accent:#ffd93d;--ok:#8ef0a3;--bad:#ff8b7b;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:radial-gradient(circle at 50% 0%,#2b3270 0%,var(--bg) 62%);color:var(--text);font-family:"Comic Sans MS","Comic Sans",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+  header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#151a33;flex-wrap:wrap;}
+  header h1{font-size:clamp(17px,3vmin,26px);margin:0;flex:1;min-width:120px;}
+  a.back{color:var(--accent);text-decoration:none;font-weight:bold;font-size:17px;}
+  .pill{background:var(--panel);border:2px solid transparent;border-radius:999px;padding:6px 13px;font-weight:bold;font-family:inherit;color:var(--text);font-size:15px;}
+  button.pill{cursor:pointer;}
+  main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;width:100%;}
+  .panel{background:var(--panel);border-radius:22px;padding:16px 18px;width:min(94vw,560px);box-shadow:0 10px 26px rgba(0,0,0,.3);text-align:center;}
+  h2{margin:0 0 6px;font-size:clamp(20px,4.8vw,28px);}
+  p.sub{margin:0;color:#dfe4ff;font-size:clamp(14px,3.4vw,17px);}
+  .levels{display:flex;flex-direction:column;gap:12px;width:min(94vw,520px);}
+  .lvl{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:none;border-radius:20px;padding:14px 16px;color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.3);}
+  .lvl:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.3);}
+  .lvl .ic{font-size:clamp(28px,7vw,38px);line-height:1;}
+  .lvl b{display:block;font-size:clamp(20px,5vw,26px);}
+  .lvl span.sm{display:block;font-size:clamp(12px,3vw,15px);color:#e6e9ff;margin-top:2px;}
+  .lvl.d1{background:#2f6b4a;} .lvl.d2{background:#8a7422;} .lvl.d3{background:#9a5a2a;} .lvl.d4{background:#8a2f3e;}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(96vw,600px);}
+  .chips{display:flex;gap:5px;}
+  .rchip{width:22px;height:22px;border-radius:50%;background:#3a4380;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;}
+  .rchip.done{background:#2f5d3a;} .rchip.cur{outline:2px solid var(--accent);}
+  .lvlname{font-weight:bold;font-size:15px;color:#cfd6ff;}
+  .btn{font-family:inherit;font-weight:bold;font-size:clamp(14px,3.6vw,17px);border:none;border-radius:14px;padding:10px 15px;cursor:pointer;background:var(--panel2);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.3);}
+  .btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .btn.accent{background:var(--accent);color:#233;}
+  .btn.hidden{visibility:hidden;}
+  .prompt{font-size:clamp(16px,4.4vw,22px);font-weight:bold;text-align:center;max-width:620px;min-height:26px;}
+  .scene{background:#151a33;border-radius:22px;width:min(96vw,620px);padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;box-shadow:inset 0 0 40px rgba(0,0,0,.25);min-height:120px;}
+  .item{position:relative;border:none;background:#20264d;border-radius:16px;padding:8px;cursor:pointer;font-family:inherit;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .12s,background .15s;}
+  .item:active{transform:scale(.94);}
+  .item .em{font-size:clamp(30px,7.5vw,48px);pointer-events:none;transition:transform .15s,filter .15s;}
+  .item.done{background:#2f4f52;}
+  .item.done .em{filter:saturate(.65);}
+  .item .badge{position:absolute;top:-8px;right:-8px;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--accent);color:#233;font-weight:bold;font-size:clamp(14px,3.6vw,18px);display:none;align-items:center;justify-content:center;}
+  .item.done .badge{display:flex;animation:pop .25s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+  .item.bounce .em{animation:bounce .3s;}
+  @keyframes bounce{0%{transform:scale(1)}45%{transform:scale(1.35) rotate(8deg)}100%{transform:scale(1)}}
+  .bundle{background:#20264d;border-radius:18px;padding:12px;border:none;cursor:pointer;font-family:inherit;position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:2px 4px;box-shadow:0 4px 0 rgba(0,0,0,.28);transition:transform .12s,background .15s;}
+  .bundle:active{transform:scale(.96);}
+  .bundle .em{font-size:clamp(20px,4.4vw,30px);line-height:1.15;pointer-events:none;}
+  .bundle .badge{position:absolute;top:-8px;right:-8px;min-width:30px;height:30px;padding:0 7px;border-radius:999px;background:var(--accent);color:#233;font-weight:bold;font-size:clamp(14px,3.4vw,18px);display:none;align-items:center;justify-content:center;}
+  .bundle.done{background:#2f4f52;}
+  .bundle.done .badge{display:flex;animation:pop .25s cubic-bezier(.34,1.56,.64,1);}
+  .bundle.done .em{filter:saturate(.65);}
+  .counter{display:flex;align-items:baseline;justify-content:center;gap:12px;min-height:46px;}
+  .counter .big{font-size:clamp(38px,10vw,56px);font-weight:bold;color:var(--accent);line-height:1;}
+  .counter .word{font-size:clamp(20px,5vw,28px);font-weight:bold;color:#fff;}
+  .answers{display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));gap:10px;width:min(94vw,480px);}
+  .answers.three{grid-template-columns:repeat(3,minmax(90px,1fr));}
+  .opt{font-family:inherit;font-weight:bold;font-size:clamp(26px,7vw,36px);border:none;border-radius:16px;padding:12px 8px;cursor:pointer;background:var(--panel2);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .08s,background .15s;}
+  .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
+  .opt.right{background:#2f5d3a;box-shadow:0 5px 0 #1d3d26;}
+  .opt.wrong{background:#5d2f3a;animation:shake .35s;}
+  .opt:disabled{opacity:.5;cursor:default;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .fb{font-size:clamp(15px,3.8vw,18px);font-weight:bold;min-height:24px;text-align:center;max-width:620px;}
+  .fb.good{color:var(--ok);} .fb.bad{color:var(--bad);}
+  .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.6s linear forwards;}
+  @keyframes fall{to{transform:translateY(105vh) rotate(300deg);opacity:.2;}}
+  .hide{display:none !important;}
+  @media (max-width:560px){
+    header{gap:7px;padding:8px 10px;}
+    .pill{padding:5px 10px;font-size:14px;}
+    main{padding:10px;gap:9px;}
+    .scene{padding:10px;gap:7px;}
+  }
+  @media (max-height:430px){
+    main{gap:6px;padding:8px;}
+    .scene{min-height:80px;padding:8px;}
+  }
+</style>
+<style>@media (min-width:1700px){body{zoom:1.3;min-height:calc(100vh / 1.3);min-height:calc(100dvh / 1.3);}}@media (min-width:2300px){body{zoom:1.45;min-height:calc(100vh / 1.45);min-height:calc(100dvh / 1.45);}}</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">⬅ Portal</a>
+  <h1 id="hdrTitle">🍎 Count with Me</h1>
+  <span class="pill">⭐ <span id="stars">0</span></span>
+  <button class="pill" id="btnLang" title="Language">🌐 BS</button>
+  <button class="pill" id="btnSound" title="Sound">🔊</button>
+</header>
+<main id="main"></main>
+<script>
+'use strict';
+const LANG_KEY='kidsPortal.lang';
+const LANGS=['bs','sv','en'];
+function readLang(){try{const s=localStorage.getItem(LANG_KEY);if(LANGS.includes(s))return s;}catch(e){} return 'bs';}
+let lang=readLang();
+let soundOn=true; try{soundOn=localStorage.getItem('countWithMeSound')!=='0';}catch(e){}
+
+const T={
+ en:{title:'Count with Me', pick:'Pick a level', pickSub:'Tap each thing to count it — then say how many!',
+  d1s:'Start here — count up to 10', d2s:'Count from 10 to 20', d3s:'Tens and ones', d4s:'Big numbers: tens and ones',
+  tapItems:'Tap each {x} to count them!', tapBundles:'Tap each bundle of ten, then the ones!',
+  howMany:'How many {m}?', round:'Round {a} of {b}', countAgain:'🔄 Count again',
+  good:'Yes! {n} {m} — {w}! 🎉', bad:'Not that one. Count again!',
+  doneTitle:'You did it! 🎉', doneScore:'You counted {a} of {b} right on the first try!',
+  playAgain:'🔁 Play again', changeLevel:'📋 Levels', total:'Total',
+  hintBundles:'Every full bundle has 10!', listenAgain:'🔊 Say it again'},
+ bs:{title:'Broji sa mnom', pick:'Izaberi nivo', pickSub:'Dodirni svaku stvar da je prebrojiš — pa reci koliko ih je!',
+  d1s:'Počni ovdje — broji do 10', d2s:'Broji od 10 do 20', d3s:'Desetice i jedinice', d4s:'Veliki brojevi: desetice i jedinice',
+  tapItems:'Dodirni {x} i broji!', tapBundles:'Dodirni svaku deseticu, pa onda jedinice!',
+  howMany:'Koliko ima {m}?', round:'Krug {a} od {b}', countAgain:'🔄 Broji ponovo',
+  good:'Da! {n} {m} — {w}! 🎉', bad:'Nije taj broj. Broji ponovo!',
+  doneTitle:'Uspio si! 🎉', doneScore:'Prvi put si tačno prebrojao/la {a} od {b}!',
+  playAgain:'🔁 Igraj ponovo', changeLevel:'📋 Nivoi', total:'Ukupno',
+  hintBundles:'Svaka puna desetica ima 10!', listenAgain:'🔊 Ponovi'},
+ sv:{title:'Räkna med mig', pick:'Välj en nivå', pickSub:'Tryck på varje sak för att räkna — säg sedan hur många!',
+  d1s:'Börja här — räkna till 10', d2s:'Räkna från 10 till 20', d3s:'Tiotal och ental', d4s:'Stora tal: tiotal och ental',
+  tapItems:'Tryck på varje {x} och räkna!', tapBundles:'Tryck på varje tiogrupp, sedan entalen!',
+  howMany:'Hur många {m}?', round:'Omgång {a} av {b}', countAgain:'🔄 Räkna igen',
+  good:'Ja! {n} {m} — {w}! 🎉', bad:'Inte den siffran. Räkna igen!',
+  doneTitle:'Du klarade det! 🎉', doneScore:'Du räknade rätt på {a} av {b} på första försöket!',
+  playAgain:'🔁 Spela igen', changeLevel:'📋 Nivåer', total:'Totalt',
+  hintBundles:'Varje full grupp har 10!', listenAgain:'🔊 Säg igen'}
+};
+function t(){ return T[lang]||T.en; }
+
+const DIFFS=[
+ {id:'1-10', cls:'d1', emoji:'🟢', n:1, min:1, max:10, rounds:5, mode:'ones'},
+ {id:'10-20', cls:'d2', emoji:'🟡', n:2, min:10, max:20, rounds:5, mode:'ones'},
+ {id:'20-50', cls:'d3', emoji:'🟠', n:3, min:20, max:50, rounds:5, mode:'bundles'},
+ {id:'50-100', cls:'d4', emoji:'🔴', n:4, min:50, max:100, rounds:5, mode:'bundles'}
+];
+
+const OBJECTS=[
+ {e:'🍎', en:{one:'apple',many:'apples'}, bs:{one:'jabuka',each:'svaku jabuku',many:'jabuka'}, sv:{one:'äpple',many:'äpplen'}},
+ {e:'🍌', en:{one:'banana',many:'bananas'}, bs:{one:'banana',each:'svaku bananu',many:'banana'}, sv:{one:'banan',many:'bananer'}},
+ {e:'🍓', en:{one:'strawberry',many:'strawberries'}, bs:{one:'jagoda',each:'svaku jagodu',many:'jagoda'}, sv:{one:'jordgubbe',many:'jordgubbar'}},
+ {e:'⭐', en:{one:'star',many:'stars'}, bs:{one:'zvijezda',each:'svaku zvijezdu',many:'zvijezda'}, sv:{one:'stjärna',many:'stjärnor'}},
+ {e:'⚽', en:{one:'ball',many:'balls'}, bs:{one:'lopta',each:'svaku loptu',many:'lopti'}, sv:{one:'boll',many:'bollar'}},
+ {e:'🎈', en:{one:'balloon',many:'balloons'}, bs:{one:'balon',each:'svaki balon',many:'balona'}, sv:{one:'ballong',many:'ballonger'}},
+ {e:'🐥', en:{one:'chick',many:'chicks'}, bs:{one:'pilić',each:'svakog pilića',many:'pilića'}, sv:{one:'kyckling',many:'kycklingar'}},
+ {e:'🍪', en:{one:'cookie',many:'cookies'}, bs:{one:'keks',each:'svaki keks',many:'keksa'}, sv:{one:'kaka',many:'kakor'}},
+ {e:'🐞', en:{one:'ladybug',many:'ladybugs'}, bs:{one:'bubamara',each:'svaku bubamaru',many:'bubamara'}, sv:{one:'nyckelpiga',many:'nyckelpigor'}},
+ {e:'🚗', en:{one:'car',many:'cars'}, bs:{one:'auto',each:'svaki auto',many:'auta'}, sv:{one:'bil',many:'bilar'}}
+];
+function many(obj){ const o=obj[lang]||obj.en; return o.many; }
+function oneW(obj){ const o=obj[lang]||obj.en; return o.one || o.many; }
+function eachW(obj){ const o=obj[lang]||obj.en; return lang==='bs' ? o.each : o.one; }
+
+/* ---------- number words ---------- */
+const NW={
+ en:{ small:['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'],
+   tens:{2:'twenty',3:'thirty',4:'forty',5:'fifty',6:'sixty',7:'seventy',8:'eighty',9:'ninety'}, hundred:'one hundred', sep:'-' },
+ bs:{ small:['nula','jedan','dva','tri','četiri','pet','šest','sedam','osam','devet','deset','jedanaest','dvanaest','trinaest','četrnaest','petnaest','šesnaest','sedamnaest','osamnaest','devetnaest','dvadeset'],
+   tens:{2:'dvadeset',3:'trideset',4:'četrdeset',5:'pedeset',6:'šezdeset',7:'sedamdeset',8:'osamdeset',9:'devedeset'}, hundred:'sto', sep:' ' },
+ sv:{ small:['noll','ett','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton','tjugo'],
+   tens:{2:'tjugo',3:'trettio',4:'fyrtio',5:'femtio',6:'sextio',7:'sjuttio',8:'åttio',9:'nittio'}, hundred:'hundra', sep:'' }
+};
+function numWord(n){
+  const W=NW[lang]||NW.en;
+  if(n<20) return W.small[n];
+  if(n===20) return W.small[20];
+  if(n===100) return W.hundred;
+  if(n<100){ const tt=Math.floor(n/10), o=n%10; return W.tens[tt] + (o? W.sep + W.small[o] : ''); }
+  return String(n);
+}
+
+/* ---------- audio ---------- */
+let AC=null;
+function initAudio(){ if(AC) return; try{ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){} }
+window.addEventListener('pointerdown', initAudio);
+function tone(f,d=.09,t='sine',g=.13,s=null){
+  if(!soundOn||!AC) return;
+  try{
+    const n=AC.currentTime, o=AC.createOscillator(), gg=AC.createGain();
+    o.type=t; o.frequency.setValueAtTime(f,n); if(s) o.frequency.exponentialRampToValueAtTime(s,n+d);
+    gg.gain.setValueAtTime(.0001,n); gg.gain.exponentialRampToValueAtTime(g,n+.01); gg.gain.exponentialRampToValueAtTime(.0001,n+d);
+    o.connect(gg); gg.connect(AC.destination); o.start(n); o.stop(n+d+.03);
+  }catch(e){}
+}
+const sfx={
+  pop(i){ tone(380+Math.min(i,20)*32,.07,'triangle',.11); },
+  ok(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.16),i*90)); },
+  bad(){ tone(200,.15,'sawtooth',.08,140); }
+};
+function speak(text){
+  if(!soundOn) return;
+  try{
+    if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance) return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang = lang==='bs'?'bs-BA':(lang==='sv'?'sv-SE':'en-US');
+    u.rate=.82; u.pitch=1.05;
+    const prefs=lang==='bs'?['bs-ba','hr','sr']:lang==='sv'?['sv-se','sv']:['en-us','en-gb','en'];
+    const voices=speechSynthesis.getVoices()||[];
+    for(const p of prefs){ const v=voices.find(v=>{const vl=(v.lang||'').toLowerCase().replace('_','-'); return vl===p||vl.split('-')[0]===p.split('-')[0];}); if(v){u.voice=v;break;} }
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function confetti(){
+  const bits=['⭐','✨','🎉','💛','🌟','🍎']; initAudio();
+  for(let i=0;i<20;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=bits[Math.floor(Math.random()*bits.length)]; s.style.left=(5+Math.random()*90)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2100); }
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- state ---------- */
+let screen='home';
+let diff=null, rounds=[], roundIdx=0, target=0, obj=null, elements=[], doneCount=0, answered=false, missed=false, stars=0, phase='count', lastVal=0;
+let best={}; try{ best=JSON.parse(localStorage.getItem('countWithMeBest')||'{}')||{}; }catch(e){ best={}; }
+
+function setHeader(){
+  document.getElementById('hdrTitle').textContent='🍎 '+t().title;
+  document.getElementById('btnLang').textContent='🌐 '+(lang==='bs'?'BS':lang==='sv'?'SV':'EN');
+  document.getElementById('btnSound').textContent=soundOn?'🔊':'🔇';
+  document.title='🍎 '+t().title;
+}
+function render(){
+  setHeader();
+  const main=document.getElementById('main'); main.innerHTML='';
+  if(screen==='home') renderHome(main);
+  else if(screen==='play') renderPlay(main);
+  else if(screen==='done') renderDone(main);
+  window.scrollTo(0,0);
+}
+
+function makeTargets(d){
+  let pool;
+  if(d.id==='1-10') pool=[1,2,3,4,5,6,7,8,9,10];
+  else if(d.id==='10-20') pool=[11,12,13,14,15,16,17,18,19,20];
+  else if(d.id==='20-50'){ pool=[]; for(let n=21;n<=49;n++) if(n%10!==0) pool.push(n); }
+  else { pool=[]; for(let n=51;n<=99;n++) if(n%10!==0) pool.push(n); }
+  const picked=sample(pool, d.rounds).sort((a,b)=>a-b);
+  return picked;
+}
+
+function renderHome(main){
+  const L=t();
+  main.innerHTML=
+    '<div class="panel"><div style="font-size:clamp(38px,10vw,58px)">🍎🔢</div><h2>'+esc(L.title)+'</h2><p class="sub">'+esc(L.pick)+'</p><p class="sub" style="margin-top:4px">'+esc(L.pickSub)+'</p></div>'+
+    '<div class="levels">'+DIFFS.map(d=>{
+      const range=d.id.replace('-',' – ');
+      const sub=L['d'+d.n+'s'];
+      const b=best[d.id]?(' <span style="opacity:.9">· ⭐ '+best[d.id]+'</span>'):'';
+      return '<button class="lvl '+d.cls+'" data-diff="'+d.id+'"><span class="ic">'+d.emoji+'</span><span><b>'+esc(range)+'</b><span class="sm">'+esc(sub)+b+'</span></span></button>';
+    }).join('')+'</div>';
+  document.querySelectorAll('.lvl').forEach(b=>{ b.onclick=()=>{ initAudio(); sfx.pop(1); startGame(b.dataset.diff); }; });
+}
+
+function startGame(diffId){
+  diff=DIFFS.find(d=>d.id===diffId)||DIFFS[0];
+  rounds=makeTargets(diff);
+  roundIdx=0; stars=0;
+  document.getElementById('stars').textContent=stars;
+  screen='play';
+  startRound();
+}
+
+function startRound(){
+  answered=false; missed=false; phase='count'; doneCount=0; lastVal=0;
+  target=rounds[roundIdx];
+  obj=OBJECTS[Math.floor(Math.random()*OBJECTS.length)];
+  render();
+  // animate in
+  const scene=document.getElementById('scene');
+  if(scene){ scene.classList.add('learned'); }
+}
+
+function renderPlay(main){
+  const L=t();
+  const manyWord=many(obj);
+  const isBundles=diff.mode==='bundles';
+  const promptText=isBundles?L.tapBundles:L.tapItems.replace('{x}',eachW(obj));
+  main.innerHTML=
+    '<div class="toprow">'+
+      '<span class="lvlname">'+esc(diff.id.replace('-',' – '))+'</span>'+
+      '<div class="chips">'+rounds.map((_,i)=>'<span class="rchip'+(i<roundIdx?' done':'')+(i===roundIdx?' cur':'')+'">'+(i<roundIdx?'✓':(i+1))+'</span>').join('')+'</div>'+
+      '<button class="btn" id="bBackLevels">'+esc(L.changeLevel)+'</button>'+
+    '</div>'+
+    '<div class="prompt" id="prompt">'+esc(promptText)+'</div>'+
+    '<div class="scene" id="scene"></div>'+
+    '<div class="counter" id="counter"><span class="big" id="cBig">0</span><span class="word" id="cWord"></span><button class="btn hide" id="bSay" style="padding:8px 12px">🔊</button></div>'+
+    '<div class="answers hide" id="answers"></div>'+
+    '<div class="fb" id="fb"></div>'+
+    '<div class="row" id="rowBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">'+
+      '<button class="btn" id="bRecount">'+esc(L.countAgain)+'</button>'+
+      '<button class="btn accent hide" id="bNext">▶</button>'+
+    '</div>';
+  document.getElementById('bBackLevels').onclick=()=>{ sfx.pop(1); screen='home'; render(); };
+  document.getElementById('bRecount').onclick=()=>{ if(phase!=='answer'||missed){ resetCount(); } else { resetCount(); } };
+  document.getElementById('bSay').onclick=()=>{ speak(numWord(lastVal)); };
+  buildScene();
+  updateCounter();
+}
+function buildScene(){
+  const scene=document.getElementById('scene'); scene.innerHTML='';
+  elements=[];
+  if(diff.mode==='ones'){
+    for(let i=0;i<target;i++){
+      const b=document.createElement('button'); b.className='item'; b.type='button';
+      b.innerHTML='<span class="em">'+obj.e+'</span><span class="badge"></span>';
+      b.onclick=()=>tapElement(i);
+      elements.push({el:b, value:null, done:false, kind:'one'});
+      scene.appendChild(b);
+    }
+  }else{
+    const tens=Math.floor(target/10), ones=target%10;
+    for(let g=0;g<tens;g++){
+      const b=document.createElement('button'); b.className='bundle'; b.type='button';
+      let inner=''; for(let k=0;k<10;k++) inner+='<span class="em">'+obj.e+'</span>';
+      b.innerHTML=inner+'<span class="badge"></span>';
+      b.onclick=()=>tapElement(g);
+      elements.push({el:b, value:(g+1)*10, done:false, kind:'bundle'});
+      scene.appendChild(b);
+    }
+    for(let j=0;j<ones;j++){
+      const idx=tens+j;
+      const b=document.createElement('button'); b.className='item'; b.type='button';
+      b.innerHTML='<span class="em">'+obj.e+'</span><span class="badge"></span>';
+      b.onclick=()=>tapElement(idx);
+      elements.push({el:b, value:tens*10+j+1, done:false, kind:'one'});
+      scene.appendChild(b);
+    }
+  }
+}
+function tapElement(i){
+  if(answered||phase!=='count') return;
+  const el=elements[i]; if(!el||el.done) return;
+  initAudio();
+  el.done=true;
+  let val;
+  if(el.kind==='bundle'){ val=el.value; }
+  else if(diff.mode==='bundles'){ val=el.value; }
+  else { val=doneCount+1; el.value=val; }
+  doneCount++;
+  lastVal=val;
+  el.el.classList.add('done','bounce');
+  el.el.querySelector('.badge').textContent=val;
+  setTimeout(()=>el.el.classList.remove('bounce'),320);
+  updateCounter();
+  sfx.pop(doneCount);
+  speak(numWord(val));
+  if(doneCount>=elements.length) setTimeout(allCounted, 520);
+}
+function updateCounter(){
+  const big=document.getElementById('cBig'), word=document.getElementById('cWord');
+  if(!big) return;
+  big.textContent=lastVal||0;
+  word.textContent=lastVal?numWord(lastVal):'';
+  const say=document.getElementById('bSay');
+  if(say) say.classList.toggle('hide', !lastVal);
+}
+function allCounted(){
+  if(phase!=='count') return;
+  phase='answer';
+  lastVal=target;
+  updateCounter();
+  const L=t();
+  document.getElementById('prompt').textContent=L.howMany.replace('{m}',many(obj));
+  const opts=makeOptions();
+  const ans=document.getElementById('answers');
+  ans.className='answers'+(opts.length===3?' three':'');
+  ans.innerHTML='';
+  opts.forEach(v=>{
+    const b=document.createElement('button'); b.className='opt'; b.type='button'; b.textContent=v;
+    b.dataset.v=v;
+    b.onclick=()=>choose(v,b);
+    ans.appendChild(b);
+  });
+  ans.classList.remove('hide');
+  document.getElementById('bNext').classList.add('hide');
+  speak(numWord(target));
+  // toast hint for bundles
+  if(diff.mode==='bundles'){ /* counter already shows total */ }
+}
+function makeOptions(){
+  const L=t();
+  if(diff.mode==='ones'){
+    const set=new Set([target]);
+    let guard=0;
+    while(set.size<3 && guard++<200){
+      const delta=[1,-1,2,-2,3,-3][Math.floor(Math.random()*6)];
+      const v=target+delta;
+      if(v>=diff.min && v<=diff.max) set.add(v);
+    }
+    return shuffle([...set]);
+  }
+  const cand=new Set([target]);
+  const swaps=String(target).split('').reverse().join('');
+  const pool=[target+10,target-10,target+1,target-1,parseInt(swaps,10),target+20,target-20];
+  for(const v of shuffle(pool)){
+    if(cand.size>=4) break;
+    if(v>=1 && v<=100 && !cand.has(v)) cand.add(v);
+  }
+  let n=target+1;
+  while(cand.size<4){ if(n<=100 && !cand.has(n)) cand.add(n); n++; }
+  return shuffle([...cand]);
+}
+function choose(v, btn){
+  if(answered) return;
+  initAudio();
+  const L=t();
+  if(v===target){
+    answered=true;
+    if(!missed){ stars++; }
+    document.getElementById('stars').textContent=stars;
+    btn.classList.add('right');
+    document.querySelectorAll('#answers .opt').forEach(b=>b.disabled=true);
+    const fb=document.getElementById('fb'); fb.className='fb good';
+    fb.textContent=L.good.replace('{n}',target).replace('{m}',target===1?oneW(obj):many(obj)).replace('{w}',numWord(target));
+    sfx.ok(); confetti();
+    speak(numWord(target)+' '+(target===1?oneW(obj):many(obj)));
+    const nxt=document.getElementById('bNext'); nxt.classList.remove('hide');
+    nxt.onclick=()=>{ sfx.pop(2); nextRound(); };
+  }else{
+    missed=true;
+    btn.classList.add('wrong'); btn.disabled=true;
+    const fb=document.getElementById('fb'); fb.className='fb bad'; fb.textContent=L.bad;
+    sfx.bad();
+    setTimeout(()=>btn.classList.remove('wrong'),380);
+  }
+}
+function resetCount(){
+  answered=false; phase='count'; doneCount=0; lastVal=0;
+  elements.forEach(el=>{ el.done=false; el.value=(el.kind==='bundle')?el.value:null; el.el.classList.remove('done','bounce'); const b=el.el.querySelector('.badge'); if(b) b.textContent=''; });
+  if(diff.mode==='bundles'){ let g=0, o=0; const tens=Math.floor(target/10); elements.forEach(el=>{ if(el.kind==='bundle'){ el.value=(++g)*10; } else { el.value=tens*10+(++o); } }); }
+  const L=t();
+  document.getElementById('prompt').textContent=diff.mode==='bundles'?L.tapBundles:L.tapItems.replace('{x}',eachW(obj));
+  const ans=document.getElementById('answers'); ans.classList.add('hide'); ans.innerHTML='';
+  document.getElementById('fb').textContent='';
+  document.getElementById('bNext').classList.add('hide');
+  updateCounter();
+  sfx.pop(0);
+}
+function nextRound(){
+  roundIdx++;
+  if(roundIdx>=rounds.length){ screen='done'; render(); return; }
+  startRound();
+}
+function renderDone(main){
+  const L=t();
+  if(!diff) { screen='home'; render(); return; }
+  best[diff.id]=Math.max(best[diff.id]||0, stars);
+  try{ localStorage.setItem('countWithMeBest', JSON.stringify(best)); }catch(e){}
+  const pct=stars/rounds.length;
+  const medal=pct>=.9?'🏆':pct>=.6?'🌟':'💪';
+  main.innerHTML=
+    '<div class="panel"><div style="font-size:clamp(46px,13vw,76px)">'+medal+'</div>'+
+      '<h2>'+esc(L.doneTitle)+'</h2>'+
+      '<p class="sub">'+esc(L.doneScore.replace('{a}',stars).replace('{b}',rounds.length))+'</p>'+
+      '<div style="font-size:clamp(26px,7vw,36px);margin:8px 0">'+'⭐'.repeat(stars)+'<span style="opacity:.25">'+'⭐'.repeat(rounds.length-stars)+'</span></div>'+
+      '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px">'+
+        '<button class="btn accent" id="bAgain">'+esc(L.playAgain)+'</button>'+
+        '<button class="btn" id="bLevels">'+esc(L.changeLevel)+'</button>'+
+      '</div>'+
+    '</div>';
+  if(pct>=.6){ sfx.ok(); confetti(); }
+  document.getElementById('bAgain').onclick=()=>{ sfx.pop(1); startGame(diff.id); };
+  document.getElementById('bLevels').onclick=()=>{ sfx.pop(1); screen='home'; render(); };
+}
+
+/* ---------- header controls ---------- */
+document.getElementById('btnLang').onclick=()=>{
+  const i=LANGS.indexOf(lang); lang=LANGS[(i+1)%LANGS.length];
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  sfx.pop(1);
+  if(screen==='play'&&diff&&target){ // re-render texts without losing counting progress
+    const L=t();
+    document.getElementById('prompt').textContent=(phase==='answer')?L.howMany.replace('{m}',many(obj)):(diff.mode==='bundles'?L.tapBundles:L.tapItems.replace('{x}',eachW(obj)));
+    document.getElementById('cWord').textContent=lastVal?numWord(lastVal):'';
+    document.querySelector('.lvlname').textContent=diff.id.replace('-',' – ');
+    document.getElementById('bRecount').textContent=L.countAgain;
+    document.getElementById('bBackLevels').textContent=L.changeLevel;
+    setHeader();
+  }else{
+    render();
+  }
+};
+document.getElementById('btnSound').onclick=()=>{
+  soundOn=!soundOn;
+  try{ localStorage.setItem('countWithMeSound', soundOn?'1':'0'); }catch(e){}
+  if(!soundOn && 'speechSynthesis' in window){ try{speechSynthesis.cancel();}catch(e){} }
+  setHeader();
+};
+window.addEventListener('storage',e=>{ if(e.key===LANG_KEY && LANGS.includes(e.newValue) && e.newValue!==lang){ lang=e.newValue; if(screen!=='play') render(); else setHeader(); } });
+
+/* test hooks */
+window.__count={
+  get lang(){return lang;}, get screen(){return screen;}, get diff(){return diff&&diff.id;}, get target(){return target;},
+  get doneCount(){return doneCount;}, get phase(){return phase;}, get stars(){return stars;}, get roundIdx(){return roundIdx;},
+  get elements(){return elements.map(e=>({value:e.value,done:e.done,kind:e.kind}));},
+  get options(){return [...document.querySelectorAll('#answers .opt')].map(b=>+b.dataset.v);},
+  get prompt(){return document.getElementById('prompt')?document.getElementById('prompt').textContent:'';},
+  numWord,
+  start(diffId){ startGame(diffId); return {target, rounds:rounds.slice()}; },
+  tap(i){ tapElement(i); return {doneCount,target,phase}; },
+  tapAll(){ for(let i=0;i<elements.length;i++) if(!elements[i].done) tapElement(i); return {doneCount,target,phase}; },
+  answer(v){ const b=[...document.querySelectorAll('#answers .opt')].find(b=>+b.dataset.v===v); if(b&&!b.disabled){ b.click(); return true;} return false; },
+  next(){ const b=document.getElementById('bNext'); if(b && !b.classList.contains('hide')){ b.click(); return true;} return false; },
+  recount(){ const b=document.getElementById('bRecount'); if(b){ b.click(); return true;} return false; },
+  home(){ screen='home'; render(); },
+  setLang(l){ if(LANGS.includes(l)){ lang=l; render(); } }
+};
+
+/* boot */
+render();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));}</script>
+</body>
+</html>
