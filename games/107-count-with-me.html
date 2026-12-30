@@ -105,20 +105,20 @@ const T={
   doneTitle:'You did it! 🎉', doneScore:'You counted {a} of {b} right on the first try!',
   playAgain:'🔁 Play again', changeLevel:'📋 Levels', total:'Total',
   hintBundles:'Every full bundle has 10!', listenAgain:'🔊 Say it again'},
- bs:{title:'Broji sa mnom', pick:'Izaberi nivo', pickSub:'Dodirni svaku stvar da je prebrojiš — pa reci koliko ih je!',
+ bs:{title:'Brojimo zajedno', pick:'Izaberi nivo', pickSub:'Dodirni svaku stvar i prebroj je — zatim reci koliko ih ima!',
   d1s:'Počni ovdje — broji do 10', d2s:'Broji od 10 do 20', d3s:'Desetice i jedinice', d4s:'Veliki brojevi: desetice i jedinice',
   tapItems:'Dodirni {x} i broji!', tapBundles:'Dodirni svaku deseticu, pa onda jedinice!',
-  howMany:'Koliko ima {m}?', round:'Krug {a} od {b}', countAgain:'🔄 Broji ponovo',
-  good:'Da! {n} {m} — {w}! 🎉', bad:'Nije taj broj. Broji ponovo!',
-  doneTitle:'Uspio si! 🎉', doneScore:'Prvi put si tačno prebrojao/la {a} od {b}!',
+  howMany:'Koliko ima {m}?', round:'Runda {a} od {b}', countAgain:'🔄 Prebroj ponovo',
+  good:'Da! {n} {m} — {w}! 🎉', bad:'Nije taj broj. Prebroj ponovo!',
+  doneTitle:'Bravo! 🎉', doneScore:'Tačno riješeno {a} od {b} iz prvog pokušaja!',
   playAgain:'🔁 Igraj ponovo', changeLevel:'📋 Nivoi', total:'Ukupno',
-  hintBundles:'Svaka puna desetica ima 10!', listenAgain:'🔊 Ponovi'},
- sv:{title:'Räkna med mig', pick:'Välj en nivå', pickSub:'Tryck på varje sak för att räkna — säg sedan hur många!',
+  hintBundles:'Svaka puna grupa ima 10!', listenAgain:'🔊 Ponovi'},
+ sv:{title:'Räkna med mig', pick:'Välj en nivå', pickSub:'Tryck på varje sak och räkna — säg sedan hur många!',
   d1s:'Börja här — räkna till 10', d2s:'Räkna från 10 till 20', d3s:'Tiotal och ental', d4s:'Stora tal: tiotal och ental',
-  tapItems:'Tryck på varje {x} och räkna!', tapBundles:'Tryck på varje tiogrupp, sedan entalen!',
+  tapItems:'Tryck på varje {x} och räkna!', tapBundles:'Tryck på varje grupp av tio, sedan entalen!',
   howMany:'Hur många {m}?', round:'Omgång {a} av {b}', countAgain:'🔄 Räkna igen',
   good:'Ja! {n} {m} — {w}! 🎉', bad:'Inte den siffran. Räkna igen!',
-  doneTitle:'Du klarade det! 🎉', doneScore:'Du räknade rätt på {a} av {b} på första försöket!',
+  doneTitle:'Du klarade det! 🎉', doneScore:'Du fick {a} av {b} rätt på första försöket!',
   playAgain:'🔁 Spela igen', changeLevel:'📋 Nivåer', total:'Totalt',
   hintBundles:'Varje full grupp har 10!', listenAgain:'🔊 Säg igen'}
 };
@@ -156,8 +156,8 @@ const NW={
  sv:{ small:['noll','ett','två','tre','fyra','fem','sex','sju','åtta','nio','tio','elva','tolv','tretton','fjorton','femton','sexton','sjutton','arton','nitton','tjugo'],
    tens:{2:'tjugo',3:'trettio',4:'fyrtio',5:'femtio',6:'sextio',7:'sjuttio',8:'åttio',9:'nittio'}, hundred:'hundra', sep:'' }
 };
-function numWord(n){
-  const W=NW[lang]||NW.en;
+function numWord(n, l){
+  const W=NW[l||lang]||NW.en;
   if(n<20) return W.small[n];
   if(n===20) return W.small[20];
   if(n===100) return W.hundred;
@@ -183,19 +183,50 @@ const sfx={
   ok(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.16),i*90)); },
   bad(){ tone(200,.15,'sawtooth',.08,140); }
 };
-function speak(text){
+function speakFallback(text, l){
   if(!soundOn) return;
   try{
     if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance) return;
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
-    u.lang = lang==='bs'?'bs-BA':(lang==='sv'?'sv-SE':'en-US');
+    const lg=l||lang;
+    u.lang = lg==='bs'?'bs-BA':(lg==='sv'?'sv-SE':'en-US');
     u.rate=.82; u.pitch=1.05;
-    const prefs=lang==='bs'?['bs-ba','hr','sr']:lang==='sv'?['sv-se','sv']:['en-us','en-gb','en'];
+    const prefs=lg==='bs'?['bs-ba','hr','sr']:lg==='sv'?['sv-se','sv']:['en-us','en-gb','en'];
     const voices=speechSynthesis.getVoices()||[];
     for(const p of prefs){ const v=voices.find(v=>{const vl=(v.lang||'').toLowerCase().replace('_','-'); return vl===p||vl.split('-')[0]===p.split('-')[0];}); if(v){u.voice=v;break;} }
     speechSynthesis.speak(u);
   }catch(e){}
+}
+/* Pre-recorded number clips: ../audio/count/<lang>/<n>.mp3 (works without any device TTS) */
+const clipCache={}, preloaded={};
+let lastClip=null, audioLog=[], lastPlayed=null;
+function clipFor(n,l){
+  const key=l+'_'+n;
+  if(!clipCache[key]){ const a=new Audio('../audio/count/'+l+'/'+n+'.mp3?v=1'); a.preload='auto'; clipCache[key]=a; }
+  return clipCache[key];
+}
+function preloadNumbers(list){
+  for(const n of list) preloaded[lang+'_'+n]=1, clipFor(n,lang);
+}
+function playNumber(n, l){
+  l=l||lang; if(!soundOn||!n) return false;
+  const word=numWord(n,l);
+  try{
+    if(lastClip){ try{lastClip.pause();}catch(e){} }
+    const a=clipFor(n,l);
+    a.currentTime=0; lastClip=a;
+    lastPlayed={lang:l,n:n,url:a.src};
+    audioLog.push(lastPlayed); if(audioLog.length>50) audioLog.shift();
+    const pr=a.play();
+    if(pr&&pr.catch) pr.catch(()=>{ speakFallback(word,l); });
+    return true;
+  }catch(e){ speakFallback(word,l); return false; }
+}
+function preloadForLevel(d){
+  if(!d) return;
+  if(d.mode==='bundles'){ const arr=[]; for(let n=10;n<=100;n+=10) arr.push(n); for(let n=1;n<=10;n++) arr.push(n); preloadNumbers(arr); }
+  else preloadNumbers(Array.from({length:20},(_,i)=>i+1));
 }
 function confetti(){
   const bits=['⭐','✨','🎉','💛','🌟','🍎']; initAudio();
@@ -262,6 +293,7 @@ function startRound(){
   target=rounds[roundIdx];
   obj=OBJECTS[Math.floor(Math.random()*OBJECTS.length)];
   render();
+  preloadForLevel(diff);
   // animate in
   const scene=document.getElementById('scene');
   if(scene){ scene.classList.add('learned'); }
@@ -289,7 +321,7 @@ function renderPlay(main){
     '</div>';
   document.getElementById('bBackLevels').onclick=()=>{ sfx.pop(1); screen='home'; render(); };
   document.getElementById('bRecount').onclick=()=>{ if(phase!=='answer'||missed){ resetCount(); } else { resetCount(); } };
-  document.getElementById('bSay').onclick=()=>{ speak(numWord(lastVal)); };
+  document.getElementById('bSay').onclick=()=>{ playNumber(lastVal); };
   buildScene();
   updateCounter();
 }
@@ -340,7 +372,7 @@ function tapElement(i){
   setTimeout(()=>el.el.classList.remove('bounce'),320);
   updateCounter();
   sfx.pop(doneCount);
-  speak(numWord(val));
+  playNumber(val);
   if(doneCount>=elements.length) setTimeout(allCounted, 520);
 }
 function updateCounter(){
@@ -370,7 +402,6 @@ function allCounted(){
   });
   ans.classList.remove('hide');
   document.getElementById('bNext').classList.add('hide');
-  speak(numWord(target));
   // toast hint for bundles
   if(diff.mode==='bundles'){ /* counter already shows total */ }
 }
@@ -410,7 +441,7 @@ function choose(v, btn){
     const fb=document.getElementById('fb'); fb.className='fb good';
     fb.textContent=L.good.replace('{n}',target).replace('{m}',target===1?oneW(obj):many(obj)).replace('{w}',numWord(target));
     sfx.ok(); confetti();
-    speak(numWord(target)+' '+(target===1?oneW(obj):many(obj)));
+    playNumber(target);
     const nxt=document.getElementById('bNext'); nxt.classList.remove('hide');
     nxt.onclick=()=>{ sfx.pop(2); nextRound(); };
   }else{
@@ -464,6 +495,7 @@ function renderDone(main){
 document.getElementById('btnLang').onclick=()=>{
   const i=LANGS.indexOf(lang); lang=LANGS[(i+1)%LANGS.length];
   try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  preloadForLevel(diff);
   sfx.pop(1);
   if(screen==='play'&&diff&&target){ // re-render texts without losing counting progress
     const L=t();
@@ -492,7 +524,7 @@ window.__count={
   get elements(){return elements.map(e=>({value:e.value,done:e.done,kind:e.kind}));},
   get options(){return [...document.querySelectorAll('#answers .opt')].map(b=>+b.dataset.v);},
   get prompt(){return document.getElementById('prompt')?document.getElementById('prompt').textContent:'';},
-  numWord,
+  numWord, get lastPlayed(){return lastPlayed;}, get audioLog(){return audioLog.slice();},
   start(diffId){ startGame(diffId); return {target, rounds:rounds.slice()}; },
   tap(i){ tapElement(i); return {doneCount,target,phase}; },
   tapAll(){ for(let i=0;i<elements.length;i++) if(!elements[i].done) tapElement(i); return {doneCount,target,phase}; },

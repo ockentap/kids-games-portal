@@ -92,7 +92,7 @@ const T={
   learnTitle:'📖 Nauči fraze', quizTitle:'🎯 Šta kažem?',
   meaning:'Značenje', whenSay:'Kada to kažemo?', listen:'🔊 Poslušaj', prev:'◀ Nazad', next:'Dalje ▶',
   question:'Pitanje {a} od {b}', correct:'Tačno! 🎉', wrong:'Nije baš — pokušaj ponovo!',
-  doneTitle:'Bravo! 🎉', doneScore:'Prvi put si tačno odgovorio/la na {a} od {b}!',
+  doneTitle:'Bravo! 🎉', doneScore:'Tačno riješeno {a} od {b} iz prvog pokušaja!',
   playAgain:'🔁 Igraj ponovo', backHome:'🏠 Početak', toQuiz:'🎯 Započni kviz', toLearn:'📖 Prvo nauči',
   soundOn:'Zvuk uključen', soundOff:'Zvuk isključen', langName:'BS', speakNote:'Dodirni da čuješ'},
  sv:{title:'Islamiska fraser', sub:'Lär dig vad du säger — och när du säger det!',
@@ -101,7 +101,7 @@ const T={
   learnTitle:'📖 Lär dig fraserna', quizTitle:'🎯 Vad säger jag?',
   meaning:'Betydelse', whenSay:'När säger vi det?', listen:'🔊 Lyssna', prev:'◀ Tillbaka', next:'Nästa ▶',
   question:'Fråga {a} av {b}', correct:'Rätt! 🎉', wrong:'Inte riktigt — försök igen!',
-  doneTitle:'Bra jobbat! 🎉', doneScore:'Du hade rätt på {a} av {b} på första försöket!',
+  doneTitle:'Bra jobbat! 🎉', doneScore:'Du fick {a} av {b} rätt på första försöket!',
   playAgain:'🔁 Spela igen', backHome:'🏠 Start', toQuiz:'🎯 Starta frågesport', toLearn:'📖 Lär dig först',
   soundOn:'Ljud på', soundOff:'Ljud av', langName:'SV', speakNote:'Tryck för att höra'}
 };
@@ -225,7 +225,7 @@ function tone(f,d=.1,t='sine',g=.14,s=null){
   }catch(e){}
 }
 const sfx={ click(){tone(520,.06,'triangle',.1);}, ok(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.16,'triangle',.16),i*90));}, bad(){tone(210,.15,'sawtooth',.08,150);} };
-function speak(text){
+function speakFallback(text){
   if(!soundOn) return;
   try{
     if(!('speechSynthesis' in window)||!window.SpeechSynthesisUtterance) return;
@@ -239,6 +239,23 @@ function speak(text){
     speechSynthesis.speak(u);
   }catch(e){}
 }
+/* Pre-recorded phrase clips: ../audio/phrases/<lang>/<id>.mp3 (works without device TTS) */
+const phraseClips={}; let lastPhraseClip=null, phraseLog=[];
+function playPhraseClip(p){
+  if(!soundOn) return false;
+  try{
+    if(lastPhraseClip){ try{lastPhraseClip.pause();}catch(e){} }
+    const key=lang+'_'+p.id;
+    let a=phraseClips[key];
+    if(!a){ a=new Audio('../audio/phrases/'+lang+'/'+p.id+'.mp3?v=1'); a.preload='auto'; phraseClips[key]=a; }
+    a.currentTime=0; lastPhraseClip=a;
+    phraseLog.push({lang:lang,id:p.id,url:a.src}); if(phraseLog.length>50) phraseLog.shift();
+    const pr=a.play();
+    if(pr&&pr.catch) pr.catch(()=>speakFallback(p.tr));
+    return true;
+  }catch(e){ speakFallback(p.tr); return false; }
+}
+function preloadPhrases(){ if(!soundOn) return; PHRASES.forEach(p=>{ const key=lang+'_'+p.id; if(!phraseClips[key]){ const a=new Audio('../audio/phrases/'+lang+'/'+p.id+'.mp3?v=1'); a.preload='auto'; phraseClips[key]=a; } }); }
 function confetti(){
   const bits=['⭐','✨','🎉','💛','🌟','🕌']; initAudio();
   for(let i=0;i<18;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=bits[Math.floor(Math.random()*bits.length)]; s.style.left=(5+Math.random()*90)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2100); }
@@ -260,6 +277,7 @@ function setHeader(){
 }
 function render(){
   setHeader();
+  preloadPhrases();
   const main=document.getElementById('main');
   main.innerHTML='';
   if(screen==='home') renderHome(main);
@@ -293,7 +311,7 @@ function renderLearn(main){
       '<div class="dots">'+PHRASES.map((_,i)=>'<span class="dot'+(i===learnIdx?' on':'')+'"></span>').join('')+'</div>'+
       '<div class="row"><button class="btn" id="bToQuiz">'+esc(L.toQuiz)+'</button></div>'+
     '</div>';
-  document.getElementById('bListen').onclick=()=>{ initAudio(); speak(p.tr); };
+  document.getElementById('bListen').onclick=()=>{ initAudio(); playPhraseClip(p); };
   document.getElementById('bPrev').onclick=()=>{ if(learnIdx>0){ learnIdx--; sfx.click(); render(); } };
   document.getElementById('bNext').onclick=()=>{ if(learnIdx<PHRASES.length-1){ learnIdx++; sfx.click(); render(); } else { startQuiz(); } };
   document.getElementById('bToQuiz').onclick=()=>{ sfx.click(); startQuiz(); };
@@ -340,7 +358,7 @@ function renderQuiz(main){
         document.querySelectorAll('#answers .opt').forEach(b=>b.disabled=true);
         document.getElementById('fb').className='fb good';
         document.getElementById('fb').textContent=L.correct+' — '+phraseById(q.id).tr+': '+((phraseById(q.id).meaning[lang]||phraseById(q.id).meaning.en));
-        sfx.ok(); confetti(); speak(phraseById(q.id).tr);
+        sfx.ok(); confetti(); playPhraseClip(phraseById(q.id));
         document.getElementById('nextRow').style.display='flex';
         document.getElementById('bNextQ').onclick=()=>{ sfx.click(); quiz.idx++; render(); };
       }else{
@@ -376,7 +394,7 @@ function renderDone(main){
 document.getElementById('btnLang').onclick=()=>{
   const i=LANGS.indexOf(lang); lang=LANGS[(i+1)%LANGS.length];
   try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
-  sfx.click(); render();
+  sfx.click(); render(); preloadPhrases();
 };
 document.getElementById('btnSound').onclick=()=>{
   soundOn=!soundOn;
@@ -390,7 +408,7 @@ function t_(){ /* reserved */ }
 /* test hook */
 window.__islamic={
   get lang(){return lang;}, get screen(){return screen;}, setLang(l){ if(LANDS_ok(l)){ lang=l; render(); } },
-  phrases:PHRASES, scenarios:SCENARIOS,
+  phrases:PHRASES, scenarios:SCENARIOS, get phraseLog(){return phraseLog.slice();},
   learn(i){ screen='learn'; learnIdx=i||0; render(); },
   startQuiz, goHome(){ screen='home'; render(); },
   quizState(){ return {idx:quiz.idx, total:quiz.list.length, firstTry:quiz.firstTry, answered:quiz.answered, current:quiz.list[quiz.idx]?{id:quiz.list[quiz.idx].id, options:quiz.list[quiz.idx].options, text:quiz.list[quiz.idx].sc.text[lang]}:null}; },
