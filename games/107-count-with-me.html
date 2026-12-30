@@ -58,9 +58,9 @@
   .opt{font-family:inherit;font-weight:bold;font-size:clamp(26px,7vw,36px);border:none;border-radius:16px;padding:12px 8px;cursor:pointer;background:var(--panel2);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:transform .08s,background .15s;}
   .opt:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3);}
   .opt.right{background:#2f5d3a;box-shadow:0 5px 0 #1d3d26;}
-  .opt.wrong{background:#5d2f3a;animation:shake .35s;}
+  .opt.wrong{background:#c0392b;animation:blinkRed .95s ease-in-out;}
   .opt:disabled{opacity:.5;cursor:default;}
-  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  @keyframes blinkRed{0%,100%{background:#5d2f3a;box-shadow:0 5px 0 rgba(0,0,0,.3);transform:translateX(0)}15%,55%{background:#e74c3c;box-shadow:0 0 0 5px rgba(255,80,80,.65),0 5px 0 #7a1f1f;transform:translateX(-5px)}35%,75%{background:#7a1f1f;box-shadow:0 5px 0 rgba(0,0,0,.3);transform:translateX(5px)}}
   .fb{font-size:clamp(15px,3.8vw,18px);font-weight:bold;min-height:24px;text-align:center;max-width:620px;}
   .fb.good{color:var(--ok);} .fb.bad{color:var(--bad);}
   .confetti{position:fixed;top:-30px;font-size:26px;z-index:9999;pointer-events:none;animation:fall 1.6s linear forwards;}
@@ -238,7 +238,7 @@ function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 
 /* ---------- state ---------- */
 let screen='home';
-let diff=null, rounds=[], roundIdx=0, target=0, obj=null, elements=[], doneCount=0, answered=false, missed=false, stars=0, phase='count', lastVal=0;
+let diff=null, rounds=[], roundIdx=0, target=0, obj=null, elements=[], doneCount=0, answered=false, missed=false, stars=0, phase='count', lastVal=0, advanceTimer=null;
 let best={}; try{ best=JSON.parse(localStorage.getItem('countWithMeBest')||'{}')||{}; }catch(e){ best={}; }
 
 function setHeader(){
@@ -289,6 +289,7 @@ function startGame(diffId){
 }
 
 function startRound(){
+  clearTimeout(advanceTimer); advanceTimer=null;
   answered=false; missed=false; phase='count'; doneCount=0; lastVal=0;
   target=rounds[roundIdx];
   obj=OBJECTS[Math.floor(Math.random()*OBJECTS.length)];
@@ -317,9 +318,8 @@ function renderPlay(main){
     '<div class="fb" id="fb"></div>'+
     '<div class="row" id="rowBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">'+
       '<button class="btn" id="bRecount">'+esc(L.countAgain)+'</button>'+
-      '<button class="btn accent hide" id="bNext">▶</button>'+
     '</div>';
-  document.getElementById('bBackLevels').onclick=()=>{ sfx.pop(1); screen='home'; render(); };
+  document.getElementById('bBackLevels').onclick=()=>{ clearTimeout(advanceTimer); sfx.pop(1); screen='home'; render(); };
   document.getElementById('bRecount').onclick=()=>{ if(phase!=='answer'||missed){ resetCount(); } else { resetCount(); } };
   document.getElementById('bSay').onclick=()=>{ playNumber(lastVal); };
   buildScene();
@@ -401,9 +401,7 @@ function allCounted(){
     ans.appendChild(b);
   });
   ans.classList.remove('hide');
-  document.getElementById('bNext').classList.add('hide');
-  // toast hint for bundles
-  if(diff.mode==='bundles'){ /* counter already shows total */ }
+  // auto-advance happens after the child picks the right number
 }
 function makeOptions(){
   const L=t();
@@ -438,18 +436,20 @@ function choose(v, btn){
     document.getElementById('stars').textContent=stars;
     btn.classList.add('right');
     document.querySelectorAll('#answers .opt').forEach(b=>b.disabled=true);
+    const rec=document.getElementById('bRecount'); if(rec){ rec.disabled=true; rec.classList.add('hide'); }
     const fb=document.getElementById('fb'); fb.className='fb good';
     fb.textContent=L.good.replace('{n}',target).replace('{m}',target===1?oneW(obj):many(obj)).replace('{w}',numWord(target));
     sfx.ok(); confetti();
     playNumber(target);
-    const nxt=document.getElementById('bNext'); nxt.classList.remove('hide');
-    nxt.onclick=()=>{ sfx.pop(2); nextRound(); };
+    const myRound=roundIdx;
+    clearTimeout(advanceTimer);
+    advanceTimer=setTimeout(()=>{ if(screen==='play' && answered && roundIdx===myRound){ sfx.pop(2); nextRound(); } }, 1700);
   }else{
     missed=true;
     btn.classList.add('wrong'); btn.disabled=true;
     const fb=document.getElementById('fb'); fb.className='fb bad'; fb.textContent=L.bad;
     sfx.bad();
-    setTimeout(()=>btn.classList.remove('wrong'),380);
+    setTimeout(()=>{ btn.classList.remove('wrong'); }, 950);
   }
 }
 function resetCount(){
@@ -460,7 +460,6 @@ function resetCount(){
   document.getElementById('prompt').textContent=diff.mode==='bundles'?L.tapBundles:L.tapItems.replace('{x}',eachW(obj));
   const ans=document.getElementById('answers'); ans.classList.add('hide'); ans.innerHTML='';
   document.getElementById('fb').textContent='';
-  document.getElementById('bNext').classList.add('hide');
   updateCounter();
   sfx.pop(0);
 }
@@ -487,8 +486,8 @@ function renderDone(main){
       '</div>'+
     '</div>';
   if(pct>=.6){ sfx.ok(); confetti(); }
-  document.getElementById('bAgain').onclick=()=>{ sfx.pop(1); startGame(diff.id); };
-  document.getElementById('bLevels').onclick=()=>{ sfx.pop(1); screen='home'; render(); };
+  document.getElementById('bAgain').onclick=()=>{ clearTimeout(advanceTimer); sfx.pop(1); startGame(diff.id); };
+  document.getElementById('bLevels').onclick=()=>{ clearTimeout(advanceTimer); sfx.pop(1); screen='home'; render(); };
 }
 
 /* ---------- header controls ---------- */
@@ -529,7 +528,8 @@ window.__count={
   tap(i){ tapElement(i); return {doneCount,target,phase}; },
   tapAll(){ for(let i=0;i<elements.length;i++) if(!elements[i].done) tapElement(i); return {doneCount,target,phase}; },
   answer(v){ const b=[...document.querySelectorAll('#answers .opt')].find(b=>+b.dataset.v===v); if(b&&!b.disabled){ b.click(); return true;} return false; },
-  next(){ const b=document.getElementById('bNext'); if(b && !b.classList.contains('hide')){ b.click(); return true;} return false; },
+  next(){ if(answered && screen==='play'){ nextRound(); return true;} return false; },
+  get advancing(){ return advanceTimer!==null; },
   recount(){ const b=document.getElementById('bRecount'); if(b){ b.click(); return true;} return false; },
   home(){ screen='home'; render(); },
   setLang(l){ if(LANGS.includes(l)){ lang=l; render(); } }
