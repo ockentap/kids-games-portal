@@ -127,20 +127,91 @@ const EPISODES=[
  {id:'oops', icon:'🧸', cls:'t8'}
 ];
 
-/* ---------- audio: only spoken phrases + crunchy eating clips (no cartoon beeps/jingles) ---------- */
+/* ---------- audio ---------- */
+let AC=null, NB=null;
+function initAudio(){ if(AC) return; try{ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){} }
+window.addEventListener('pointerdown', initAudio);
+function noiseBuffer(){
+  const len=Math.floor(AC.sampleRate*0.3);
+  const buf=AC.createBuffer(1,len,AC.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+  return buf;
+}
+function crunch(){
+  if(!soundOn) return;
+  initAudio(); if(!AC) return;
+  try{
+    if(!NB) NB=noiseBuffer();
+    const t=AC.currentTime;
+    const src=AC.createBufferSource(); src.buffer=NB;
+    const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(1100+Math.random()*900,t); f.Q.value=0.6;
+    const g=AC.createGain();
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(1.1,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+    src.connect(f); f.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+.16);
+    const o=AC.createOscillator(), og=AC.createGain();
+    o.type='triangle'; o.frequency.setValueAtTime(160,t); o.frequency.exponentialRampToValueAtTime(65,t+.09);
+    og.gain.setValueAtTime(.25,t); og.gain.exponentialRampToValueAtTime(.0001,t+.11);
+    o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t+.13);
+  }catch(e){}
+}
+/* Original Minecraft eating sounds (mc_eat1-3.mp3, volume-matched to the other effects; synth crunch() is the fallback) */
 const chompPool=[]; let chompIdx=0, sfxLog=[];
 function playChomp(){
   if(!soundOn) return false;
   try{
-    let a=chompPool[chompIdx];
-    if(!a){ a=new Audio('../audio/sfx/'+(chompIdx?'chomp2.wav':'chomp1.wav')+'?v=1'); a.preload='auto'; chompPool[chompIdx]=a; }
-    chompIdx=(chompIdx+1)%2;
+    const i=chompIdx%3; chompIdx++;
+    let a=chompPool[i];
+    if(!a){ a=new Audio('../audio/sfx/mc_eat'+(i+1)+'.mp3?v=1'); a.preload='auto'; chompPool[i]=a; }
     a.currentTime=0; a.volume=1.0;
     sfxLog.push('chomp'); if(sfxLog.length>50) sfxLog.shift();
     const pr=a.play();
-    if(pr&&pr.catch) pr.catch(()=>{});
+    if(pr&&pr.catch) pr.catch(()=>crunch());
     return true;
-  }catch(e){ return false; }
+  }catch(e){ crunch(); return false; }
+}
+function slurp(){
+  if(!soundOn||!AC) return;
+  try{
+    const t=AC.currentTime;
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(320+Math.random()*80,t); o.frequency.exponentialRampToValueAtTime(950+Math.random()*250,t+.16);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.075,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+.22);
+  }catch(e){}
+}
+function sneezeSfx(){
+  if(!soundOn||!AC) return;
+  try{
+    if(!NB) NB=noiseBuffer();
+    const t=AC.currentTime;
+    const src=AC.createBufferSource(); src.buffer=NB;
+    const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.setValueAtTime(1400,t); f.frequency.exponentialRampToValueAtTime(3800,t+.25);
+    const g=AC.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.16,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+.35);
+    src.connect(f); f.connect(g); g.connect(AC.destination); src.start(t); src.stop(t+.38);
+    const o=AC.createOscillator(), og=AC.createGain();
+    o.type='sawtooth'; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(180,t+.3);
+    og.gain.setValueAtTime(.04,t); og.gain.exponentialRampToValueAtTime(.0001,t+.32);
+    o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t+.34);
+  }catch(e){}
+}
+function popSfx(f){
+  if(!soundOn) return;
+  initAudio();
+  if(!AC) return;
+  try{
+    const t=AC.currentTime;
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type='sine'; o.frequency.setValueAtTime(f||520,t); o.frequency.exponentialRampToValueAtTime((f||520)*1.9,t+.12);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.05,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+    o.connect(g); o.connect(AC.destination); o.start(t); o.stop(t+.18);
+  }catch(e){}
+}
+function winSfx(){
+  if(!soundOn) return;
+  initAudio();
+  if(!AC) return;
+  [523,659,784,1046].forEach((f,i)=>{ const id=setTimeout(()=>popSfx(f),i*90); timers.push(id); });
 }
 function speakFallback(text){
   if(!soundOn) return;
@@ -180,7 +251,8 @@ function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 function schedule(fn,ms){ const id=setTimeout(fn,ms); timers.push(id); return id; }
 function clearTimers(){ timers.forEach(clearTimeout); timers=[]; }
 function confetti(){
-  const bits=['⭐','✨','🎉','💛','🌟','🤲']; for(let i=0;i<20;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=bits[Math.floor(Math.random()*bits.length)]; s.style.left=(5+Math.random()*90)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2100); }
+  const bits=['⭐','✨','🎉','💛','🌟','🤲']; initAudio();
+  for(let i=0;i<20;i++){ const s=document.createElement('span'); s.className='confetti'; s.textContent=bits[Math.floor(Math.random()*bits.length)]; s.style.left=(5+Math.random()*90)+'vw'; s.style.animationDelay=(Math.random()*.35)+'s'; document.body.appendChild(s); setTimeout(()=>s.remove(),2100); }
 }
 function crumbBurst(el,n,palette){
   if(!el) return;
@@ -227,7 +299,7 @@ function finishEpisode(badge){
     const d=document.createElement('div'); d.className='doneBadge'; d.textContent=badge||'🎉'; sc.appendChild(d);
   }
   stars++; const st=document.getElementById('stars'); if(st) st.textContent=stars;
-  confetti();
+  winSfx(); confetti();
   schedule(()=>{ if(screen==='scene'){ screen='home'; ep=null; render(); } }, 3200);
 }
 
@@ -250,7 +322,7 @@ function renderHome(main){
   const L=t();
   main.innerHTML='<div class="pick">'+esc(L.pick)+'</div>'+
     '<div class="grid">'+EPISODES.map(e=>'<button class="tile '+e.cls+'" data-ep="'+e.id+'"><span class="em">'+e.icon+'</span><span class="nm">'+esc(L.labels[e.id])+'</span></button>').join('')+'</div>';
-  document.querySelectorAll('.tile').forEach(b=>{ b.onclick=()=>{ openEpisode(b.dataset.ep); }; });
+  document.querySelectorAll('.tile').forEach(b=>{ b.onclick=()=>{ initAudio(); popSfx(560); openEpisode(b.dataset.ep); }; });
 }
 function openEpisode(id){
   clearTimers(); stopAudio();
@@ -264,7 +336,7 @@ function renderScene(main){
     '<div class="stage" id="stage"></div>'+
   '</div>';
   document.getElementById('bHome').onclick=()=>{ clearTimers(); stopAudio(); screen='home'; ep=null; render(); };
-  document.getElementById('say').onclick=()=>{ if(currentPid){ playPhrase(currentPid); } };
+  document.getElementById('say').onclick=()=>{ if(currentPid){ playPhrase(currentPid); popSfx(660); } };
   const build={eat:buildEat,drink:buildDrink,sneeze:buildSneeze,greet:buildGreet,rainbow:buildRainbow,prayer:buildPrayer,drawing:buildDrawing,oops:buildOops}[ep];
   if(build) build();
 }
@@ -286,6 +358,7 @@ function buildEat(){
     const step=()=>{
       if(bites>=total){
         crumbBurst(foodEl,24,CRUMBS);
+        popSfx(420);
         foodEl.style.setProperty('--s','0.05'); foodEl.style.opacity='0';
         fb.style.opacity='0.35';
         schedule(()=>{ sayPhrase('alhamdulillah'); schedule(()=>finishEpisode('😋'), 1200); }, 380);
@@ -315,12 +388,14 @@ function buildDrink(){
     const step=()=>{
       if(sips>=total){
         crumbBurst(de,14,['#cfe9ff','#ffffff','#9ad0ff','#e8f4ff']);
+        popSfx(380);
         de.style.setProperty('--s','0.05'); de.style.opacity='0';
         cb.style.opacity='0.35';
         schedule(()=>{ sayPhrase('alhamdulillah'); schedule(()=>finishEpisode('😋'), 1200); }, 380);
         return;
       }
       sips++;
+      slurp();
       crumbBurst(de,5,['#cfe9ff','#ffffff','#9ad0ff']);
       de.style.setProperty('--s',(1-sips*0.21).toFixed(2));
       de.style.setProperty('--r',((sips%2?-1:1)*10)+'deg');
@@ -340,6 +415,7 @@ function buildSneeze(){
   kidBtn.onclick=()=>{
     if(busy) return; busy=true; unhint(kidBtn);
     kid.textContent='🤧';
+    sneezeSfx();
     const ach=document.getElementById('achoo'); ach.classList.add('show');
     crumbBurst(kid,10,['#bfe6ff','#e6f5ff','#8fd0ff']);
     sayPhrase('alhamdulillah');
@@ -350,7 +426,8 @@ function buildSneeze(){
       hint(f);
       f.onclick=()=>{
         if(f.dataset.done) return; f.dataset.done='1';
-        unhint(f); sayPhrase('yarhamukallah');
+        unhint(f); popSfx(620);
+        sayPhrase('yarhamukallah');
         schedule(()=>finishEpisode('🤗'), 1500);
       };
     }, 1400);
@@ -363,14 +440,16 @@ function buildGreet(){
   const door=document.getElementById('doorBtn');
   hint(door);
   door.onclick=()=>{
-    if(busy) return; busy=true; unhint(door); stage.innerHTML='<button class="tapBtn" id="waveBtn" aria-label="Greet"><span class="bigEmoji" id="waver">🧒👋</span></button>';
+    if(busy) return; busy=true; unhint(door); popSfx(480);
+    stage.innerHTML='<button class="tapBtn" id="waveBtn" aria-label="Greet"><span class="bigEmoji" id="waver">🧒👋</span></button>';
     sayPhrase('assalamualaikum');
     schedule(()=>{
       const w=document.getElementById('waveBtn'); if(!w) return;
       hint(w);
       w.onclick=()=>{
         if(w.dataset.done) return; w.dataset.done='1';
-        unhint(w); sayPhrase('waalaikumassalam');
+        unhint(w); popSfx(700);
+        sayPhrase('waalaikumassalam');
         const wv=document.getElementById('waver'); if(wv) wv.style.animation='popIn .35s';
         schedule(()=>finishEpisode('🤝'), 1600);
       };
@@ -385,7 +464,8 @@ function buildRainbow(){
   hint(cb);
   cb.onclick=()=>{
     if(busy) return; busy=true; unhint(cb);
-    cloud.classList.add('away'); schedule(()=>{
+    cloud.classList.add('away'); popSfx(520);
+    schedule(()=>{
       stage.innerHTML='<span class="bigEmoji" style="font-size:clamp(60px,18vw,96px)">☀️</span><span class="rainbow">🌈</span>';
       crumbBurst(stage,26,['#ff6b6b','#ffb84d','#ffe66d','#7bd88f','#6bc5ff','#b38cff']);
       sayPhrase('subhanallah');
@@ -406,6 +486,7 @@ function buildPrayer(){
       const r=document.createElement('span'); r.className='ring'; r.style.animationDelay=(i*0.25)+'s'; sc.appendChild(r);
       setTimeout(()=>r.remove(), 1800+i*250);
     }
+    popSfx(440);
     sayPhrase('allahuakbar');
     schedule(()=>finishEpisode('🕌'), 1200);
   };
@@ -420,6 +501,7 @@ function buildDrawing(){
     if(busy) return; busy=true; unhint(db);
     stage.innerHTML='<span class="rainbow" style="font-size:clamp(120px,40vw,190px)">🖼️</span>';
     crumbBurst(stage,22,['#ffd93d','#ff8fab','#8ef0a3','#6bc5ff','#b38cff']);
+    popSfx(640);
     sayPhrase('mashaallah');
     schedule(()=>finishEpisode('👏'), 1200);
   };
@@ -432,6 +514,7 @@ function buildOops(){
   hint(tb);
   tb.onclick=()=>{
     if(busy) return; busy=true; unhint(tb);
+    crunch(); popSfx(240);
     const toy=document.getElementById('toy'); if(toy) toy.textContent='😢💔';
     crumbBurst(tb,16,['#c9a06b','#8a5a2b','#e6d2b5','#6b4020']);
     sayPhrase('astaghfirullah');
@@ -444,6 +527,7 @@ function buildOops(){
 document.getElementById('btnLang').onclick=()=>{
   const i=LANGS.indexOf(lang); lang=LANGS[(i+1)%LANGS.length];
   try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  popSfx(560);
   if(screen==='scene'&&ep){ openEpisode(ep); } else render();
 };
 document.getElementById('btnSound').onclick=()=>{
