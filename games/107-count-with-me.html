@@ -201,30 +201,58 @@ function speakFallback(text, l){
     speechSynthesis.speak(u);
   }catch(e){}
 }
-/* Pre-recorded number clips: ../audio/count/<lang>/<n>.mp3 (works without any device TTS) */
-const clipCache={}, preloaded={};
-let lastClip=null, audioLog=[], lastPlayed=null;
+/* Pre-recorded number clips: ../audio/count/<lang>/<n>.mp3 — played through a queue so fast taps never drop a number */
+const clipCache={};
+let lastClip=null, audioLog=[], lastPlayed=null, numberQueue=[], numberPlaying=false, numberPlayingNow=0;
 function clipFor(n,l){
   const key=l+'_'+n;
-  if(!clipCache[key]){ const a=new Audio('../audio/count/'+l+'/'+n+'.mp3?v=1'); a.preload='auto'; clipCache[key]=a; }
+  if(!clipCache[key]){
+    const a=new Audio('../audio/count/'+l+'/'+n+'.mp3?v=1');
+    a.preload='auto';
+    try{ a.load(); }catch(e){}
+    clipCache[key]=a;
+  }
   return clipCache[key];
 }
-function preloadNumbers(list){
-  for(const n of list) preloaded[lang+'_'+n]=1, clipFor(n,lang);
+function preloadNumbers(list){ for(const n of list) clipFor(n,lang); }
+function stopNumberAudio(){
+  numberQueue.length=0; numberPlaying=false; numberPlayingNow=0;
+  if(lastClip){ try{lastClip.pause();}catch(e){} }
+  lastClip=null;
 }
 function playNumber(n, l){
   l=l||lang; if(!soundOn||!n) return false;
-  const word=numWord(n,l);
+  numberQueue.push({n:n,l:l});
+  if(numberQueue.length>14) numberQueue.shift();
+  if(!numberPlaying) drainNumberQueue();
+  return true;
+}
+function drainNumberQueue(){
+  if(numberPlaying || !numberQueue.length || !soundOn) return;
+  const item=numberQueue.shift(), n=item.n, l=item.l, word=numWord(n,l);
+  numberPlaying=true; numberPlayingNow=n;
   try{
-    if(lastClip){ try{lastClip.pause();}catch(e){} }
     const a=clipFor(n,l);
-    a.currentTime=0; lastClip=a;
+    lastClip=a;
+    try{ if(a.readyState>0) a.currentTime=0; }catch(e){}
     lastPlayed={lang:l,n:n,url:a.src};
-    audioLog.push(lastPlayed); if(audioLog.length>50) audioLog.shift();
+    audioLog.push(lastPlayed); if(audioLog.length>60) audioLog.shift();
+    let finished=false, guard=null;
+    const done=()=>{
+      if(finished) return; finished=true; clearTimeout(guard);
+      numberPlaying=false; numberPlayingNow=0; lastClip=null;
+      setTimeout(drainNumberQueue, 40);
+    };
+    a.onended=done;
+    a.onerror=()=>{ speakFallback(word,l); setTimeout(done, 650); };
     const pr=a.play();
-    if(pr&&pr.catch) pr.catch(()=>{ speakFallback(word,l); });
-    return true;
-  }catch(e){ speakFallback(word,l); return false; }
+    if(pr&&pr.then){ pr.then(()=>{}).catch(err=>{
+      if(err && err.name==='AbortError') return;
+      speakFallback(word,l); setTimeout(done, 750);
+    }); }
+    const dur=(isFinite(a.duration)&&a.duration>0)?a.duration*1000:2600;
+    guard=setTimeout(()=>{ if(!finished){ try{a.pause();}catch(e){} done(); } }, Math.max(1800, dur+900));
+  }catch(e){ speakFallback(word,l); numberPlaying=false; numberPlayingNow=0; setTimeout(drainNumberQueue, 300); }
 }
 function preloadForLevel(d){
   if(!d) return;
@@ -286,7 +314,7 @@ function renderHome(main){
 }
 
 function startGame(diffId){
-  clearTimeout(advanceTimer); advanceTimer=null;
+  clearTimeout(advanceTimer); advanceTimer=null; stopNumberAudio();
   diff=DIFFS.find(d=>d.id===diffId)||DIFFS[0];
   seq=makeSequence(diff);
   roundIdx=0; stars=0;
@@ -323,7 +351,7 @@ function renderPlay(main){
     '<div class="row" id="rowBtns" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">'+
       '<button class="btn" id="bRecount">'+esc(L.countAgain)+'</button>'+
     '</div>';
-  document.getElementById('bBackLevels').onclick=()=>{ clearTimeout(advanceTimer); sfx.pop(1); screen='home'; render(); };
+  document.getElementById('bBackLevels').onclick=()=>{ clearTimeout(advanceTimer); stopNumberAudio(); sfx.pop(1); screen='home'; render(); };
   document.getElementById('bRecount').onclick=()=>{ if(phase!=='answer'||missed){ resetCount(); } else { resetCount(); } };
   document.getElementById('bSay').onclick=()=>{ playNumber(lastVal); };
   buildScene();
@@ -493,7 +521,7 @@ document.getElementById('btnLang').onclick=()=>{
 document.getElementById('btnSound').onclick=()=>{
   soundOn=!soundOn;
   try{ localStorage.setItem('countWithMeSound', soundOn?'1':'0'); }catch(e){}
-  if(!soundOn && 'speechSynthesis' in window){ try{speechSynthesis.cancel();}catch(e){} }
+  if(!soundOn){ stopNumberAudio(); if('speechSynthesis' in window){ try{speechSynthesis.cancel();}catch(e){} } }
   setHeader();
 };
 window.addEventListener('storage',e=>{ if(e.key===LANG_KEY && LANGS.includes(e.newValue) && e.newValue!==lang){ lang=e.newValue; if(screen!=='play') render(); else setHeader(); } });
@@ -505,7 +533,7 @@ window.__count={
   get elements(){return elements.map(e=>({value:e.value,done:e.done,kind:e.kind}));},
   get options(){return [...document.querySelectorAll('#answers .opt')].map(b=>+b.dataset.v);},
   get prompt(){return document.getElementById('prompt')?document.getElementById('prompt').textContent:'';},
-  numWord, get lastPlayed(){return lastPlayed;}, get audioLog(){return audioLog.slice();},
+  numWord, get lastPlayed(){return lastPlayed;}, get audioLog(){return audioLog.slice();}, get queue(){return numberQueue.map(q=>q.n);}, get playingNow(){return numberPlayingNow;},
   start(diffId){ startGame(diffId); return {target, seq:seq.slice()}; },
   get seq(){ return seq.slice(); },
   tap(i){ tapElement(i); return {doneCount,target,phase}; },
